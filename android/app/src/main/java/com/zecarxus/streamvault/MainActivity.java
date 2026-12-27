@@ -28,6 +28,7 @@ public class MainActivity extends BridgeActivity {
     private static final int APP_BG_COLOR = Color.parseColor("#090C12");
     private volatile boolean jsImmersiveEnabled = false;
     private volatile boolean customViewActive = false;
+    private volatile boolean imeWasVisible = false;
 
     private FrameLayout customFullscreenContainer = null;
     private View customFullscreenView = null;
@@ -110,6 +111,39 @@ public class MainActivity extends BridgeActivity {
                 )) {
                     v.setPadding(0, 0, 0, 0);
                 }
+            });
+
+            // Fix Samsung/Android WebView staying stuck at keyboard height for 4-5s after
+            // closing the soft keyboard in landscape fullscreen watch parties.
+            ViewCompat.setOnApplyWindowInsetsListener(decorView, (v, insets) -> {
+                boolean imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
+                if (imeWasVisible && !imeVisible) {
+                    imeWasVisible = false;
+                    v.post(() -> {
+                        if (isImmersiveActive()) {
+                            v.setPadding(0, 0, 0, 0);
+                            applyImmersiveFullscreen(true);
+                        }
+                        v.requestLayout();
+                        if (this.bridge != null && this.bridge.getWebView() != null) {
+                            this.bridge.getWebView().requestLayout();
+                            this.bridge.getWebView().invalidate();
+                        }
+                    });
+                    v.postDelayed(() -> {
+                        if (isImmersiveActive()) {
+                            v.setPadding(0, 0, 0, 0);
+                            applyImmersiveFullscreen(true);
+                        }
+                        v.requestLayout();
+                        if (this.bridge != null && this.bridge.getWebView() != null) {
+                            this.bridge.getWebView().requestLayout();
+                        }
+                    }, 120);
+                } else {
+                    imeWasVisible = imeVisible;
+                }
+                return ViewCompat.onApplyWindowInsets(v, insets);
             });
         }
     }

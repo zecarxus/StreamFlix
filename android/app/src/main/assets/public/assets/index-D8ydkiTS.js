@@ -22314,7 +22314,7 @@ var WebChannel;
 var EventType;
 var ErrorCode;
 var Stat;
-var Event;
+var Event$1;
 var getStatEventTarget;
 var createWebChannelTransport;
 (function() {
@@ -24349,7 +24349,7 @@ var createWebChannelTransport;
 	getStatEventTarget = webchannel_blob_es2018.getStatEventTarget = function() {
 		return jb();
 	};
-	Event = webchannel_blob_es2018.Event = I;
+	Event$1 = webchannel_blob_es2018.Event = I;
 	Stat = webchannel_blob_es2018.Stat = {
 		jb: 0,
 		mb: 1,
@@ -37529,7 +37529,7 @@ var __PRIVATE_WebChannelConnection = class __PRIVATE_WebChannelConnection extend
 	* Initialize STAT_EVENT listener once. Subsequent calls are a no-op.
 	* getStatEventTarget() returns the same target every time.
 	*/ static Nn() {
-		if (!__PRIVATE_WebChannelConnection.Bn) __PRIVATE_unguardedEventListen(getStatEventTarget(), Event.STAT_EVENT, (e) => {
+		if (!__PRIVATE_WebChannelConnection.Bn) __PRIVATE_unguardedEventListen(getStatEventTarget(), Event$1.STAT_EVENT, (e) => {
 			e.stat === Stat.PROXY ? _t(Ar, "STAT_EVENT: detected buffering proxy") : e.stat === Stat.NOPROXY && _t(Ar, "STAT_EVENT: detected no buffering proxy");
 		}), __PRIVATE_WebChannelConnection.Bn = true;
 	}
@@ -51168,6 +51168,38 @@ var Smartphone = createLucideIcon("smartphone", [["rect", {
 	d: "M12 18h.01",
 	key: "mhygvu"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Smile = createLucideIcon("smile", [
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "10",
+		key: "1mglay"
+	}],
+	["path", {
+		d: "M8 14s1.5 2 4 2 4-2 4-2",
+		key: "1y1vjs"
+	}],
+	["line", {
+		x1: "9",
+		x2: "9.01",
+		y1: "9",
+		y2: "9",
+		key: "yxxnd0"
+	}],
+	["line", {
+		x1: "15",
+		x2: "15.01",
+		y1: "9",
+		y2: "9",
+		key: "1p4y9e"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -111365,6 +111397,8 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 	const [cooldownKey, setCooldownKey] = (0, import_react.useState)(0);
 	const [countdownLabel, setCountdownLabel] = (0, import_react.useState)(null);
 	const [pollOpen, setPollOpen] = (0, import_react.useState)(false);
+	const [reactionsOpen, setReactionsOpen] = (0, import_react.useState)(false);
+	const [drawerViewportStyle, setDrawerViewportStyle] = (0, import_react.useState)(null);
 	const [pollQuestion, setPollQuestion] = (0, import_react.useState)("");
 	const [pollOpt1, setPollOpt1] = (0, import_react.useState)("");
 	const [pollOpt2, setPollOpt2] = (0, import_react.useState)("");
@@ -111435,7 +111469,7 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 			setIncomingToast(null);
 		}
 	}, [sidebarOpen, sideTab]);
-	const pauseAutoHide = sideTab !== "chat" || sidebarHovered || sidebarFocused || chatInput.trim().length > 0 || pollOpen || pollQuestion.trim().length > 0 || pollOpt1.trim().length > 0 || pollOpt2.trim().length > 0 || queueTitle.trim().length > 0 || queueUrl.trim().length > 0 || showInvitePicker || Boolean(holdMenuMsg);
+	const pauseAutoHide = sideTab !== "chat" || sidebarHovered || sidebarFocused || chatInput.trim().length > 0 || pollOpen || reactionsOpen || pollQuestion.trim().length > 0 || pollOpt1.trim().length > 0 || pollOpt2.trim().length > 0 || queueTitle.trim().length > 0 || queueUrl.trim().length > 0 || showInvitePicker || Boolean(holdMenuMsg);
 	(0, import_react.useEffect)(() => {
 		if (autoHideTimerRef.current !== null) {
 			window.clearTimeout(autoHideTimerRef.current);
@@ -111468,6 +111502,26 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 			onNowWatchingChange?.(null);
 		};
 	}, [onNowWatchingChange]);
+	(0, import_react.useEffect)(() => {
+		const vv = window.visualViewport;
+		if (!vv) return;
+		const syncViewport = () => {
+			const top = Math.max(0, Math.round(vv.offsetTop));
+			const height = Math.max(180, Math.round(vv.height));
+			if (height >= window.innerHeight - 4 && top === 0) setDrawerViewportStyle(null);
+			else setDrawerViewportStyle({
+				top,
+				height
+			});
+		};
+		syncViewport();
+		vv.addEventListener("resize", syncViewport);
+		vv.addEventListener("scroll", syncViewport);
+		return () => {
+			vv.removeEventListener("resize", syncViewport);
+			vv.removeEventListener("scroll", syncViewport);
+		};
+	}, []);
 	(0, import_react.useEffect)(() => {
 		return onSnapshot(Ye(db, "watchRooms", roomId), (snap) => {
 			if (!snap.exists()) {
@@ -112022,7 +112076,7 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 		className: "space-y-4",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "relative overflow-hidden rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/95 px-4 py-3 backdrop-blur-md",
+				className: "relative overflow-hidden rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/95 px-4 py-3",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					"aria-hidden": "true",
 					className: "pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-[var(--sv-accent)]/12 blur-2xl"
@@ -112135,9 +112189,9 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "space-y-3",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "space-y-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "relative",
 						children: [
 							room.playbackKind === "video" && activeVideo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VideoTheater, {
@@ -112202,7 +112256,7 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 									setIncomingToast(null);
 									bumpDrawerCooldown();
 								},
-								className: `sv-toast-in fixed top-16 z-[10003] flex max-w-[260px] items-center gap-2 rounded-2xl border border-rose-400/70 bg-rose-600/90 px-3 py-2 text-left text-white shadow-xl backdrop-blur-md transition hover:bg-rose-500 ${sidebarOpen ? "left-4 sm:right-[376px] sm:left-auto" : "right-4"}`,
+								className: `sv-toast-in fixed top-16 z-[10003] flex max-w-[260px] items-center gap-2 rounded-2xl border border-rose-400/70 bg-rose-600/95 px-3 py-2 text-left text-white shadow-xl transition hover:bg-rose-500 ${sidebarOpen ? "left-4 sm:right-[376px] sm:left-auto" : "right-4"}`,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 									className: "min-w-0",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -112220,7 +112274,7 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 									time: hostMember?.currentTime ?? room.playbackTime,
 									nonce: Date.now()
 								}),
-								className: "fixed top-16 left-4 z-[10000] inline-flex items-center gap-1.5 rounded-full border border-[var(--sv-accent)] bg-black/65 px-3 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur-md transition hover:scale-105",
+								className: "fixed top-16 left-4 z-[10000] inline-flex items-center gap-1.5 rounded-full border border-[var(--sv-accent)] bg-black/80 px-3 py-1.5 text-xs font-semibold text-white shadow-lg transition hover:scale-105",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Crown, { className: "h-3.5 w-3.5 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
 									"Jump to Host (",
 									formatPartyTimestamp(hostMember?.currentTime ?? room.playbackTime),
@@ -112228,7 +112282,7 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 								] })]
 							}),
 							room.readyCheckActive && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "sv-sheet-up fixed inset-x-3 bottom-20 z-[10000] flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-400/50 bg-black/75 px-4 py-2.5 text-white shadow-2xl backdrop-blur-md sm:inset-x-auto sm:left-1/2 sm:min-w-[340px] sm:-translate-x-1/2",
+								className: "sv-sheet-up fixed inset-x-3 bottom-20 z-[10000] flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-400/50 bg-black/85 px-4 py-2.5 text-white shadow-2xl sm:inset-x-auto sm:left-1/2 sm:min-w-[340px] sm:-translate-x-1/2",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex items-center gap-2",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "h-4 w-4 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
@@ -112281,40 +112335,7 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 								}, countdownLabel)
 							})
 						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/90 px-3 py-2.5",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex flex-wrap items-center gap-1.5",
-							children: WATCH_PARTY_EMOJIS.map((emoji) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => void sendRoomReaction(room.id, profile.uid, emoji).catch(() => {
-									showNotice("err", "Could not send reaction.");
-								}),
-								className: "inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] text-base transition hover:scale-110 hover:border-[var(--sv-accent)] active:scale-95",
-								"aria-label": `React ${emoji}`,
-								children: emoji
-							}, emoji))
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-2",
-							children: [canModerate && !room.readyCheckActive && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								disabled: countdownBusy,
-								onClick: () => void handleLaunchCountdown(),
-								className: "inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] px-2.5 py-2 text-xs font-semibold text-[var(--sv-text)] transition hover:border-emerald-400 disabled:opacity-60",
-								title: "Launch 3-2-1-GO sync countdown",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-3.5 w-3.5 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "hidden sm:inline",
-									children: countdownBusy ? "Starting…" : "3-2-1"
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => setShowReactions((v) => !v),
-								className: "inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] px-2.5 py-2 text-xs text-[var(--sv-muted)] transition hover:text-[var(--sv-text)]",
-								title: showReactions ? "Hide floating reactions" : "Show floating reactions",
-								children: showReactions ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "h-3.5 w-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EyeOff, { className: "h-3.5 w-3.5" })
-							})]
-						})]
-					})]
+					})
 				})
 			}),
 			!sidebarOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -112364,8 +112385,15 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 				onTouchEnd: () => {
 					drawerSwipeStartXRef.current = null;
 				},
-				style: { background: sidebarGlassMode === "window" ? "linear-gradient(to left, rgba(6, 8, 14, 0.62) 0%, rgba(6, 8, 14, 0.34) 60%, rgba(6, 8, 14, 0.04) 100%)" : "linear-gradient(to left, rgba(6, 8, 14, 0.86) 0%, rgba(6, 8, 14, 0.68) 65%, rgba(6, 8, 14, 0.28) 100%)" },
-				className: `fixed inset-y-0 right-0 z-[10002] flex w-[min(360px,88vw)] flex-col border-l border-white/10 text-white shadow-[-16px_0_48px_rgba(0,0,0,0.45)] transition-transform duration-300 ease-out ${sidebarGlassMode === "window" ? "backdrop-blur-[5px]" : "backdrop-blur-md"} ${sidebarOpen ? "translate-x-0" : "translate-x-full pointer-events-none"}`,
+				style: {
+					background: sidebarGlassMode === "window" ? "linear-gradient(to left, rgba(6, 8, 14, 0.62) 0%, rgba(6, 8, 14, 0.34) 60%, rgba(6, 8, 14, 0.04) 100%)" : "linear-gradient(to left, rgba(6, 8, 14, 0.86) 0%, rgba(6, 8, 14, 0.68) 65%, rgba(6, 8, 14, 0.28) 100%)",
+					...drawerViewportStyle ? {
+						top: `${drawerViewportStyle.top}px`,
+						height: `${drawerViewportStyle.height}px`,
+						bottom: "auto"
+					} : void 0
+				},
+				className: `fixed inset-y-0 right-0 z-[10002] flex w-[min(360px,88vw)] flex-col border-l border-white/10 text-white shadow-[-16px_0_48px_rgba(0,0,0,0.45)] transition-transform duration-300 ease-out will-change-transform ${sidebarOpen ? "translate-x-0" : "translate-x-full pointer-events-none"}`,
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "h-0.5 w-full overflow-hidden bg-white/10",
@@ -112410,7 +112438,7 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 											setSideTab(tab.id);
 											bumpDrawerCooldown();
 										},
-										className: `inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition active:scale-[0.97] ${active ? "bg-white/90 text-black shadow-sm backdrop-blur-sm" : tab.alert ? "sv-unread-ping bg-rose-500/90 text-white" : "text-zinc-200/90 [text-shadow:0_1px_2px_rgba(0,0,0,0.85)] hover:bg-white/12 hover:text-white"}`,
+										className: `inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition active:scale-[0.97] ${active ? "bg-white/90 text-black shadow-sm" : tab.alert ? "sv-unread-ping bg-rose-500/90 text-white" : "text-zinc-200/90 [text-shadow:0_1px_2px_rgba(0,0,0,0.85)] hover:bg-white/12 hover:text-white"}`,
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "h-3.5 w-3.5" }),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: tab.label }),
@@ -112444,7 +112472,7 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 						]
 					}),
 					panelNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: `mx-2.5 mt-2 flex items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-[11px] font-medium backdrop-blur-sm ${panelNotice.type === "ok" ? "border-emerald-400/45 bg-emerald-500/20 text-emerald-100" : "border-rose-400/50 bg-rose-500/25 text-rose-100"}`,
+						className: `mx-2.5 mt-2 flex items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-[11px] font-medium ${panelNotice.type === "ok" ? "border-emerald-400/45 bg-emerald-500/20 text-emerald-100" : "border-rose-400/50 bg-rose-500/25 text-rose-100"}`,
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "min-w-0 flex-1",
 							children: panelNotice.text
@@ -112482,7 +112510,7 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 									const myVote = votes[profile.uid];
 									const msgNumber = chatNumberById.get(msg.id);
 									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "rounded-2xl border border-white/15 bg-black/38 p-3 backdrop-blur-[4px]",
+										className: "rounded-2xl border border-white/15 bg-black/38 p-3",
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "mb-1.5 flex items-center justify-between text-[10px] text-zinc-400",
@@ -112552,7 +112580,7 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 											e.preventDefault();
 											setHoldMenuMsg(msg);
 										},
-										className: `max-w-[84%] select-none px-3 py-2 text-xs backdrop-blur-[4px] transition ${pressingMsgId === msg.id ? "scale-[0.97] ring-2 ring-rose-500/45" : ""} ${isMine ? "rounded-2xl rounded-br-sm border border-white/25 bg-white/16 text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.85)]" : "rounded-2xl rounded-bl-sm border border-white/14 bg-black/34 text-zinc-50 [text-shadow:0_1px_2px_rgba(0,0,0,0.85)]"}`,
+										className: `max-w-[84%] select-none px-3 py-2 text-xs transition ${pressingMsgId === msg.id ? "scale-[0.97] ring-2 ring-rose-500/45" : ""} ${isMine ? "rounded-2xl rounded-br-sm border border-white/25 bg-white/16 text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.85)]" : "rounded-2xl rounded-bl-sm border border-white/14 bg-black/34 text-zinc-50 [text-shadow:0_1px_2px_rgba(0,0,0,0.85)]"}`,
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "mb-0.5 flex items-center justify-between gap-2 font-mono text-[10px] text-zinc-200/85",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
@@ -112587,7 +112615,7 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 						}),
 						pollOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 							onSubmit: (e) => void handleCreatePoll(e),
-							className: "space-y-2 border-t border-white/12 bg-black/48 p-3 backdrop-blur-sm",
+							className: "space-y-2 border-t border-white/12 bg-black/48 p-3",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex items-center justify-between",
@@ -112632,6 +112660,41 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 								})
 							]
 						}),
+						reactionsOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-wrap items-center justify-between gap-1.5 border-t border-white/12 bg-black/48 px-2.5 py-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex flex-wrap items-center gap-1",
+								children: WATCH_PARTY_EMOJIS.map((emoji) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => {
+										sendRoomReaction(room.id, profile.uid, emoji).catch(() => {
+											showNotice("err", "Could not send reaction.");
+										});
+										bumpDrawerCooldown();
+									},
+									className: "inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-black/35 text-base transition hover:scale-110 hover:border-white/45 active:scale-95",
+									"aria-label": `React ${emoji}`,
+									children: emoji
+								}, emoji))
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-1",
+								children: [canModerate && !room.readyCheckActive && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									disabled: countdownBusy,
+									onClick: () => void handleLaunchCountdown(),
+									className: "inline-flex h-8 items-center gap-1 rounded-lg border border-white/20 bg-black/35 px-2 text-[10px] font-bold text-emerald-300 transition hover:border-emerald-400 disabled:opacity-60",
+									title: "Launch 3-2-1-GO sync countdown",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-3 w-3 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: countdownBusy ? "…" : "3-2-1" })]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setShowReactions((v) => !v),
+									className: "inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/20 bg-black/35 text-zinc-200 transition hover:border-white/45 hover:text-white",
+									title: showReactions ? "Hide floating reactions" : "Show floating reactions",
+									"aria-label": showReactions ? "Hide floating reactions" : "Show floating reactions",
+									children: showReactions ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "h-3.5 w-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EyeOff, { className: "h-3.5 w-3.5" })
+								})]
+							})]
+						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 							onSubmit: (e) => void handleSendChat(e),
 							className: "flex items-center gap-1.5 border-t border-white/10 bg-gradient-to-t from-black/60 via-black/35 to-transparent p-2.5",
@@ -112639,19 +112702,33 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: () => {
+										setReactionsOpen((v) => !v);
+										setPollOpen(false);
+										bumpDrawerCooldown();
+									},
+									title: "Emoji reactions",
+									"aria-label": "Toggle emoji reactions",
+									className: `inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition ${reactionsOpen ? "border-white/55 bg-white/20 text-white" : "border-white/20 bg-black/38 text-zinc-200 hover:border-white/45 hover:text-white"}`,
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Smile, { className: "h-4 w-4" })
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => {
 										setPollOpen((v) => !v);
+										setReactionsOpen(false);
 										bumpDrawerCooldown();
 									},
 									title: "Create poll",
-									className: "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-black/38 text-zinc-200 backdrop-blur-[4px] transition hover:border-white/45 hover:text-white",
+									"aria-label": "Toggle poll creator",
+									className: `inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition ${pollOpen ? "border-white/55 bg-white/20 text-white" : "border-white/20 bg-black/38 text-zinc-200 hover:border-white/45 hover:text-white"}`,
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChartColumn, { className: "h-4 w-4" })
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: handleInsertSpoiler,
-									title: "Wrap spoiler text (||spoiler||)",
+									title: "Insert spoiler tags (||||)",
 									"aria-label": "Add spoiler blur",
-									className: "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-black/38 text-zinc-200 backdrop-blur-[4px] transition hover:border-white/45 hover:text-white",
+									className: "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-black/38 text-zinc-200 transition hover:border-white/45 hover:text-white",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EyeOff, { className: "h-3.5 w-3.5" })
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -112662,8 +112739,19 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 										setChatInput(e.target.value);
 										bumpDrawerCooldown();
 									},
+									onBlur: () => {
+										window.scrollTo(0, 0);
+										window.setTimeout(() => {
+											window.scrollTo(0, 0);
+											setDrawerViewportStyle(null);
+										}, 90);
+										window.setTimeout(() => {
+											setDrawerViewportStyle(null);
+											window.dispatchEvent(new Event("resize"));
+										}, 260);
+									},
 									placeholder: "Say something…",
-									className: "min-w-0 flex-1 rounded-xl border border-white/20 bg-black/38 px-3 py-2 text-xs text-white placeholder:text-zinc-300/70 backdrop-blur-[4px] focus:border-white/50 focus:outline-none"
+									className: "min-w-0 flex-1 rounded-xl border border-white/20 bg-black/38 px-3 py-2 text-xs text-white placeholder:text-zinc-300/70 focus:border-white/50 focus:outline-none"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "submit",
@@ -112691,7 +112779,7 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex-1 space-y-2 overflow-y-auto p-3",
 							children: [members.map((m) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-black/34 px-3 py-2 backdrop-blur-[4px]",
+								className: "flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-black/34 px-3 py-2",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex min-w-0 items-center gap-2.5",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserAvatar, {
@@ -112755,7 +112843,7 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 										className: "text-center text-[11px] text-zinc-400",
 										children: "All your friends are already invited or in this room!"
 									}) : invitableFriends.map((fr) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-black/34 px-3 py-2 backdrop-blur-[4px]",
+										className: "flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-black/34 px-3 py-2",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "min-w-0",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -112785,7 +112873,7 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 								className: "flex h-full flex-col items-center justify-center text-center text-xs text-zinc-300/85",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ListVideo, { className: "mb-2 h-7 w-7 opacity-45" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Queue the next movie or stream link below so the party never stops." })]
 							}) : room.queue.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-black/34 px-3 py-2.5 backdrop-blur-[4px]",
+								className: "flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-black/34 px-3 py-2.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "min-w-0 flex-1",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -112818,7 +112906,7 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 								value: queueTitle,
 								onChange: (e) => setQueueTitle(e.target.value),
 								placeholder: "Title (Up Next)",
-								className: "w-full rounded-xl border border-white/20 bg-black/38 px-3 py-1.5 text-xs text-white placeholder:text-zinc-300/70 backdrop-blur-[4px] focus:border-white/50 focus:outline-none"
+								className: "w-full rounded-xl border border-white/20 bg-black/38 px-3 py-1.5 text-xs text-white placeholder:text-zinc-300/70 focus:border-white/50 focus:outline-none"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex gap-1.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -112826,7 +112914,7 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 									value: queueUrl,
 									onChange: (e) => setQueueUrl(e.target.value),
 									placeholder: "Direct video or embed URL",
-									className: "min-w-0 flex-1 rounded-xl border border-white/20 bg-black/38 px-3 py-1.5 font-mono text-[11px] text-white placeholder:text-zinc-300/70 backdrop-blur-[4px] focus:border-white/50 focus:outline-none"
+									className: "min-w-0 flex-1 rounded-xl border border-white/20 bg-black/38 px-3 py-1.5 font-mono text-[11px] text-white placeholder:text-zinc-300/70 focus:border-white/50 focus:outline-none"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "submit",
 									disabled: addingQueue,
@@ -112843,7 +112931,7 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 				]
 			}),
 			holdMenuMsg && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "fixed inset-0 z-[10010] flex items-end justify-center bg-black/55 p-4 backdrop-blur-xs sm:items-center",
+				className: "fixed inset-0 z-[10010] flex items-end justify-center bg-black/65 p-4 sm:items-center",
 				onClick: () => setHoldMenuMsg(null),
 				role: "dialog",
 				"aria-modal": "true",

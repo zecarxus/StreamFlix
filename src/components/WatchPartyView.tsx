@@ -28,6 +28,7 @@ import {
   Plus,
   Send,
   Shield,
+  Smile,
   Sparkles,
   Trash2,
   UserMinus,
@@ -157,6 +158,11 @@ export function WatchPartyView({
 
   // Poll composer
   const [pollOpen, setPollOpen] = useState(false);
+  const [reactionsOpen, setReactionsOpen] = useState(false);
+  const [drawerViewportStyle, setDrawerViewportStyle] = useState<{
+    top: number;
+    height: number;
+  } | null>(null);
   const [pollQuestion, setPollQuestion] = useState('');
   const [pollOpt1, setPollOpt1] = useState('');
   const [pollOpt2, setPollOpt2] = useState('');
@@ -247,6 +253,7 @@ export function WatchPartyView({
     sidebarFocused ||
     chatInput.trim().length > 0 ||
     pollOpen ||
+    reactionsOpen ||
     pollQuestion.trim().length > 0 ||
     pollOpt1.trim().length > 0 ||
     pollOpt2.trim().length > 0 ||
@@ -283,6 +290,29 @@ export function WatchPartyView({
       onNowWatchingChange?.(null);
     };
   }, [onNowWatchingChange]);
+
+  // Keep the fullscreen Watch Party sidebar tightly synced to visualViewport so it
+  // never hangs at the old keyboard height after closing the mobile keyboard.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const syncViewport = () => {
+      const top = Math.max(0, Math.round(vv.offsetTop));
+      const height = Math.max(180, Math.round(vv.height));
+      if (height >= window.innerHeight - 4 && top === 0) {
+        setDrawerViewportStyle(null);
+      } else {
+        setDrawerViewportStyle({ top, height });
+      }
+    };
+    syncViewport();
+    vv.addEventListener('resize', syncViewport);
+    vv.addEventListener('scroll', syncViewport);
+    return () => {
+      vv.removeEventListener('resize', syncViewport);
+      vv.removeEventListener('scroll', syncViewport);
+    };
+  }, []);
 
   // Subscribe to room document
   useEffect(() => {
@@ -948,7 +978,7 @@ export function WatchPartyView({
   return (
     <div className="space-y-4">
       {/* Sleek Party Header Bar */}
-      <div className="relative overflow-hidden rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/95 px-4 py-3 backdrop-blur-md">
+      <div className="relative overflow-hidden rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/95 px-4 py-3">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-[var(--sv-accent)]/12 blur-2xl"
@@ -1196,7 +1226,7 @@ export function WatchPartyView({
                   setIncomingToast(null);
                   bumpDrawerCooldown();
                 }}
-                className={`sv-toast-in fixed top-16 z-[10003] flex max-w-[260px] items-center gap-2 rounded-2xl border border-rose-400/70 bg-rose-600/90 px-3 py-2 text-left text-white shadow-xl backdrop-blur-md transition hover:bg-rose-500 ${
+                className={`sv-toast-in fixed top-16 z-[10003] flex max-w-[260px] items-center gap-2 rounded-2xl border border-rose-400/70 bg-rose-600/95 px-3 py-2 text-left text-white shadow-xl transition hover:bg-rose-500 ${
                   sidebarOpen ? 'left-4 sm:right-[376px] sm:left-auto' : 'right-4'
                 }`}
               >
@@ -1222,7 +1252,7 @@ export function WatchPartyView({
                     nonce: Date.now(),
                   })
                 }
-                className="fixed top-16 left-4 z-[10000] inline-flex items-center gap-1.5 rounded-full border border-[var(--sv-accent)] bg-black/65 px-3 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur-md transition hover:scale-105"
+                className="fixed top-16 left-4 z-[10000] inline-flex items-center gap-1.5 rounded-full border border-[var(--sv-accent)] bg-black/80 px-3 py-1.5 text-xs font-semibold text-white shadow-lg transition hover:scale-105"
               >
                 <Crown className="h-3.5 w-3.5 text-[var(--sv-accent)]" />
                 <span>
@@ -1233,7 +1263,7 @@ export function WatchPartyView({
 
             {/* Ready Check Interactive Banner */}
             {room.readyCheckActive && (
-              <div className="sv-sheet-up fixed inset-x-3 bottom-20 z-[10000] flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-400/50 bg-black/75 px-4 py-2.5 text-white shadow-2xl backdrop-blur-md sm:inset-x-auto sm:left-1/2 sm:min-w-[340px] sm:-translate-x-1/2">
+              <div className="sv-sheet-up fixed inset-x-3 bottom-20 z-[10000] flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-400/50 bg-black/85 px-4 py-2.5 text-white shadow-2xl sm:inset-x-auto sm:left-1/2 sm:min-w-[340px] sm:-translate-x-1/2">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-400" />
                   <span className="text-xs font-bold">
@@ -1302,51 +1332,6 @@ export function WatchPartyView({
               </div>
             )}
           </div>
-
-          {/* Reaction Dock (no timestamps — clean emoji & visibility controls) */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/90 px-3 py-2.5">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {WATCH_PARTY_EMOJIS.map((emoji) => (
-                <button
-                  key={emoji}
-                  type="button"
-                  onClick={() =>
-                    void sendRoomReaction(room.id, profile.uid, emoji).catch(() => {
-                      showNotice('err', 'Could not send reaction.');
-                    })
-                  }
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] text-base transition hover:scale-110 hover:border-[var(--sv-accent)] active:scale-95"
-                  aria-label={`React ${emoji}`}
-                >
-                  {emoji}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-2">
-              {canModerate && !room.readyCheckActive && (
-                <button
-                  type="button"
-                  disabled={countdownBusy}
-                  onClick={() => void handleLaunchCountdown()}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] px-2.5 py-2 text-xs font-semibold text-[var(--sv-text)] transition hover:border-emerald-400 disabled:opacity-60"
-                  title="Launch 3-2-1-GO sync countdown"
-                >
-                  <Play className="h-3.5 w-3.5 text-emerald-400" />
-                  <span className="hidden sm:inline">{countdownBusy ? 'Starting…' : '3-2-1'}</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setShowReactions((v) => !v)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] px-2.5 py-2 text-xs text-[var(--sv-muted)] transition hover:text-[var(--sv-text)]"
-                title={showReactions ? 'Hide floating reactions' : 'Show floating reactions'}
-              >
-                {showReactions ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-              </button>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -1409,10 +1394,15 @@ export function WatchPartyView({
             sidebarGlassMode === 'window'
               ? 'linear-gradient(to left, rgba(6, 8, 14, 0.62) 0%, rgba(6, 8, 14, 0.34) 60%, rgba(6, 8, 14, 0.04) 100%)'
               : 'linear-gradient(to left, rgba(6, 8, 14, 0.86) 0%, rgba(6, 8, 14, 0.68) 65%, rgba(6, 8, 14, 0.28) 100%)',
+          ...(drawerViewportStyle
+            ? {
+                top: `${drawerViewportStyle.top}px`,
+                height: `${drawerViewportStyle.height}px`,
+                bottom: 'auto',
+              }
+            : undefined),
         }}
-        className={`fixed inset-y-0 right-0 z-[10002] flex w-[min(360px,88vw)] flex-col border-l border-white/10 text-white shadow-[-16px_0_48px_rgba(0,0,0,0.45)] transition-transform duration-300 ease-out ${
-          sidebarGlassMode === 'window' ? 'backdrop-blur-[5px]' : 'backdrop-blur-md'
-        } ${
+        className={`fixed inset-y-0 right-0 z-[10002] flex w-[min(360px,88vw)] flex-col border-l border-white/10 text-white shadow-[-16px_0_48px_rgba(0,0,0,0.45)] transition-transform duration-300 ease-out will-change-transform ${
           sidebarOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none'
         }`}
       >
@@ -1450,7 +1440,7 @@ export function WatchPartyView({
                   }}
                   className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition active:scale-[0.97] ${
                     active
-                      ? 'bg-white/90 text-black shadow-sm backdrop-blur-sm'
+                      ? 'bg-white/90 text-black shadow-sm'
                       : tab.alert
                         ? 'sv-unread-ping bg-rose-500/90 text-white'
                         : 'text-zinc-200/90 [text-shadow:0_1px_2px_rgba(0,0,0,0.85)] hover:bg-white/12 hover:text-white'
@@ -1508,7 +1498,7 @@ export function WatchPartyView({
 
         {panelNotice && (
           <div
-            className={`mx-2.5 mt-2 flex items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-[11px] font-medium backdrop-blur-sm ${
+            className={`mx-2.5 mt-2 flex items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-[11px] font-medium ${
               panelNotice.type === 'ok'
                 ? 'border-emerald-400/45 bg-emerald-500/20 text-emerald-100'
                 : 'border-rose-400/50 bg-rose-500/25 text-rose-100'
@@ -1561,7 +1551,7 @@ export function WatchPartyView({
                       return (
                         <div
                           key={msg.id}
-                          className="rounded-2xl border border-white/15 bg-black/38 p-3 backdrop-blur-[4px]"
+                          className="rounded-2xl border border-white/15 bg-black/38 p-3"
                         >
                           <div className="mb-1.5 flex items-center justify-between text-[10px] text-zinc-400">
                             <span className="inline-flex items-center gap-1.5 font-semibold text-white">
@@ -1637,7 +1627,7 @@ export function WatchPartyView({
                             e.preventDefault();
                             setHoldMenuMsg(msg);
                           }}
-                          className={`max-w-[84%] select-none px-3 py-2 text-xs backdrop-blur-[4px] transition ${
+                          className={`max-w-[84%] select-none px-3 py-2 text-xs transition ${
                             pressingMsgId === msg.id ? 'scale-[0.97] ring-2 ring-rose-500/45' : ''
                           } ${
                             isMine
@@ -1685,7 +1675,7 @@ export function WatchPartyView({
               {pollOpen && (
                 <form
                   onSubmit={(e) => void handleCreatePoll(e)}
-                  className="space-y-2 border-t border-white/12 bg-black/48 p-3 backdrop-blur-sm"
+                  className="space-y-2 border-t border-white/12 bg-black/48 p-3"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-white">Quick Poll</span>
@@ -1730,6 +1720,56 @@ export function WatchPartyView({
                 </form>
               )}
 
+              {reactionsOpen && (
+                <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-white/12 bg-black/48 px-2.5 py-2">
+                  <div className="flex flex-wrap items-center gap-1">
+                    {WATCH_PARTY_EMOJIS.map((emoji) => (
+                      <button
+                        key={emoji}
+                        type="button"
+                        onClick={() => {
+                          void sendRoomReaction(room.id, profile.uid, emoji).catch(() => {
+                            showNotice('err', 'Could not send reaction.');
+                          });
+                          bumpDrawerCooldown();
+                        }}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-black/35 text-base transition hover:scale-110 hover:border-white/45 active:scale-95"
+                        aria-label={`React ${emoji}`}
+                      >
+                        {emoji}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-1">
+                    {canModerate && !room.readyCheckActive && (
+                      <button
+                        type="button"
+                        disabled={countdownBusy}
+                        onClick={() => void handleLaunchCountdown()}
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/20 bg-black/35 px-2 text-[10px] font-bold text-emerald-300 transition hover:border-emerald-400 disabled:opacity-60"
+                        title="Launch 3-2-1-GO sync countdown"
+                      >
+                        <Play className="h-3 w-3 fill-current" />
+                        <span>{countdownBusy ? '…' : '3-2-1'}</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setShowReactions((v) => !v)}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/20 bg-black/35 text-zinc-200 transition hover:border-white/45 hover:text-white"
+                      title={showReactions ? 'Hide floating reactions' : 'Show floating reactions'}
+                      aria-label={showReactions ? 'Hide floating reactions' : 'Show floating reactions'}
+                    >
+                      {showReactions ? (
+                        <Eye className="h-3.5 w-3.5" />
+                      ) : (
+                        <EyeOff className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              )}
+
               <form
                 onSubmit={(e) => void handleSendChat(e)}
                 className="flex items-center gap-1.5 border-t border-white/10 bg-gradient-to-t from-black/60 via-black/35 to-transparent p-2.5"
@@ -1737,20 +1777,43 @@ export function WatchPartyView({
                 <button
                   type="button"
                   onClick={() => {
+                    setReactionsOpen((v) => !v);
+                    setPollOpen(false);
+                    bumpDrawerCooldown();
+                  }}
+                  title="Emoji reactions"
+                  aria-label="Toggle emoji reactions"
+                  className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition ${
+                    reactionsOpen
+                      ? 'border-white/55 bg-white/20 text-white'
+                      : 'border-white/20 bg-black/38 text-zinc-200 hover:border-white/45 hover:text-white'
+                  }`}
+                >
+                  <Smile className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     setPollOpen((v) => !v);
+                    setReactionsOpen(false);
                     bumpDrawerCooldown();
                   }}
                   title="Create poll"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-black/38 text-zinc-200 backdrop-blur-[4px] transition hover:border-white/45 hover:text-white"
+                  aria-label="Toggle poll creator"
+                  className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition ${
+                    pollOpen
+                      ? 'border-white/55 bg-white/20 text-white'
+                      : 'border-white/20 bg-black/38 text-zinc-200 hover:border-white/45 hover:text-white'
+                  }`}
                 >
                   <BarChart3 className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   onClick={handleInsertSpoiler}
-                  title="Wrap spoiler text (||spoiler||)"
+                  title="Insert spoiler tags (||||)"
                   aria-label="Add spoiler blur"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-black/38 text-zinc-200 backdrop-blur-[4px] transition hover:border-white/45 hover:text-white"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-black/38 text-zinc-200 transition hover:border-white/45 hover:text-white"
                 >
                   <EyeOff className="h-3.5 w-3.5" />
                 </button>
@@ -1762,8 +1825,20 @@ export function WatchPartyView({
                     setChatInput(e.target.value);
                     bumpDrawerCooldown();
                   }}
+                  onBlur={() => {
+                    // Snap viewport & drawer immediately back to full height after mobile keyboard dismisses
+                    window.scrollTo(0, 0);
+                    window.setTimeout(() => {
+                      window.scrollTo(0, 0);
+                      setDrawerViewportStyle(null);
+                    }, 90);
+                    window.setTimeout(() => {
+                      setDrawerViewportStyle(null);
+                      window.dispatchEvent(new Event('resize'));
+                    }, 260);
+                  }}
                   placeholder="Say something…"
-                  className="min-w-0 flex-1 rounded-xl border border-white/20 bg-black/38 px-3 py-2 text-xs text-white placeholder:text-zinc-300/70 backdrop-blur-[4px] focus:border-white/50 focus:outline-none"
+                  className="min-w-0 flex-1 rounded-xl border border-white/20 bg-black/38 px-3 py-2 text-xs text-white placeholder:text-zinc-300/70 focus:border-white/50 focus:outline-none"
                 />
                 <button
                   type="submit"
@@ -1816,7 +1891,7 @@ export function WatchPartyView({
                 {members.map((m) => (
                   <div
                     key={m.uid}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-black/34 px-3 py-2 backdrop-blur-[4px]"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-black/34 px-3 py-2"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
                       <UserAvatar src={m.avatarData} name={m.displayName} size="sm" />
@@ -1926,7 +2001,7 @@ export function WatchPartyView({
                         invitableFriends.map((fr) => (
                           <div
                             key={fr.uid}
-                            className="flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-black/34 px-3 py-2 backdrop-blur-[4px]"
+                            className="flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-black/34 px-3 py-2"
                           >
                             <div className="min-w-0">
                               <div className="truncate text-xs font-medium text-white">
@@ -1966,7 +2041,7 @@ export function WatchPartyView({
                   room.queue.map((item) => (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-black/34 px-3 py-2.5 backdrop-blur-[4px]"
+                      className="flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-black/34 px-3 py-2.5"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-xs font-semibold text-white">
@@ -2017,7 +2092,7 @@ export function WatchPartyView({
                     value={queueTitle}
                     onChange={(e) => setQueueTitle(e.target.value)}
                     placeholder="Title (Up Next)"
-                    className="w-full rounded-xl border border-white/20 bg-black/38 px-3 py-1.5 text-xs text-white placeholder:text-zinc-300/70 backdrop-blur-[4px] focus:border-white/50 focus:outline-none"
+                    className="w-full rounded-xl border border-white/20 bg-black/38 px-3 py-1.5 text-xs text-white placeholder:text-zinc-300/70 focus:border-white/50 focus:outline-none"
                   />
                   <div className="flex gap-1.5">
                     <input
@@ -2025,7 +2100,7 @@ export function WatchPartyView({
                       value={queueUrl}
                       onChange={(e) => setQueueUrl(e.target.value)}
                       placeholder="Direct video or embed URL"
-                      className="min-w-0 flex-1 rounded-xl border border-white/20 bg-black/38 px-3 py-1.5 font-mono text-[11px] text-white placeholder:text-zinc-300/70 backdrop-blur-[4px] focus:border-white/50 focus:outline-none"
+                      className="min-w-0 flex-1 rounded-xl border border-white/20 bg-black/38 px-3 py-1.5 font-mono text-[11px] text-white placeholder:text-zinc-300/70 focus:border-white/50 focus:outline-none"
                     />
                     <button
                       type="submit"
@@ -2053,7 +2128,7 @@ export function WatchPartyView({
       {/* Hold-to-Delete / Message Action Sheet */}
       {holdMenuMsg && (
         <div
-          className="fixed inset-0 z-[10010] flex items-end justify-center bg-black/55 p-4 backdrop-blur-xs sm:items-center"
+          className="fixed inset-0 z-[10010] flex items-end justify-center bg-black/65 p-4 sm:items-center"
           onClick={() => setHoldMenuMsg(null)}
           role="dialog"
           aria-modal="true"

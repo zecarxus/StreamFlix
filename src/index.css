@@ -23,7 +23,6 @@
     background-image:
       radial-gradient(ellipse 80% 45% at 15% -10%, color-mix(in srgb, var(--sv-accent) 9%, transparent), transparent 65%),
       radial-gradient(ellipse 65% 40% at 88% 0%, color-mix(in srgb, var(--sv-accent) 5%, transparent), transparent 62%);
-    background-attachment: fixed;
     color: var(--sv-text);
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     overflow-x: clip;
@@ -86,9 +85,9 @@ html[data-sv-fullscreen='true'] .sv-glass {
 }
 
 .sv-glass {
-  background-color: color-mix(in srgb, var(--sv-surface) 82%, transparent);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background-color: color-mix(in srgb, var(--sv-surface) 90%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
 }
 
