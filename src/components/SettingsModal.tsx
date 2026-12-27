@@ -1,10 +1,12 @@
 import {
   Check,
+  ChevronDown,
   Copy,
   Download,
   Heart,
   KeyRound,
   Loader2,
+  Palette,
   Plus,
   RefreshCw,
   RotateCcw,
@@ -13,7 +15,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import type { UserProfile } from '../types';
 import { getCurrentAppVersion } from '../utils/appUpdate';
@@ -122,6 +124,19 @@ export function SettingsModal({
   const [codeNote, setCodeNote] = useState('');
   const [creatingCode, setCreatingCode] = useState(false);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const [themeDropdownOpen, setThemeDropdownOpen] = useState(false);
+  const themeDropdownRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!themeDropdownOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      if (themeDropdownRef.current && !themeDropdownRef.current.contains(e.target as Node)) {
+        setThemeDropdownOpen(false);
+      }
+    };
+    window.addEventListener('mousedown', onOutside);
+    return () => window.removeEventListener('mousedown', onOutside);
+  }, [themeDropdownOpen]);
 
   const loadCodes = useCallback(async () => {
     if (!isOwner || !ownerUid) return;
@@ -218,27 +233,27 @@ export function SettingsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/75"
+      className="fixed inset-0 z-50 flex justify-end bg-black/65 backdrop-blur-xs"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-drawer-title"
     >
       <aside
-        className="flex h-full w-full max-w-md flex-col border-l border-[var(--sv-border)] bg-[var(--sv-surface)] text-[var(--sv-text)]"
+        className="flex h-full w-full max-w-md flex-col border-l border-[var(--sv-border)] bg-[var(--sv-surface)]/95 text-[var(--sv-text)] shadow-2xl backdrop-blur-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[var(--sv-border)] px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[var(--sv-border)]/80 px-5 py-4">
           <div>
             <h2
               id="settings-drawer-title"
               className="font-display text-lg font-semibold text-[var(--sv-text)]"
             >
-              Settings &amp; Appearance
+              Settings
             </h2>
             <p className="text-xs text-[var(--sv-muted)]">
-              Customize profile picture, themes, artwork, and playback
+              Appearance, playback &amp; app preferences
             </p>
           </div>
           <button
@@ -271,54 +286,116 @@ export function SettingsModal({
             </div>
           )}
 
-          {/* Color Theme Picker */}
-          <div>
+          {/* Compact Color Theme Dropdown */}
+          <div ref={themeDropdownRef} className="relative rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 p-4">
             <div className="mb-2.5 flex items-center justify-between">
-              <h3 className="font-display text-sm font-semibold text-[var(--sv-text)]">
-                Color Theme
+              <h3 className="flex items-center gap-2 font-display text-sm font-semibold text-[var(--sv-text)]">
+                <Palette className="h-4 w-4 text-[var(--sv-accent)]" />
+                <span>Color Theme</span>
               </h3>
-              <span className="text-xs text-[var(--sv-muted)]">Applies app-wide</span>
+              <span className="font-mono text-[10px] tracking-wider text-[var(--sv-muted)] uppercase">
+                {APP_THEMES.length} themes
+              </span>
             </div>
 
-            <div className="grid grid-cols-1 gap-2">
-              {APP_THEMES.map((theme) => {
-                const selected = settings.themeId === theme.id;
-                return (
+            {(() => {
+              const currentTheme =
+                APP_THEMES.find((t) => t.id === settings.themeId) || APP_THEMES[0];
+              return (
+                <>
                   <button
-                    key={theme.id}
                     type="button"
-                    onClick={() => onUpdateSettings({ ...settings, themeId: theme.id })}
-                    className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition ${
-                      selected
-                        ? 'border-[var(--sv-accent)] bg-[var(--sv-accent-soft)]'
-                        : 'border-[var(--sv-border)] bg-[var(--sv-bg)] hover:border-[var(--sv-muted)]'
-                    }`}
+                    aria-haspopup="listbox"
+                    aria-expanded={themeDropdownOpen}
+                    onClick={() => setThemeDropdownOpen((v) => !v)}
+                    className="flex w-full items-center justify-between gap-3 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] px-3.5 py-2.5 text-left transition hover:border-[var(--sv-accent)]"
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
                       <span
                         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border"
                         style={{
-                          backgroundColor: theme.vars.bg,
-                          borderColor: theme.vars.border,
+                          backgroundColor: currentTheme.vars.bg,
+                          borderColor: currentTheme.vars.border,
                         }}
                       >
                         <span
                           className="h-3.5 w-3.5 rounded-full"
-                          style={{ backgroundColor: theme.vars.accent }}
+                          style={{ backgroundColor: currentTheme.vars.accent }}
                         />
                       </span>
-                      <div>
-                        <div className="text-sm font-medium text-[var(--sv-text)]">
-                          {theme.label}
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-semibold text-[var(--sv-text)]">
+                          {currentTheme.label}
                         </div>
-                        <div className="text-xs text-[var(--sv-muted)]">{theme.subtitle}</div>
+                        <div className="truncate text-[11px] text-[var(--sv-muted)]">
+                          {currentTheme.subtitle}
+                        </div>
                       </div>
                     </div>
-                    {selected && <Check className="h-4 w-4 shrink-0 text-[var(--sv-accent)]" />}
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-[var(--sv-muted)] transition-transform ${
+                        themeDropdownOpen ? 'rotate-180 text-[var(--sv-accent)]' : ''
+                      }`}
+                    />
                   </button>
-                );
-              })}
-            </div>
+
+                  {themeDropdownOpen && (
+                    <div
+                      role="listbox"
+                      aria-label="Choose color theme"
+                      className="mt-2 max-h-60 space-y-1 overflow-y-auto rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-1.5 shadow-xl"
+                    >
+                      {APP_THEMES.map((theme) => {
+                        const selected = settings.themeId === theme.id;
+                        return (
+                          <button
+                            key={theme.id}
+                            type="button"
+                            role="option"
+                            aria-selected={selected}
+                            onClick={() => {
+                              onUpdateSettings({ ...settings, themeId: theme.id });
+                              setThemeDropdownOpen(false);
+                            }}
+                            className={`flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-left transition ${
+                              selected
+                                ? 'bg-[var(--sv-accent-soft)] text-[var(--sv-text)]'
+                                : 'hover:bg-[var(--sv-bg)] text-[var(--sv-text)]'
+                            }`}
+                          >
+                            <div className="flex min-w-0 items-center gap-2.5">
+                              <span
+                                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border"
+                                style={{
+                                  backgroundColor: theme.vars.bg,
+                                  borderColor: theme.vars.border,
+                                }}
+                              >
+                                <span
+                                  className="h-2.5 w-2.5 rounded-full"
+                                  style={{ backgroundColor: theme.vars.accent }}
+                                />
+                              </span>
+                              <div className="min-w-0">
+                                <div className="truncate text-xs font-semibold text-[var(--sv-text)]">
+                                  {theme.label}
+                                </div>
+                                <div className="truncate text-[10px] text-[var(--sv-muted)]">
+                                  {theme.subtitle}
+                                </div>
+                              </div>
+                            </div>
+                            {selected && (
+                              <Check className="h-3.5 w-3.5 shrink-0 text-[var(--sv-accent)]" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </>
+              );
+            })()}
           </div>
 
           {/* Optional Hero Backdrop Artwork */}
@@ -367,36 +444,65 @@ export function SettingsModal({
             </div>
           </div>
 
-          {/* Interface & Extraction Toggles */}
+          {/* Interface & Playback */}
           <div className="space-y-2.5">
             <h3 className="font-display text-sm font-semibold text-[var(--sv-text)]">
-              Interface &amp; Playback
+              Playback Mode
             </h3>
 
-            <ToggleRow
-              label="Ad-Free Server Relay"
-              description={
-                isOwner
-                  ? 'Direct mode is default. Owner access (@zecarxus) can toggle Server Relay anytime.'
-                  : relaySwitchChecked
-                    ? relayPassArmed
-                      ? '1-time Relay pass ready — applies to your next watch, then returns to Direct.'
-                      : 'Active for this watch session. Turning off returns to Direct mode.'
-                    : 'Direct mode is default. Turn on with a 1-time access code from @zecarxus.'
-              }
-              checked={relaySwitchChecked}
-              onChange={(nextRelay) => {
-                if (onRequestRelayToggle) {
-                  onRequestRelayToggle(nextRelay);
-                } else {
-                  onUpdateSettings({ ...settings, useRelay: nextRelay });
-                }
-              }}
-            />
+            <div className="rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] p-3">
+              <div className="grid grid-cols-2 gap-1 rounded-lg bg-[var(--sv-surface)] p-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!relaySwitchChecked) return;
+                    if (onRequestRelayToggle) {
+                      onRequestRelayToggle(false);
+                    } else {
+                      onUpdateSettings({ ...settings, useRelay: false });
+                    }
+                  }}
+                  className={`rounded-md py-2 text-xs font-semibold transition active:scale-[0.98] ${
+                    !relaySwitchChecked
+                      ? 'bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm'
+                      : 'text-[var(--sv-muted)] hover:text-[var(--sv-text)]'
+                  }`}
+                >
+                  Direct
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (relaySwitchChecked) return;
+                    if (onRequestRelayToggle) {
+                      onRequestRelayToggle(true);
+                    } else {
+                      onUpdateSettings({ ...settings, useRelay: true });
+                    }
+                  }}
+                  className={`rounded-md py-2 text-xs font-semibold transition active:scale-[0.98] ${
+                    relaySwitchChecked
+                      ? 'bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm'
+                      : 'text-[var(--sv-muted)] hover:text-[var(--sv-text)]'
+                  }`}
+                >
+                  Server Relay
+                </button>
+              </div>
+              <p className="mt-2 px-1 text-[11px] text-[var(--sv-muted)]">
+                {relaySwitchChecked
+                  ? relayPassArmed
+                    ? '1-time pass armed for your next watch.'
+                    : 'Active for this session.'
+                  : isOwner
+                    ? 'Direct is fastest. Switch anytime.'
+                    : 'Fastest default. Relay uses a 1-time code.'}
+              </p>
+            </div>
 
             <ToggleRow
-              label="Show Quick Try Links"
-              description="Display sample stream links below the URL box."
+              label="Quick Try Links"
+              description="Show example links under the box."
               checked={settings.showSampleLinks}
               onChange={(showSampleLinks) => onUpdateSettings({ ...settings, showSampleLinks })}
             />
@@ -537,30 +643,41 @@ export function SettingsModal({
           {/* Theater Preferences */}
           <div className="space-y-2.5">
             <h3 className="font-display text-sm font-semibold text-[var(--sv-text)]">
-              Theater Preferences
+              Theater
             </h3>
             <ToggleRow
-              label="Ambient Theater Glow"
-              description="Add a subtle accent-colour glow around the video theater."
+              label="Ambient Glow"
+              description="Soft accent glow around the player."
               checked={settings.theaterGlow}
               onChange={(theaterGlow) => onUpdateSettings({ ...settings, theaterGlow })}
             />
-            <label className="flex items-center justify-between gap-4 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] px-4 py-3">
-              <span className="min-w-0">
-                <span className="block text-sm font-medium text-[var(--sv-text)]">Default Playback Speed</span>
-                <span className="mt-0.5 block text-xs text-[var(--sv-muted)]">Used when a new video starts.</span>
-              </span>
-              <select
-                value={settings.defaultPlaybackRate}
-                onChange={(e) => onUpdateSettings({ ...settings, defaultPlaybackRate: Number(e.target.value) })}
-                className="rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2.5 py-2 text-xs text-[var(--sv-text)] outline-none focus:border-[var(--sv-accent)]"
-                aria-label="Default playback speed"
-              >
-                {[0.75, 1, 1.25, 1.5, 2].map((rate) => (
-                  <option key={rate} value={rate}>{rate}×</option>
-                ))}
-              </select>
-            </label>
+            <div className="rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] p-3">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-sm font-medium text-[var(--sv-text)]">Default Speed</span>
+                <span className="font-mono text-xs text-[var(--sv-accent)] tabular-nums">
+                  {settings.defaultPlaybackRate}×
+                </span>
+              </div>
+              <div className="grid grid-cols-5 gap-1 rounded-lg bg-[var(--sv-surface)] p-1">
+                {[0.75, 1, 1.25, 1.5, 2].map((rate) => {
+                  const active = settings.defaultPlaybackRate === rate;
+                  return (
+                    <button
+                      key={rate}
+                      type="button"
+                      onClick={() => onUpdateSettings({ ...settings, defaultPlaybackRate: rate })}
+                      className={`rounded-md py-1.5 font-mono text-[11px] font-semibold tabular-nums transition active:scale-[0.96] ${
+                        active
+                          ? 'bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]'
+                          : 'text-[var(--sv-muted)] hover:text-[var(--sv-text)]'
+                      }`}
+                    >
+                      {rate}×
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           {/* Mobile App & Support */}

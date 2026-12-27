@@ -33,9 +33,11 @@ import { AuthModal } from './components/AuthModal';
 import { BrandLogo } from './components/BrandLogo';
 import { BrowseSection } from './components/BrowseSection';
 import { CastModal } from './components/CastModal';
+import { CreateWatchPartyModal } from './components/CreateWatchPartyModal';
 import { FriendsSection } from './components/FriendsSection';
 import { HistorySection } from './components/HistorySection';
 import { MediaGallery } from './components/MediaGallery';
+import { MiniPlayer } from './components/MiniPlayer';
 import { NetflixIntro, shouldShowNetflixIntro } from './components/NetflixIntro';
 import {
   NotificationBell,
@@ -52,10 +54,12 @@ import {
   PWAInstallGuideModal,
 } from './components/PWAInstallButton';
 import { RelayCodeModal } from './components/RelayCodeModal';
+import { ReviewPrankModal } from './components/ReviewPrankModal';
 import { SettingsModal } from './components/SettingsModal';
 import { SupportModal } from './components/SupportModal';
 import { UserAvatar } from './components/UserAvatar';
 import { VideoTheater } from './components/VideoTheater';
+import { WatchPartyView } from './components/WatchPartyView';
 import { WatchReceiver } from './components/WatchReceiver';
 import {
   BLUEPRINT_LIMITS,
@@ -67,6 +71,7 @@ import {
 } from './firebase';
 import type {
   AppSection,
+  CatalogItem,
   CatalogResponse,
   CatalogSourceId,
   ExtractedVideo,
@@ -76,10 +81,17 @@ import type {
   FriendshipItem,
   HistoryEntry,
   InspectResult,
+  MatchPredictionEntry,
   MediaFilter,
   NotificationItem,
+  PredictedGoalEvent,
+  ResumeWatchItem,
+  ReviewPrankItem,
   SportsMatchItem,
   UserProfile,
+  WatchLaterEntry,
+  WatchPartySeed,
+  WatchRoom,
 } from './types';
 import {
   APP_THEMES,
@@ -105,6 +117,24 @@ import {
 } from './utils/nativeBridge';
 import { checkForAppUpdate, type AppUpdateInfo } from './utils/appUpdate';
 import { isRelayOwnerProfile } from './utils/relayCodes';
+import {
+  APP_SESSION_ID,
+  countCorrectPredictions,
+  deleteWatchLaterCloud,
+  loadLocalPredictions,
+  loadLocalWatchLater,
+  loadResumeItems,
+  makeSafeDocId,
+  removeResumeItem,
+  sanitizeGoalScorers,
+  saveLocalPredictions,
+  saveLocalWatchLater,
+  savePredictionCloud,
+  saveResumeProgress,
+  updateNowWatchingCloud,
+  updatePredictionResultCloud,
+  upsertWatchLaterCloud,
+} from './utils/watchExtras';
 
 const HISTORY_STORAGE_KEY = 'streamvault_link_history_v1';
 const FAV_TEAMS_STORAGE_KEY = 'streamvault_favorite_teams_v1';
@@ -406,8 +436,37 @@ export function App() {
   const [activeVideo, setActiveVideo] = useState<ExtractedVideo | null>(null);
   const [filter, setFilter] = useState<MediaFilter>('all');
 
-  // Watch history state
+  // Watch history & fun feature states
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory());
+  const [resumeItems, setResumeItems] = useState<ResumeWatchItem[]>(() => loadResumeItems());
+  const [initialResumeTime, setInitialResumeTime] = useState<number>(0);
+  const [watchLaterItems, setWatchLaterItems] = useState<WatchLaterEntry[]>(() =>
+    loadLocalWatchLater(),
+  );
+  const [predictions, setPredictions] = useState<Record<string, MatchPredictionEntry>>(() =>
+    loadLocalPredictions(),
+  );
+  const [friendPredictions, setFriendPredictions] = useState<MatchPredictionEntry[]>([]);
+  const predictionScoreCheckRef = useRef<{ lastAt: number; idsKey: string }>({
+    lastAt: 0,
+    idsKey: '',
+  });
+  const [miniPlayer, setMiniPlayer] = useState<{
+    video: ExtractedVideo;
+    startTime: number;
+    pageUrl?: string;
+    title?: string;
+    source: CatalogSourceId | 'extractor';
+    posterUrl?: string;
+  } | null>(null);
+  const [activeReviewPrank, setActiveReviewPrank] = useState<ReviewPrankItem | null>(null);
+  const lastNowWatchingRef = useRef<{
+    title: string;
+    source: CatalogSourceId | 'extractor';
+    pageUrl: string;
+    posterUrl?: string;
+    isPlaying: boolean;
+  } | null>(null);
 
   // Modals & Live links state
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -423,6 +482,9 @@ export function App() {
   });
   const [pendingUpdate, setPendingUpdate] = useState<AppUpdateInfo | null>(null);
   const [relayCodeModalOpen, setRelayCodeModalOpen] = useState(false);
+  const [watchPartySeed, setWatchPartySeed] = useState<WatchPartySeed | null>(null);
+  const [activeWatchPartyRoomId, setActiveWatchPartyRoomId] = useState<string | null>(null);
+  const [invitedWatchRooms, setInvitedWatchRooms] = useState<WatchRoom[]>([]);
   const [relayPass, setRelayPass] = useState<{ active: boolean; boundUrl: string | null }>({
     active: false,
     boundUrl: null,
@@ -472,6 +534,7 @@ export function App() {
     title?: string;
     source?: CatalogSourceId;
     posterUrl?: string;
+    resumeTime?: number;
     nonce: number;
   } | null>(null);
   const [pendingShareMovie, setPendingShareMovie] = useState<{
@@ -844,6 +907,93 @@ export function App() {
           // Keep localStorage favorites working if offline or rules not yet updated
           sportsPrefsHydratedUidRef.current = user.uid;
         }
+
+        // Hydrate Watch Later & Match Predictions from Firestore (merge/fallback to localStorage)
+        try {
+          const wlSnap = await getDocs(
+            query(
+              collection(db, 'users', user.uid, 'watchLater'),
+              where('ownerId', '==', user.uid),
+              limit(60),
+            ),
+          );
+          if (!wlSnap.empty) {
+            const cloudWl: WatchLaterEntry[] = wlSnap.docs.map((d) => {
+              const data = d.data() as Record<string, unknown>;
+              const ts = data.addedAt as { toMillis?: () => number } | undefined;
+              return {
+                id: String(data.id || d.id),
+                title: String(data.title || 'Untitled'),
+                subtitle: typeof data.subtitle === 'string' ? data.subtitle : undefined,
+                source:
+                  data.source === 'horizon' || data.source === 'sodium' || data.source === 'rust'
+                    ? data.source
+                    : 'extractor',
+                kind: data.kind === 'series' ? 'series' : 'movie',
+                pageUrl: String(data.pageUrl || ''),
+                posterUrl: typeof data.posterUrl === 'string' ? data.posterUrl : undefined,
+                addedAtMs: ts?.toMillis ? ts.toMillis() : Date.now(),
+              };
+            });
+            cloudWl.sort((a, b) => b.addedAtMs - a.addedAtMs);
+            setWatchLaterItems(cloudWl);
+            saveLocalWatchLater(cloudWl);
+          }
+        } catch {
+          // Keep localStorage Watch Later fallback
+        }
+
+        try {
+          const predSnap = await getDocs(
+            query(
+              collection(db, 'users', user.uid, 'predictions'),
+              where('ownerId', '==', user.uid),
+              limit(40),
+            ),
+          );
+          if (!predSnap.empty) {
+            const nextPreds: Record<string, MatchPredictionEntry> = { ...loadLocalPredictions() };
+            for (const d of predSnap.docs) {
+              const data = d.data() as Record<string, unknown>;
+              const ts = data.updatedAt as { toMillis?: () => number } | undefined;
+              const matchId = String(data.matchId || d.id);
+              const actualHome =
+                typeof data.actualHomeScore === 'number' ? data.actualHomeScore : undefined;
+              const actualAway =
+                typeof data.actualAwayScore === 'number' ? data.actualAwayScore : undefined;
+              const homeScore = Number(data.homeScore || 0);
+              const awayScore = Number(data.awayScore || 0);
+              const goalScorers = sanitizeGoalScorers(data.goalScorers);
+              const resolvedHit =
+                typeof data.isHit === 'boolean'
+                  ? data.isHit
+                  : typeof actualHome === 'number' && typeof actualAway === 'number'
+                    ? homeScore === actualHome && awayScore === actualAway
+                    : undefined;
+              nextPreds[matchId] = {
+                matchId,
+                rawMatchId: typeof data.rawMatchId === 'string' ? data.rawMatchId : undefined,
+                ownerId: user.uid,
+                ownerUsername: String(data.ownerUsername || ''),
+                homeTeam: String(data.homeTeam || ''),
+                awayTeam: String(data.awayTeam || ''),
+                competition: typeof data.competition === 'string' ? data.competition : undefined,
+                homeScore,
+                awayScore,
+                goalScorers: goalScorers.length > 0 ? goalScorers : undefined,
+                actualHomeScore: actualHome,
+                actualAwayScore: actualAway,
+                isHit: resolvedHit,
+                startTime: typeof data.startTime === 'string' ? data.startTime : undefined,
+                updatedAtMs: ts?.toMillis ? ts.toMillis() : Date.now(),
+              };
+            }
+            setPredictions(nextPreds);
+            saveLocalPredictions(nextPreds);
+          }
+        } catch {
+          // Keep localStorage predictions fallback
+        }
       } catch (err) {
         try {
           handleFirestoreError(err, OperationType.GET, `users/${user.uid}`);
@@ -970,6 +1120,75 @@ export function App() {
     };
   }, [authReady, firebaseUser, profile]);
 
+  // Watch active Watch Party rooms where the signed-in user is invited
+  useEffect(() => {
+    if (!authReady || !firebaseUser || !profile) {
+      setInvitedWatchRooms([]);
+      return;
+    }
+
+    const q = query(
+      collection(db, 'watchRooms'),
+      where('invitedUids', 'array-contains', firebaseUser.uid),
+      limit(10),
+    );
+
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        const activeRooms = snap.docs
+          .map((d) => ({ ...(d.data() as WatchRoom), id: d.id }))
+          .filter((room) => room.status === 'active');
+        setInvitedWatchRooms(activeRooms);
+      },
+      () => {
+        // Ignore background listener errors silently
+      },
+    );
+
+    return () => unsub();
+  }, [authReady, firebaseUser, profile]);
+
+  // Listen for pending Zecarxus-only custom review popup sent to the signed-in user
+  useEffect(() => {
+    if (!authReady || !firebaseUser) {
+      setActiveReviewPrank(null);
+      return;
+    }
+    const q = query(
+      collection(db, 'reviewPranks'),
+      where('recipientUid', '==', firebaseUser.uid),
+      where('status', '==', 'pending'),
+      limit(1),
+    );
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        if (snap.empty) {
+          setActiveReviewPrank(null);
+          return;
+        }
+        const d = snap.docs[0];
+        const data = d.data() as Record<string, unknown>;
+        const ts = data.createdAt as { toMillis?: () => number } | undefined;
+        setActiveReviewPrank({
+          id: String(data.id || d.id),
+          senderId: String(data.senderId || ''),
+          senderUsername: String(data.senderUsername || ''),
+          recipientUid: String(data.recipientUid || firebaseUser.uid),
+          recipientUsername: String(data.recipientUsername || ''),
+          prompt: String(data.prompt || "How's StreamVault looking?"),
+          status: 'pending',
+          createdAtMs: ts?.toMillis ? ts.toMillis() : Date.now(),
+        });
+      },
+      () => {
+        // Ignore background listener errors silently
+      },
+    );
+    return () => unsub();
+  }, [authReady, firebaseUser]);
+
   // Listen for NEW incoming messages on accepted friendships and trigger in-app + browser notifications
   useEffect(() => {
     if (!authReady || !firebaseUser || acceptedFriendships.length === 0) return;
@@ -1058,6 +1277,164 @@ export function App() {
       prev.map((n) => (n.kind === 'message' && !n.read ? { ...n, read: true } : n)),
     );
   }, [section]);
+
+  // Load accepted friends' match predictions so Rust cards & Friends Predictions Board stay in sync
+  useEffect(() => {
+    if (!authReady || !firebaseUser || acceptedFriendships.length === 0) {
+      setFriendPredictions([]);
+      return;
+    }
+    let cancelled = false;
+    const myUid = firebaseUser.uid;
+    const target = acceptedFriendships.slice(0, 12);
+    void Promise.all(
+      target.map(async (f) => {
+        const friendUid = f.userA === myUid ? f.userB : f.userA;
+        const friendUsername = f.userA === myUid ? f.userBUsername : f.userAUsername;
+        try {
+          const snap = await getDocs(
+            query(
+              collection(db, 'users', friendUid, 'predictions'),
+              where('ownerId', '==', friendUid),
+              limit(25),
+            ),
+          );
+          const list: MatchPredictionEntry[] = [];
+          for (const d of snap.docs) {
+            const data = d.data() as Record<string, unknown>;
+            const ts = data.updatedAt as { toMillis?: () => number } | undefined;
+            const homeScore = Number(data.homeScore || 0);
+            const awayScore = Number(data.awayScore || 0);
+            const actualHome =
+              typeof data.actualHomeScore === 'number' ? data.actualHomeScore : undefined;
+            const actualAway =
+              typeof data.actualAwayScore === 'number' ? data.actualAwayScore : undefined;
+            const scorers = sanitizeGoalScorers(data.goalScorers);
+            const resolvedHit =
+              typeof data.isHit === 'boolean'
+                ? data.isHit
+                : typeof actualHome === 'number' && typeof actualAway === 'number'
+                  ? homeScore === actualHome && awayScore === actualAway
+                  : undefined;
+            list.push({
+              matchId: String(data.matchId || d.id),
+              rawMatchId: typeof data.rawMatchId === 'string' ? data.rawMatchId : undefined,
+              ownerId: friendUid,
+              ownerUsername: String(data.ownerUsername || friendUsername),
+              homeTeam: String(data.homeTeam || ''),
+              awayTeam: String(data.awayTeam || ''),
+              competition: typeof data.competition === 'string' ? data.competition : undefined,
+              homeScore,
+              awayScore,
+              goalScorers: scorers.length > 0 ? scorers : undefined,
+              actualHomeScore: actualHome,
+              actualAwayScore: actualAway,
+              isHit: resolvedHit,
+              startTime: typeof data.startTime === 'string' ? data.startTime : undefined,
+              updatedAtMs: ts?.toMillis ? ts.toMillis() : 0,
+            });
+          }
+          return list;
+        } catch {
+          return [] as MatchPredictionEntry[];
+        }
+      }),
+    ).then((batches) => {
+      if (!cancelled) {
+        setFriendPredictions(batches.flat());
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [authReady, firebaseUser, acceptedFriendships, section]);
+
+  // Verify unresolved predictions whose kickoff was 90+ min ago and unlock "The Psychic" badge on exact hits
+  useEffect(() => {
+    const entries = Object.values(predictions);
+    const pending = entries.filter((p) => {
+      if (typeof p.actualHomeScore === 'number') return false;
+      if (!p.rawMatchId || !/^\d{4,12}$/.test(p.rawMatchId)) return false;
+      if (!p.startTime) return true;
+      const startMs = Date.parse(p.startTime);
+      return Number.isNaN(startMs) || startMs + 90 * 60_000 < Date.now();
+    });
+    if (pending.length === 0) return;
+
+    const ids = Array.from(new Set(pending.map((p) => p.rawMatchId!))).slice(0, 10);
+    const idsKey = ids.join(',');
+    const now = Date.now();
+    if (
+      predictionScoreCheckRef.current.idsKey === idsKey &&
+      now - predictionScoreCheckRef.current.lastAt < 5 * 60_000
+    ) {
+      return;
+    }
+    predictionScoreCheckRef.current = { lastAt: now, idsKey };
+
+    let cancelled = false;
+    void safeFetchJson<{
+      results?: Record<string, { status: 'live' | 'upcoming' | 'finished'; homeScore: number; awayScore: number }>;
+    }>(`/api/rust-match-scores?ids=${encodeURIComponent(idsKey)}`)
+      .then((res) => {
+        if (cancelled || !res.results) return;
+        const results = res.results;
+        const hadPsychicBefore = countCorrectPredictions(Object.values(predictions)) >= 1;
+        let changed = false;
+        let newlyHitPred: MatchPredictionEntry | null = null;
+        const nextMap = { ...predictions };
+
+        for (const pred of pending) {
+          const r = pred.rawMatchId ? results[pred.rawMatchId] : undefined;
+          if (!r || r.status !== 'finished') continue;
+          const isHit = pred.homeScore === r.homeScore && pred.awayScore === r.awayScore;
+          nextMap[pred.matchId] = {
+            ...pred,
+            actualHomeScore: r.homeScore,
+            actualAwayScore: r.awayScore,
+            isHit,
+          };
+          changed = true;
+          if (isHit && !newlyHitPred) newlyHitPred = nextMap[pred.matchId];
+          if (firebaseUser) {
+            void updatePredictionResultCloud(
+              firebaseUser.uid,
+              pred.matchId,
+              r.homeScore,
+              r.awayScore,
+              isHit,
+            ).catch(() => {});
+          }
+        }
+
+        if (changed) {
+          setPredictions(nextMap);
+          saveLocalPredictions(nextMap);
+          if (newlyHitPred && !hadPsychicBefore) {
+            const title = 'The Psychic Unlocked! 🔮';
+            const body = `You nailed ${newlyHitPred.homeTeam} ${newlyHitPred.actualHomeScore}–${newlyHitPred.actualAwayScore} ${newlyHitPred.awayTeam}!`;
+            pushNotification({
+              id: `psychic_${newlyHitPred.matchId}`,
+              kind: 'system',
+              title,
+              body,
+              createdAtMs: Date.now(),
+            });
+            showBrowserNotification(title, body, {
+              tag: `sv_psychic_${newlyHitPred.matchId}`,
+              channel: 'streamvault_alerts',
+            });
+          }
+        }
+      })
+      .catch(() => {
+        // Silent retry later
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [predictions, firebaseUser, pushNotification]);
 
   // Check Rust live & upcoming matches for Favorite Team & Player kickoff alerts (on mount + every 3 mins)
   useEffect(() => {
@@ -1494,13 +1871,14 @@ export function App() {
   }, [firebaseUser, history]);
 
   const inspectUrl = useCallback(
-    async (rawTarget: string) => {
+    async (rawTarget: string, preserveResume = false) => {
       const target = rawTarget.trim();
       if (!target) {
         setErrorMessage('Paste or enter a movie, casting, video, or webpage link first.');
         return;
       }
 
+      if (!preserveResume) setInitialResumeTime(0);
       setSection('extractor');
       setUrlInput(target);
       setLoading(true);
@@ -1641,7 +2019,10 @@ export function App() {
     title?: string,
     source?: 'horizon' | 'sodium' | 'rust' | 'extractor',
     posterUrl?: string,
+    resumeTime = 0,
   ) => {
+    const cleanResume = resumeTime > 1 ? resumeTime : 0;
+    setInitialResumeTime(cleanResume);
     if (source === 'horizon' || source === 'sodium' || source === 'rust') {
       setSection('browse');
       setBrowsePlayRequest({
@@ -1649,11 +2030,200 @@ export function App() {
         title,
         source,
         posterUrl,
+        resumeTime: cleanResume,
         nonce: Date.now(),
       });
     } else {
-      void inspectUrl(url);
+      void inspectUrl(url, cleanResume > 1);
     }
+  };
+
+  // Only surface Resume items saved from a previous app session (not the active launch)
+  const visibleResumeItems = useMemo(
+    () => resumeItems.filter((item) => item.sessionId !== APP_SESSION_ID),
+    [resumeItems],
+  );
+
+  const watchLaterTitles = useMemo(
+    () => watchLaterItems.map((i) => i.title),
+    [watchLaterItems],
+  );
+
+  const watchLaterUrls = useMemo(
+    () => new Set(watchLaterItems.map((i) => i.pageUrl)),
+    [watchLaterItems],
+  );
+
+  const handleToggleWatchLater = useCallback(
+    (item: CatalogItem) => {
+      const id = makeSafeDocId('wl', item.pageUrl);
+      setWatchLaterItems((prev) => {
+        const exists = prev.some((x) => x.pageUrl === item.pageUrl || x.id === id);
+        if (exists) {
+          const next = prev.filter((x) => x.pageUrl !== item.pageUrl && x.id !== id);
+          saveLocalWatchLater(next);
+          if (firebaseUser) {
+            void deleteWatchLaterCloud(firebaseUser.uid, id);
+          }
+          return next;
+        }
+        const entry: WatchLaterEntry = {
+          id,
+          title: item.title,
+          subtitle: item.subtitle,
+          source: item.source,
+          kind: item.kind,
+          pageUrl: item.pageUrl,
+          posterUrl: item.posterUrl,
+          addedAtMs: Date.now(),
+        };
+        const next = [entry, ...prev].slice(0, 60);
+        saveLocalWatchLater(next);
+        if (firebaseUser) {
+          void upsertWatchLaterCloud(firebaseUser.uid, entry).catch(() => {});
+        }
+        return next;
+      });
+    },
+    [firebaseUser],
+  );
+
+  const handleRemoveWatchLater = useCallback(
+    (id: string) => {
+      setWatchLaterItems((prev) => {
+        const next = prev.filter((x) => x.id !== id);
+        saveLocalWatchLater(next);
+        return next;
+      });
+      if (firebaseUser) {
+        void deleteWatchLaterCloud(firebaseUser.uid, id);
+      }
+    },
+    [firebaseUser],
+  );
+
+  const handleProgressUpdate = useCallback(
+    (meta: {
+      key: string;
+      title: string;
+      pageUrl: string;
+      streamUrl?: string;
+      posterUrl?: string;
+      source: CatalogSourceId | 'extractor';
+      currentTime: number;
+      duration: number;
+    }) => {
+      setResumeItems(saveResumeProgress(meta));
+    },
+    [],
+  );
+
+  const handleResumeItem = useCallback((item: ResumeWatchItem) => {
+    handlePlayFromHistoryOrFriend(
+      item.pageUrl,
+      item.title,
+      item.source,
+      item.posterUrl,
+      item.currentTime,
+    );
+  }, []);
+
+  const handleDismissResume = useCallback((key: string) => {
+    setResumeItems(removeResumeItem(key));
+  }, []);
+
+  const handleNowWatchingChange = useCallback(
+    (
+      entry: {
+        title: string;
+        source: CatalogSourceId | 'extractor';
+        pageUrl: string;
+        posterUrl?: string;
+        isPlaying: boolean;
+      } | null,
+    ) => {
+      const prev = lastNowWatchingRef.current;
+      const sameState =
+        (!prev && !entry) ||
+        Boolean(
+          prev &&
+            entry &&
+            prev.title === entry.title &&
+            prev.pageUrl === entry.pageUrl &&
+            prev.isPlaying === entry.isPlaying,
+        );
+      if (sameState) return;
+      lastNowWatchingRef.current = entry;
+      if (!firebaseUser) return;
+      if (!entry) {
+        void updateNowWatchingCloud(firebaseUser.uid, {
+          title: prev?.title || 'Idle',
+          source: prev?.source || 'horizon',
+          pageUrl: prev?.pageUrl || '',
+          posterUrl: prev?.posterUrl,
+          isPlaying: false,
+        });
+      } else {
+        void updateNowWatchingCloud(firebaseUser.uid, entry);
+      }
+    },
+    [firebaseUser],
+  );
+
+  const handleSavePrediction = useCallback(
+    (
+      match: SportsMatchItem,
+      homeScore: number,
+      awayScore: number,
+      goalScorers?: PredictedGoalEvent[],
+    ) => {
+      const matchDocId = makeSafeDocId('m', match.id);
+      const cleanScorers = sanitizeGoalScorers(goalScorers);
+      const localEntry: MatchPredictionEntry = {
+        matchId: matchDocId,
+        rawMatchId: match.id.slice(0, 64),
+        ownerId: firebaseUser?.uid || 'local',
+        ownerUsername: profile?.username || 'you',
+        homeTeam: match.homeTeam,
+        awayTeam: match.awayTeam,
+        competition: match.competition,
+        homeScore: Math.max(0, Math.min(30, Math.round(homeScore))),
+        awayScore: Math.max(0, Math.min(30, Math.round(awayScore))),
+        goalScorers: cleanScorers.length > 0 ? cleanScorers : undefined,
+        startTime: match.startTime,
+        updatedAtMs: Date.now(),
+      };
+      setPredictions((prev) => {
+        const next = { ...prev, [matchDocId]: localEntry };
+        saveLocalPredictions(next);
+        return next;
+      });
+      if (firebaseUser && profile) {
+        void savePredictionCloud(profile, match, homeScore, awayScore, cleanScorers).catch(() => {});
+      }
+    },
+    [firebaseUser, profile],
+  );
+
+  const handleExpandMiniPlayer = (liveTime?: number) => {
+    if (!miniPlayer) return;
+    const current = miniPlayer;
+    const targetTime =
+      typeof liveTime === 'number' && liveTime > 1 ? liveTime : current.startTime;
+    setMiniPlayer(null);
+    if (current.source === 'extractor' || current.source === 'rust' || !current.pageUrl) {
+      setSection('extractor');
+      setActiveVideo(current.video);
+      setInitialResumeTime(targetTime);
+      return;
+    }
+    handlePlayFromHistoryOrFriend(
+      current.pageUrl,
+      current.title || current.video.title,
+      current.source,
+      current.posterUrl || current.video.posterUrl,
+      targetTime,
+    );
   };
 
   if (asyncBoundaryError) {
@@ -1681,12 +2251,12 @@ export function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-[var(--sv-bg)] text-[var(--sv-text)] transition-colors duration-200">
-      {/* Clean Single-Row Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-[var(--sv-border)] bg-[var(--sv-bg)]/95 px-4 py-3 backdrop-blur-sm sm:px-6">
+    <div className="min-h-screen text-[var(--sv-text)] transition-colors duration-200">
+      {/* Slim Single-Row Frosted Glass Top Bar */}
+      <header className="sv-glass sticky top-0 z-30 border-b border-[var(--sv-border)]/70 px-4 py-2.5 sm:px-6">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
-            <BrandLogo size={32} className="shrink-0" />
+            <BrandLogo size={30} className="shrink-0" />
             <span className="font-display text-lg font-bold tracking-tight whitespace-nowrap text-[var(--sv-text)]">
               StreamVault
             </span>
@@ -1695,7 +2265,7 @@ export function App() {
           {/* Desktop Section Tabs */}
           <nav
             aria-label="Primary sections"
-            className="hidden items-center gap-1 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-1 md:flex"
+            className="hidden items-center gap-1 rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/60 p-1 backdrop-blur-md md:flex"
           >
             {navItems.map((tab) => {
               const Icon = tab.icon;
@@ -1705,21 +2275,27 @@ export function App() {
                   key={tab.id}
                   type="button"
                   onClick={() => setSection(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition active:scale-[0.97] ${
                     active
-                      ? 'bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]'
-                      : 'text-[var(--sv-muted)] hover:text-[var(--sv-text)]'
+                      ? 'bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm'
+                      : 'text-[var(--sv-muted)] hover:bg-[var(--sv-surface)]/70 hover:text-[var(--sv-text)]'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
                   <span>{tab.label}</span>
                   {typeof tab.badge === 'number' && tab.badge > 0 && (
                     <span
-                      className={`font-mono text-[10px] tabular-nums ${
-                        active ? 'opacity-85' : 'text-[var(--sv-muted)]'
+                      className={`inline-flex min-w-[16px] items-center justify-center rounded-full px-1 font-mono text-[10px] leading-4 font-semibold tabular-nums ${
+                        tab.id === 'friends'
+                          ? active
+                            ? 'bg-black/25 text-current'
+                            : 'bg-rose-500 text-white'
+                          : active
+                            ? 'bg-black/20 text-current'
+                            : 'bg-[var(--sv-surface)] text-[var(--sv-muted)]'
                       }`}
                     >
-                      ({tab.badge})
+                      {tab.badge > 99 ? '99+' : tab.badge}
                     </span>
                   )}
                 </button>
@@ -1754,7 +2330,7 @@ export function App() {
                   setAuthModalOpen(true);
                 }
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2.5 py-2 text-xs font-medium whitespace-nowrap text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] sm:px-3"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/80 px-2.5 py-2 text-xs font-medium whitespace-nowrap text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97] sm:px-3"
               title={profile ? `Signed in as @${profile.username}` : 'Sign in with username & password'}
             >
               {profile ? (
@@ -1770,7 +2346,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setSupportOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2.5 py-2 text-xs font-medium whitespace-nowrap text-[var(--sv-text)] transition hover:border-rose-500/50 sm:px-3"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/80 px-2.5 py-2 text-xs font-medium whitespace-nowrap text-[var(--sv-text)] transition hover:border-rose-500/50 active:scale-[0.97] sm:px-3"
               title="Support StreamVault"
               aria-label="Open support QR"
             >
@@ -1781,7 +2357,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2.5 py-2 text-xs font-medium whitespace-nowrap text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] sm:px-3"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/80 px-2.5 py-2 text-xs font-medium whitespace-nowrap text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97] sm:px-3"
               title="Themes, banner art & interface settings"
               aria-label="Open settings"
             >
@@ -1793,7 +2369,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => openCastForVideo(activeVideo, videoElement)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--sv-accent)] px-3 py-2 text-xs font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] sm:px-3.5"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--sv-accent)] px-3 py-2 text-xs font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97] sm:px-3.5"
               >
                 <Tv className="h-3.5 w-3.5" />
                 <span>Cast</span>
@@ -1801,40 +2377,59 @@ export function App() {
             )}
           </div>
         </div>
-
-        {/* Mobile Section Switcher */}
-        <nav
-          aria-label="Mobile sections"
-          className="mx-auto mt-2.5 grid max-w-6xl grid-cols-4 gap-1 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-1 md:hidden"
-        >
-          {navItems.map((tab) => {
-            const Icon = tab.icon;
-            const active = section === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setSection(tab.id)}
-                className={`flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold whitespace-nowrap transition ${
-                  active
-                    ? 'bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]'
-                    : 'text-[var(--sv-muted)] hover:text-[var(--sv-text)]'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5 shrink-0" />
-                <span>{tab.label}</span>
-                {tab.id === 'friends' && typeof tab.badge === 'number' && tab.badge > 0 && (
-                  <span className="inline-flex min-w-[15px] items-center justify-center rounded-full bg-rose-500 px-1 font-mono text-[9px] font-bold leading-4 text-white tabular-nums">
-                    {tab.badge > 9 ? '9+' : tab.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto max-w-6xl space-y-5 px-4 pt-5 pb-24 sm:px-6 sm:pt-7 md:pb-10">
+        {/* Active Watch Party Full Theater View */}
+        {activeWatchPartyRoomId && profile && !needsUsernameSetup ? (
+          <WatchPartyView
+            roomId={activeWatchPartyRoomId}
+            profile={profile}
+            acceptedFriendships={acceptedFriendships}
+            useRelay={effectiveUseRelay}
+            theaterGlow={settings.theaterGlow}
+            defaultPlaybackRate={settings.defaultPlaybackRate}
+            onToggleRelay={handleToggleRelay}
+            onRelaySessionBind={handleRelaySessionBind}
+            onRelaySessionEnd={handleRelaySessionEnd}
+            onOpenCast={openCastForVideo}
+            onVideoElementReady={setVideoElement}
+            onLeave={() => setActiveWatchPartyRoomId(null)}
+          />
+        ) : (
+          <>
+            {invitedWatchRooms.length > 0 && section !== 'friends' && (
+              <div className="sv-glass flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--sv-accent)]/40 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold text-[var(--sv-text)]">
+                    Watch Party invite from{' '}
+                    {invitedWatchRooms[0].hostDisplayName || invitedWatchRooms[0].hostUsername}
+                  </p>
+                  <p className="truncate text-[11px] text-[var(--sv-muted)]">
+                    {invitedWatchRooms[0].title}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveWatchPartyRoomId(invitedWatchRooms[0].id)}
+                    className="rounded-xl bg-[var(--sv-accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]"
+                  >
+                    Join Party
+                  </button>
+                  {invitedWatchRooms.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setSection('friends')}
+                      className="rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/80 px-2.5 py-1.5 text-[11px] font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97]"
+                    >
+                      +{invitedWatchRooms.length - 1} more
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+        <div key={section} className="sv-fade-up space-y-5">
         {/* SECTION 1 (MAIN): Horizon & Sodium Catalog Browser */}
         {section === 'browse' && (
           <BrowseSection
@@ -1853,6 +2448,13 @@ export function App() {
               setPendingShareMovie({ title, url });
               setSection('friends');
             }}
+            onStartWatchParty={(seed) => {
+              if (!firebaseUser || !profile || needsUsernameSetup) {
+                setAuthModalOpen(true);
+                return;
+              }
+              setWatchPartySeed(seed);
+            }}
             favoriteTeams={favoriteTeams}
             onToggleFavoriteTeam={handleToggleFavoriteTeam}
             favoriteLeagues={favoriteLeagues}
@@ -1868,306 +2470,364 @@ export function App() {
             onConsumeExternalPlayRequest={() => setBrowsePlayRequest(null)}
             externalRustMatchRequest={externalRustMatchRequest}
             onConsumeExternalRustMatchRequest={() => setExternalRustMatchRequest(null)}
+            resumeItems={visibleResumeItems}
+            onResumeItem={handleResumeItem}
+            onDismissResume={handleDismissResume}
+            watchLaterUrls={watchLaterUrls}
+            onToggleWatchLater={handleToggleWatchLater}
+            onMinimizeToMini={(video, currentTime) => {
+              const nw = lastNowWatchingRef.current;
+              setMiniPlayer({
+                video,
+                startTime: currentTime,
+                pageUrl: nw?.pageUrl,
+                title: nw?.title || video.title,
+                source: nw?.source || 'horizon',
+                posterUrl: nw?.posterUrl || video.posterUrl,
+              });
+            }}
+            onProgressUpdate={handleProgressUpdate}
+            initialResumeTime={initialResumeTime}
+            onNowWatchingChange={handleNowWatchingChange}
+            predictions={predictions}
+            friendPredictions={friendPredictions}
+            onSavePrediction={handleSavePrediction}
+            history={history}
+            watchLaterTitles={watchLaterTitles}
           />
         )}
 
-        {/* SECTION 2: Link Extractor & Live Links */}
+        {/* SECTION 2: Link Extractor & Live Links — 2-Column Bento Command Deck */}
         {section === 'extractor' && (
           <>
-            <section className="relative overflow-hidden rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-5 sm:p-6">
-              {activeBanner.imageUrl && (
-                <>
-                  <img
-                    src={activeBanner.imageUrl}
-                    alt=""
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 right-0 h-full w-48 object-cover opacity-20 sm:w-72 sm:opacity-25"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      background:
-                        'linear-gradient(90deg, var(--sv-surface) 0%, var(--sv-surface) 62%, transparent 100%)',
-                    }}
-                  />
-                </>
-              )}
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch">
+              {/* Primary Link Extractor */}
+              <section className="sv-glass relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--sv-border)] p-5 sm:p-6 lg:col-span-7">
+                {activeBanner.imageUrl && (
+                  <>
+                    <img
+                      src={activeBanner.imageUrl}
+                      alt=""
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-0 right-0 h-full w-48 object-cover opacity-20 sm:w-64 sm:opacity-25"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        background:
+                          'linear-gradient(90deg, var(--sv-surface) 0%, var(--sv-surface) 58%, transparent 100%)',
+                      }}
+                    />
+                  </>
+                )}
 
-              <div className="relative z-10">
-                <div className="max-w-2xl">
+                <div className="relative z-10">
                   <div className="flex items-center justify-between gap-3">
-                    <h1 className="font-display text-xl font-bold tracking-tight text-[var(--sv-text)] sm:text-2xl">
-                      Paste a link to get started
-                    </h1>
+                    <div>
+                      <h1 className="font-display text-xl font-bold tracking-tight text-[var(--sv-text)] sm:text-2xl">
+                        Link Extractor
+                      </h1>
+                      <p className="mt-0.5 text-xs text-[var(--sv-muted)]">
+                        Pull clean streams &amp; media from any URL
+                      </p>
+                    </div>
                     <button
                       type="button"
                       onClick={() => setHelpOpen((open) => !open)}
                       aria-expanded={helpOpen}
                       aria-label={helpOpen ? 'Hide help' : 'Show help'}
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-muted)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)]"
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 text-[var(--sv-muted)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)] active:scale-[0.97]"
                       title="How StreamVault works"
                     >
                       <CircleHelp className="h-4 w-4" />
                     </button>
                   </div>
-                </div>
 
-                <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-2.5 sm:flex-row">
-                  <div className="relative flex-1">
-                    <Link2 className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--sv-muted)]" />
-                    <input
-                      type="text"
-                      inputMode="url"
-                      autoCapitalize="none"
-                      autoCorrect="off"
-                      spellCheck={false}
-                      value={urlInput}
-                      onChange={(e) => setUrlInput(e.target.value)}
-                      placeholder="Paste any video, movie, or stream link (https://...)"
-                      aria-label="Media or webpage link"
-                      className="w-full rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] py-3 pr-24 pl-10 font-mono text-sm text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
-                    />
-                    <div className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-1">
-                      {urlInput && (
+                  <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+                    <div className="relative flex-1">
+                      <Link2 className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--sv-muted)]" />
+                      <input
+                        type="text"
+                        inputMode="url"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        value={urlInput}
+                        onChange={(e) => setUrlInput(e.target.value)}
+                        placeholder="Paste any video or stream link (https://…)"
+                        aria-label="Media or webpage link"
+                        className="w-full rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/90 py-3 pr-24 pl-10 font-mono text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none sm:text-sm"
+                      />
+                      <div className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-1">
+                        {urlInput && (
+                          <button
+                            type="button"
+                            onClick={() => setUrlInput('')}
+                            className="rounded-lg p-1.5 text-[var(--sv-muted)] hover:bg-[var(--sv-surface-2)] hover:text-[var(--sv-text)]"
+                            aria-label="Clear link"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        )}
                         <button
                           type="button"
-                          onClick={() => setUrlInput('')}
-                          className="rounded p-1.5 text-[var(--sv-muted)] hover:bg-[var(--sv-surface-2)] hover:text-[var(--sv-text)]"
-                          aria-label="Clear link"
+                          onClick={handlePasteClipboard}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2.5 py-1 text-xs font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97]"
+                          title="Paste link from clipboard"
                         >
-                          <X className="h-3.5 w-3.5" />
+                          <ClipboardPaste className="h-3 w-3" />
+                          <span>Paste</span>
                         </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={handlePasteClipboard}
-                        className="inline-flex items-center gap-1 rounded border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2.5 py-1 text-xs font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]"
-                        title="Paste link from clipboard"
-                      >
-                        <ClipboardPaste className="h-3 w-3" />
-                        <span>Paste</span>
-                      </button>
+                      </div>
                     </div>
-                  </div>
 
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--sv-accent)] px-5 py-3 text-sm font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97] disabled:opacity-60"
+                    >
+                      {loading ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          <span>Scanning…</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Fetch</span>
+                          <ArrowRight className="h-4 w-4" />
+                        </>
+                      )}
+                    </button>
+                  </form>
+
+                  {helpOpen && (
+                    <div className="sv-msg-in mt-3 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/85 px-4 py-3 text-xs leading-relaxed text-[var(--sv-muted)]">
+                      Paste any video, embed, or stream link (MP4, WebM, HLS) and tap{' '}
+                      <span className="font-semibold text-[var(--sv-text)]">Fetch</span>. Then hit{' '}
+                      <span className="font-semibold text-[var(--sv-text)]">Party</span> to watch
+                      with friends or{' '}
+                      <span className="font-semibold text-[var(--sv-text)]">Cast</span> to send it
+                      to a TV.
+                    </div>
+                  )}
+
+                  {settings.showSampleLinks && (
+                    <div className="mt-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-[var(--sv-muted)]">
+                      <span>Try:</span>
+                      {SAMPLE_LINKS.map((sample, idx) => (
+                        <span key={sample.url} className="inline-flex items-center gap-2.5">
+                          {idx > 0 && <span aria-hidden="true">·</span>}
+                          <button
+                            type="button"
+                            onClick={() => void inspectUrl(sample.url)}
+                            disabled={loading}
+                            className="font-medium text-[var(--sv-text)]/85 underline-offset-4 transition hover:text-[var(--sv-accent)] hover:underline disabled:opacity-50"
+                          >
+                            {sample.label}
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {errorMessage && (
+                    <div className="mt-3.5 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-red-400">
+                      {errorMessage}
+                    </div>
+                  )}
+                </div>
+              </section>
+
+              {/* Direct Live Links Deck */}
+              <section className="sv-glass flex flex-col justify-between rounded-2xl border border-[var(--sv-border)] p-5 sm:p-6 lg:col-span-5">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="font-display text-lg font-bold tracking-tight text-[var(--sv-text)]">
+                      Live Links
+                    </h2>
+                    <span className="font-mono text-[10px] font-semibold tracking-wider whitespace-nowrap text-[var(--sv-accent)] uppercase">
+                      HLS · MP4 · Embed
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-xs text-[var(--sv-muted)]">
+                    Direct match pages or live .m3u8 feeds
+                  </p>
+                </div>
+
+                <form onSubmit={handleLiveLinkSubmit} className="mt-4 flex flex-col gap-2.5">
+                  <input
+                    type="text"
+                    inputMode="url"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    value={liveLinkInput}
+                    onChange={(e) => setLiveLinkInput(e.target.value)}
+                    placeholder="Live stream page or .m3u8 URL"
+                    aria-label="Direct live stream URL"
+                    className="w-full rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/90 px-3.5 py-3 font-mono text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none sm:text-sm"
+                  />
                   <button
                     type="submit"
-                    disabled={loading}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--sv-accent)] px-5 py-3 text-sm font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] disabled:opacity-60"
+                    disabled={liveLinkLoading}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--sv-accent)]/50 bg-[var(--sv-accent-soft)] px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-[var(--sv-text)] transition hover:bg-[var(--sv-accent)] hover:text-[var(--sv-accent-fg)] active:scale-[0.97] disabled:opacity-60"
                   >
-                    {loading ? (
+                    {liveLinkLoading ? (
                       <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        <span>Inspecting…</span>
+                        <Loader2 className="h-4 w-4 animate-spin" /> Checking…
                       </>
                     ) : (
                       <>
-                        <span>Fetch Media</span>
+                        <span>Open Live Stream</span>
                         <ArrowRight className="h-4 w-4" />
                       </>
                     )}
                   </button>
                 </form>
 
-                {helpOpen && (
-                  <div className="mt-4 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] p-3.5 text-xs leading-relaxed text-[var(--sv-muted)]">
-                    <p className="font-semibold text-[var(--sv-text)]">How it works</p>
-                    <p className="mt-1">
-                      Paste a video page, embed, or direct stream URL, then tap Fetch Media.
-                      StreamVault scans the page for playable video and related images.
-                    </p>
-                    <p className="mt-2">
-                      <span className="font-semibold text-[var(--sv-text)]">Formats:</span> MP4,
-                      WebM, and HLS may be detected. Some sites restrict playback with DRM, sign-in,
-                      or other protections.
-                    </p>
-                    <p className="mt-2">
-                      <span className="font-semibold text-[var(--sv-text)]">TV:</span> Use Cast
-                      after a playable video is found to open the available casting options.
-                    </p>
-                  </div>
-                )}
-
-                {settings.showSampleLinks && (
-                  <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[var(--sv-muted)]">
-                    <span>Examples:</span>
-                    {SAMPLE_LINKS.map((sample, idx) => (
-                      <span key={sample.url} className="inline-flex items-center gap-3">
-                        {idx > 0 && <span aria-hidden="true">·</span>}
-                        <button
-                          type="button"
-                          onClick={() => void inspectUrl(sample.url)}
-                          disabled={loading}
-                          className="font-medium text-[var(--sv-text)]/85 underline-offset-4 transition hover:text-[var(--sv-accent)] hover:underline disabled:opacity-50"
-                        >
-                          {sample.label}
-                        </button>
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                {errorMessage && (
-                  <div className="mt-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-500">
-                    {errorMessage}
-                  </div>
-                )}
-              </div>
-            </section>
-
-            {/* Separate direct live-stream input */}
-            <section className="rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-5 sm:p-6">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="font-display text-base font-semibold text-[var(--sv-text)]">
-                    Live Links
-                  </h2>
-                  <p className="mt-1 text-xs text-[var(--sv-muted)]">
-                    Inspect a live match page, embedded player, or direct HLS stream separately.
+                {liveLinkError && (
+                  <p
+                    role="alert"
+                    className="mt-3 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-400"
+                  >
+                    {liveLinkError}
                   </p>
+                )}
+              </section>
+            </div>
+
+            {/* Full-Width Live Stream Theater (outside the 5-col Bento card) */}
+            {liveVideo && (
+              <section className="sv-glass rounded-2xl border border-[var(--sv-border)] p-4 sm:p-5">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    <p className="truncate font-display text-sm font-semibold text-[var(--sv-text)]">
+                      {liveResult?.pageTitle || liveVideo.title}
+                    </p>
+                    {liveResult && liveResult.videos.length > 1 && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {liveResult.videos.slice(0, 6).map((vid, idx) => {
+                          const selected = vid.id === liveVideo.id;
+                          return (
+                            <button
+                              key={vid.id}
+                              type="button"
+                              onClick={() => setLiveVideo(vid)}
+                              className={`rounded-lg border px-2.5 py-1 font-mono text-[11px] font-semibold whitespace-nowrap transition active:scale-[0.97] ${
+                                selected
+                                  ? 'border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]'
+                                  : 'border-[var(--sv-border)] bg-[var(--sv-bg)]/80 text-[var(--sv-muted)] hover:text-[var(--sv-text)]'
+                              }`}
+                            >
+                              Stream {idx + 1} · {vid.format.toUpperCase()}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLiveVideo(null);
+                      setLiveResult(null);
+                    }}
+                    className="shrink-0 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/70 px-3 py-1.5 text-xs font-medium whitespace-nowrap text-[var(--sv-muted)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-text)] active:scale-[0.97]"
+                  >
+                    Close
+                  </button>
                 </div>
-                <span className="font-mono text-[11px] font-medium whitespace-nowrap text-[var(--sv-muted)]">
-                  HLS · MP4 · Embeds
-                </span>
-              </div>
-              <form onSubmit={handleLiveLinkSubmit} className="flex flex-col gap-2.5 sm:flex-row">
-                <input
-                  type="text"
-                  inputMode="url"
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  value={liveLinkInput}
-                  onChange={(e) => setLiveLinkInput(e.target.value)}
-                  placeholder="Paste a live stream page, match link, or .m3u8 URL"
-                  aria-label="Direct live stream URL"
-                  className="min-w-0 flex-1 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3.5 py-3 font-mono text-sm text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
+                <VideoTheater
+                  video={liveVideo}
+                  useRelay={effectiveUseRelay}
+                  theaterGlow={settings.theaterGlow}
+                  defaultPlaybackRate={settings.defaultPlaybackRate}
+                  initialTime={initialResumeTime}
+                  onToggleRelay={handleToggleRelay}
+                  onRelaySessionBind={handleRelaySessionBind}
+                  onRelaySessionEnd={handleRelaySessionEnd}
+                  onOpenCast={(el) => openCastForVideo(liveVideo, el)}
+                  onVideoElementReady={setVideoElement}
+                  onMinimizeToMini={(curTime) => {
+                    setMiniPlayer({
+                      video: liveVideo,
+                      startTime: curTime,
+                      pageUrl: liveResult?.finalUrl,
+                      title: liveResult?.pageTitle || liveVideo.title,
+                      source: 'extractor',
+                      posterUrl: liveVideo.posterUrl,
+                    });
+                    setLiveVideo(null);
+                  }}
+                  onOpenWatchParty={() => {
+                    if (!firebaseUser || !profile || needsUsernameSetup) {
+                      setAuthModalOpen(true);
+                      return;
+                    }
+                    setWatchPartySeed({
+                      title: liveResult?.pageTitle || liveVideo.title || 'Live Watch Party',
+                      streamUrl: liveVideo.url,
+                      pageUrl: liveResult?.finalUrl || undefined,
+                      posterUrl: liveVideo.posterUrl,
+                      source: 'extractor',
+                      playbackKind: 'video',
+                      format:
+                        liveVideo.format === 'mp4' || liveVideo.format === 'webm'
+                          ? liveVideo.format
+                          : 'hls',
+                    });
+                  }}
                 />
-                <button
-                  type="submit"
-                  disabled={liveLinkLoading}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--sv-accent)] bg-[var(--sv-accent)] px-5 py-3 text-sm font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] disabled:opacity-60"
-                >
-                  {liveLinkLoading ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" /> Checking…
-                    </>
-                  ) : (
-                    <>
-                      Fetch Live Link <ArrowRight className="h-4 w-4" />
-                    </>
-                  )}
-                </button>
-              </form>
-              {liveLinkError && (
-                <p
-                  role="alert"
-                  className="mt-3 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-400"
-                >
-                  {liveLinkError}
-                </p>
-              )}
+              </section>
+            )}
 
-              {liveVideo && (
-                <div className="mt-5">
-                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex min-w-0 flex-wrap items-center gap-2">
-                      <p className="truncate text-xs font-medium text-[var(--sv-text)]">
-                        {liveResult?.pageTitle || liveVideo.title}
-                      </p>
-                      {liveResult && liveResult.videos.length > 1 && (
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {liveResult.videos.slice(0, 6).map((vid, idx) => {
-                            const selected = vid.id === liveVideo.id;
-                            return (
-                              <button
-                                key={vid.id}
-                                type="button"
-                                onClick={() => setLiveVideo(vid)}
-                                className={`rounded-md border px-2 py-1 font-mono text-[11px] font-semibold whitespace-nowrap transition ${
-                                  selected
-                                    ? 'border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]'
-                                    : 'border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-muted)] hover:text-[var(--sv-text)]'
-                                }`}
-                              >
-                                Stream {idx + 1} · {vid.format.toUpperCase()}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setLiveVideo(null);
-                        setLiveResult(null);
-                      }}
-                      className="shrink-0 rounded-md border border-[var(--sv-border)] px-2.5 py-1 text-xs whitespace-nowrap text-[var(--sv-muted)] hover:text-[var(--sv-text)]"
-                    >
-                      Close live player
-                    </button>
-                  </div>
-                  <VideoTheater
-                    video={liveVideo}
-                    useRelay={effectiveUseRelay}
-                    theaterGlow={settings.theaterGlow}
-                    defaultPlaybackRate={settings.defaultPlaybackRate}
-                    onToggleRelay={handleToggleRelay}
-                    onRelaySessionBind={handleRelaySessionBind}
-                    onRelaySessionEnd={handleRelaySessionEnd}
-                    onOpenCast={(el) => openCastForVideo(liveVideo, el)}
-                    onVideoElementReady={setVideoElement}
-                  />
-                </div>
-              )}
-
-              {liveResult && liveResult.embedCandidates.length > 0 && (
-                <div className="mt-4 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] p-3.5">
+            {liveResult && liveResult.embedCandidates.length > 0 && (
+              <section className="sv-glass rounded-2xl border border-[var(--sv-border)] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-xs font-semibold text-[var(--sv-text)]">
-                    Detected Embedded Live Players
+                    Embedded Hosts
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[var(--sv-muted)]">
-                    Tap any clean embed host below to inspect deeper if the main stream failed or expired.
-                  </p>
-                  <div className="mt-2.5 flex flex-wrap gap-2">
-                    {liveResult.embedCandidates.slice(0, 6).map((embedUrl) => {
-                      let hostLabel = embedUrl;
-                      try {
-                        hostLabel = new URL(embedUrl).hostname;
-                      } catch {
-                        // fallback
-                      }
-                      return (
-                        <button
-                          key={embedUrl}
-                          type="button"
-                          onClick={() => void inspectLiveUrl(embedUrl)}
-                          className="max-w-xs truncate rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] px-3 py-1.5 font-mono text-xs text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]"
-                          title={embedUrl}
-                        >
-                          Inspect {hostLabel}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <span className="text-[11px] text-[var(--sv-muted)]">
+                    Tap to inspect deeper
+                  </span>
                 </div>
-              )}
-            </section>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {liveResult.embedCandidates.slice(0, 6).map((embedUrl) => {
+                    let hostLabel = embedUrl;
+                    try {
+                      hostLabel = new URL(embedUrl).hostname;
+                    } catch {
+                      // fallback
+                    }
+                    return (
+                      <button
+                        key={embedUrl}
+                        type="button"
+                        onClick={() => void inspectLiveUrl(embedUrl)}
+                        className="max-w-xs truncate rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 px-3 py-1.5 font-mono text-xs text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97]"
+                        title={embedUrl}
+                      >
+                        {hostLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
 
             {/* Loading Skeleton */}
             {loading && (
               <div className="space-y-4">
-                <div className="h-16 animate-pulse rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]" />
-                <div className="aspect-video animate-pulse rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]" />
+                <div className="h-16 animate-pulse rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/80" />
+                <div className="aspect-video animate-pulse rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/80" />
               </div>
             )}
 
             {/* Active Inspection Results */}
             {!loading && result && (
               <>
-                <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] px-5 py-4">
+                <section className="sv-glass flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--sv-border)] px-5 py-4">
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-display text-base font-semibold text-[var(--sv-text)]">
                       {result.pageTitle}
@@ -2179,13 +2839,13 @@ export function App() {
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-[var(--sv-muted)] tabular-nums">
-                    <span className="text-[var(--sv-accent)]">{result.videos.length} videos</span>
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-[var(--sv-muted)] tabular-nums">
+                    <span className="text-[var(--sv-accent)]">{result.videos.length} video{result.videos.length === 1 ? '' : 's'}</span>
                     <span>·</span>
-                    <span>{result.images.length} images</span>
+                    <span>{result.images.length} img</span>
                     <span>·</span>
-                    <span className="text-emerald-500">
-                      {result.blockedAdsCount} ad/tracker URLs stripped
+                    <span className="text-emerald-400">
+                      {result.blockedAdsCount} blocked
                     </span>
                   </div>
                 </section>
@@ -2201,6 +2861,48 @@ export function App() {
                     onRelaySessionEnd={handleRelaySessionEnd}
                     onOpenCast={(el) => openCastForVideo(activeVideo, el)}
                     onVideoElementReady={setVideoElement}
+                    initialTime={initialResumeTime}
+                    onMinimizeToMini={(curTime) => {
+                      setMiniPlayer({
+                        video: activeVideo,
+                        startTime: curTime,
+                        pageUrl: result.finalUrl,
+                        title: result.pageTitle || activeVideo.title,
+                        source: 'extractor',
+                        posterUrl: activeVideo.posterUrl,
+                      });
+                      setActiveVideo(null);
+                    }}
+                    onProgressUpdate={(curTime, dur) => {
+                      handleProgressUpdate({
+                        key: result.finalUrl || activeVideo.url,
+                        title: result.pageTitle || activeVideo.title,
+                        pageUrl: result.finalUrl || activeVideo.url,
+                        streamUrl: activeVideo.url,
+                        posterUrl: activeVideo.posterUrl,
+                        source: 'extractor',
+                        currentTime: curTime,
+                        duration: dur,
+                      });
+                    }}
+                    onOpenWatchParty={() => {
+                      if (!firebaseUser || !profile || needsUsernameSetup) {
+                        setAuthModalOpen(true);
+                        return;
+                      }
+                      setWatchPartySeed({
+                        title: result.pageTitle || activeVideo.title || 'Watch Party',
+                        streamUrl: activeVideo.url,
+                        pageUrl: result.finalUrl || undefined,
+                        posterUrl: activeVideo.posterUrl,
+                        source: 'extractor',
+                        playbackKind: 'video',
+                        format:
+                          activeVideo.format === 'mp4' || activeVideo.format === 'webm'
+                            ? activeVideo.format
+                            : 'hls',
+                      });
+                    }}
                   />
                 )}
 
@@ -2293,6 +2995,35 @@ export function App() {
             onActiveFriendshipChange={(fid) => {
               activeChatFriendshipIdRef.current = fid;
             }}
+            invitedRooms={invitedWatchRooms}
+            onJoinWatchParty={(roomId) => {
+              if (!firebaseUser || !profile || needsUsernameSetup) {
+                setAuthModalOpen(true);
+                return;
+              }
+              setActiveWatchPartyRoomId(roomId);
+            }}
+            history={history}
+            favoriteTeamsCount={favoriteTeams.length}
+            watchLaterItems={watchLaterItems}
+            onRemoveWatchLater={handleRemoveWatchLater}
+            onShareWatchLater={(title, url) => {
+              setPendingShareMovie({ title, url });
+            }}
+            myPredictions={predictions}
+            onPreviewReviewPrank={() => {
+              if (!profile) return;
+              setActiveReviewPrank({
+                id: `preview_${Date.now()}`,
+                senderId: profile.uid,
+                senderUsername: profile.username,
+                recipientUid: profile.uid,
+                recipientUsername: profile.username,
+                prompt: "Preview: How's StreamVault looking?",
+                status: 'pending',
+                createdAtMs: Date.now(),
+              });
+            }}
           />
         )}
 
@@ -2318,7 +3049,43 @@ export function App() {
             onGoToBrowse={() => setSection('browse')}
           />
         )}
+        </div>
+          </>
+        )}
       </main>
+
+      {/* Floating Frosted-Glass Mobile Bottom Thumb Dock */}
+      {!activeWatchPartyRoomId && (
+        <nav
+          aria-label="Mobile sections"
+          className="sv-mobile-dock sv-glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 grid grid-cols-4 gap-1 rounded-2xl border border-[var(--sv-border)] p-1.5 shadow-2xl shadow-black/40 md:hidden"
+        >
+          {navItems.map((tab) => {
+            const Icon = tab.icon;
+            const active = section === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setSection(tab.id)}
+                className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-2 text-[10px] font-semibold tracking-wide whitespace-nowrap transition active:scale-[0.95] ${
+                  active
+                    ? 'bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm'
+                    : 'text-[var(--sv-muted)] hover:text-[var(--sv-text)]'
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span>{tab.label}</span>
+                {tab.id === 'friends' && typeof tab.badge === 'number' && tab.badge > 0 && (
+                  <span className="absolute top-1 right-2.5 inline-flex min-w-[15px] items-center justify-center rounded-full bg-rose-500 px-1 font-mono text-[9px] font-bold leading-4 text-white tabular-nums">
+                    {tab.badge > 9 ? '9+' : tab.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+      )}
 
       {/* Sign In Modal */}
       <AuthModal
@@ -2430,6 +3197,40 @@ export function App() {
         update={showIntro ? null : pendingUpdate}
         onClose={() => setPendingUpdate(null)}
       />
+
+      {/* Create Watch Party Modal */}
+      {profile && !needsUsernameSetup && (
+        <CreateWatchPartyModal
+          isOpen={Boolean(watchPartySeed)}
+          onClose={() => setWatchPartySeed(null)}
+          profile={profile}
+          seed={watchPartySeed}
+          acceptedFriendships={acceptedFriendships}
+          onRoomCreated={(room) => {
+            setWatchPartySeed(null);
+            setActiveWatchPartyRoomId(room.id);
+          }}
+        />
+      )}
+
+      {/* Floating Corner Mini-Player */}
+      {miniPlayer && !activeWatchPartyRoomId && (
+        <MiniPlayer
+          video={miniPlayer.video}
+          startTime={miniPlayer.startTime}
+          useRelay={effectiveUseRelay}
+          onExpand={handleExpandMiniPlayer}
+          onClose={() => setMiniPlayer(null)}
+        />
+      )}
+
+      {/* Zecarxus-Only Custom Review Popup */}
+      {activeReviewPrank && (
+        <ReviewPrankModal
+          prank={activeReviewPrank}
+          onClose={() => setActiveReviewPrank(null)}
+        />
+      )}
 
       {/* Netflix-style Cinematic Opening Intro */}
       {showIntro && <NetflixIntro onComplete={() => setShowIntro(false)} />}

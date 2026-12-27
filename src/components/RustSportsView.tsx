@@ -1,11 +1,14 @@
 import {
   Bell,
+  Lock,
   Play,
   RefreshCw,
   Shield,
   SlidersHorizontal,
   Star,
+  Target,
   Trophy,
+  Users,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type {
@@ -13,10 +16,14 @@ import type {
   FavoriteLeague,
   FavoritePlayer,
   FavoriteTeam,
+  MatchPredictionEntry,
+  PredictedGoalEvent,
   SportsArticleItem,
   SportsMatchItem,
   SportsStandingLeague,
 } from '../types';
+import { makeSafeDocId } from '../utils/watchExtras';
+import { MatchPredictionModal } from './MatchPredictionModal';
 import {
   formatRustCountdown,
   formatRustKickoffClock,
@@ -49,6 +56,14 @@ interface RustSportsViewProps {
   onResetFilter: () => void;
   onPlayMatch: (match: SportsMatchItem) => void;
   onOpenArticle: (article: SportsArticleItem) => void;
+  predictions?: Record<string, MatchPredictionEntry>;
+  friendPredictions?: MatchPredictionEntry[];
+  onSavePrediction?: (
+    match: SportsMatchItem,
+    homeScore: number,
+    awayScore: number,
+    goalScorers?: PredictedGoalEvent[],
+  ) => void;
 }
 
 function TeamCrest({
@@ -113,11 +128,28 @@ export function RustSportsView({
   onRetry,
   onResetFilter,
   onPlayMatch,
+  predictions = {},
+  friendPredictions = [],
+  onSavePrediction,
 }: RustSportsViewProps) {
   const [brokenLogos, setBrokenLogos] = useState<Record<string, boolean>>({});
   const [selectedLeagueId, setSelectedLeagueId] = useState<string>('');
   const [showStandings, setShowStandings] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [predictModal, setPredictModal] = useState<{
+    match: SportsMatchItem;
+    tab: 'circle' | 'edit';
+  } | null>(null);
+
+  const friendPredsByMatchId = useMemo(() => {
+    const map: Record<string, MatchPredictionEntry[]> = {};
+    for (const pred of friendPredictions) {
+      if (!pred.matchId) continue;
+      if (!map[pred.matchId]) map[pred.matchId] = [];
+      map[pred.matchId].push(pred);
+    }
+    return map;
+  }, [friendPredictions]);
 
   // Tick countdown labels every 30s without refetching
   useEffect(() => {
@@ -370,6 +402,104 @@ export function RustSportsView({
             </span>
           </div>
         </div>
+
+        {/* Clean Prediction Summary & Modal Trigger */}
+        {(onSavePrediction || (friendPredsByMatchId[makeSafeDocId('m', match.id)]?.length ?? 0) > 0) &&
+          (() => {
+            const predKey = makeSafeDocId('m', match.id);
+            const savedPred = predictions[predKey];
+            const friendsForMatch = friendPredsByMatchId[predKey] || [];
+            const isUpcoming = match.status === 'upcoming';
+
+            const uniqueOwners = new Set<string>();
+            if (savedPred) uniqueOwners.add(savedPred.ownerId);
+            for (const fp of friendsForMatch) uniqueOwners.add(fp.ownerId);
+            const totalPredictions = uniqueOwners.size;
+
+            if (!isUpcoming && totalPredictions === 0) return null;
+
+            const savedResolved =
+              savedPred &&
+              typeof savedPred.actualHomeScore === 'number' &&
+              typeof savedPred.actualAwayScore === 'number';
+            const savedExactHit =
+              savedPred?.isHit === true ||
+              (savedResolved &&
+                savedPred.homeScore === savedPred.actualHomeScore &&
+                savedPred.awayScore === savedPred.actualAwayScore);
+
+            return (
+              <div
+                className={`flex flex-wrap items-center justify-between gap-2 border-t border-[#34245C]/50 bg-black/30 ${
+                  isCompact ? 'px-3.5 py-2' : 'px-4 py-2.5'
+                }`}
+              >
+                <div className="flex min-w-0 items-center gap-2 text-[11px]">
+                  {isUpcoming ? (
+                    <Target className="h-3.5 w-3.5 shrink-0 text-[#C084FC]" />
+                  ) : (
+                    <Lock className="h-3.5 w-3.5 shrink-0 text-purple-300/60" />
+                  )}
+
+                  {savedPred ? (
+                    <span className="truncate font-mono font-semibold text-white tabular-nums">
+                      You: {savedPred.homeScore}–{savedPred.awayScore}
+                      {savedPred.goalScorers && savedPred.goalScorers.length > 0 && (
+                        <span className="font-sans font-normal text-purple-200/75">
+                          {' '}
+                          · {savedPred.goalScorers.length}{' '}
+                          {savedPred.goalScorers.length === 1 ? 'scorer' : 'scorers'}
+                        </span>
+                      )}
+                      {savedResolved && (
+                        <span
+                          className={
+                            savedExactHit ? ' text-emerald-300' : ' text-purple-300/75'
+                          }
+                        >
+                          {' '}
+                          · {savedExactHit ? 'Psychic Hit' : `FT ${savedPred.actualHomeScore}–${savedPred.actualAwayScore}`}
+                        </span>
+                      )}
+                    </span>
+                  ) : totalPredictions > 0 ? (
+                    <span className="truncate text-purple-200/80">
+                      See what friends called
+                    </span>
+                  ) : (
+                    <span className="truncate text-purple-200/75">
+                      Predict score &amp; scorers
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {totalPredictions > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setPredictModal({ match, tab: 'circle' })}
+                      className="inline-flex min-h-[28px] items-center gap-1 rounded-lg border border-sky-400/40 bg-sky-500/15 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-sky-200 transition hover:bg-sky-500/30 hover:text-white"
+                    >
+                      <Users className="h-3 w-3 shrink-0" />
+                      <span>
+                        {totalPredictions} {totalPredictions === 1 ? 'prediction' : 'predictions'}
+                      </span>
+                    </button>
+                  )}
+
+                  {onSavePrediction && isUpcoming && (
+                    <button
+                      type="button"
+                      onClick={() => setPredictModal({ match, tab: 'edit' })}
+                      className="inline-flex min-h-[28px] items-center rounded-lg border border-[#A855F7]/50 bg-[#A855F7]/20 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-purple-100 transition hover:bg-[#A855F7] hover:text-white"
+                    >
+                      {savedPred ? 'Edit' : 'Predict'}
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
 
         {/* Bottom League Strip + Watch Live ONLY on featured / stream-backed matches */}
         <div
@@ -728,6 +858,21 @@ export function RustSportsView({
           </section>
         </>
       )}
+      <MatchPredictionModal
+        match={predictModal?.match ?? null}
+        initialTab={predictModal?.tab ?? 'circle'}
+        savedPrediction={
+          predictModal ? predictions[makeSafeDocId('m', predictModal.match.id)] : undefined
+        }
+        friendPredictions={
+          predictModal
+            ? friendPredsByMatchId[makeSafeDocId('m', predictModal.match.id)] || []
+            : []
+        }
+        canPredict={Boolean(onSavePrediction)}
+        onSavePrediction={onSavePrediction}
+        onClose={() => setPredictModal(null)}
+      />
     </div>
   );
 }

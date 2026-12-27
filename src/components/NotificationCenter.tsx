@@ -1,4 +1,4 @@
-import { Bell, BellOff, CheckCheck, MessageSquare, Radio, Trash2, Trophy, X } from 'lucide-react';
+import { Bell, BellOff, BellRing, CheckCheck, MessageSquare, Radio, Trash2, Trophy, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { NotificationItem } from '../types';
 import {
@@ -8,6 +8,7 @@ import {
   showNativeNotification,
   type NativeNotificationPayload,
 } from '../utils/nativeBridge';
+import { BrandLogo } from './BrandLogo';
 
 export type BrowserNotifPermission = 'default' | 'granted' | 'denied' | 'unsupported';
 
@@ -68,10 +69,11 @@ export function showBrowserNotification(
   if (window.Notification.permission !== 'granted') return;
 
   try {
+    const icon = options?.icon || '/pwa-192x192.png';
     const notif = new window.Notification(title, {
       body,
       tag: options?.tag,
-      icon: options?.icon,
+      icon,
     });
     notif.onclick = () => {
       try {
@@ -90,7 +92,7 @@ export function showBrowserNotification(
           reg.showNotification(title, {
             body,
             tag: options?.tag,
-            icon: options?.icon,
+            icon: options?.icon || '/pwa-192x192.png',
           }),
         )
         .catch(() => {});
@@ -165,11 +167,19 @@ export function NotificationBell({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="relative inline-flex items-center justify-center rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] p-2 text-xs font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]"
-        aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
-        title="Notifications & alerts"
+        className={`relative inline-flex items-center justify-center rounded-xl border bg-[var(--sv-surface)]/80 p-2 text-xs font-medium transition active:scale-[0.97] ${
+          unreadCount > 0
+            ? 'border-[var(--sv-accent)]/60 text-[var(--sv-accent)]'
+            : 'border-[var(--sv-border)] text-[var(--sv-text)] hover:border-[var(--sv-accent)]'
+        }`}
+        aria-label={`Alerts${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
+        title="Match & chat alerts"
       >
-        <Bell className="h-3.5 w-3.5 text-[var(--sv-muted)]" />
+        {unreadCount > 0 ? (
+          <BellRing className="h-3.5 w-3.5" />
+        ) : (
+          <Bell className="h-3.5 w-3.5 text-[var(--sv-muted)]" />
+        )}
         {unreadCount > 0 && (
           <span className="absolute -top-1 -right-1 inline-flex min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 font-mono text-[9px] font-bold leading-4 text-white shadow-sm tabular-nums">
             {unreadCount > 9 ? '9+' : unreadCount}
@@ -182,12 +192,12 @@ export function NotificationBell({
           <div className="flex items-center justify-between border-b border-[var(--sv-border)] px-4 py-3">
             <div className="min-w-0">
               <h3 className="font-display text-sm font-bold text-[var(--sv-text)]">
-                Notifications
+                Alerts
               </h3>
               <p className="text-[11px] text-[var(--sv-muted)]">
                 {favoriteTeamsCount > 0
-                  ? `Watching ${favoriteTeamsCount} favorite ${favoriteTeamsCount === 1 ? 'team' : 'teams'} & messages`
-                  : 'Messages & favorite team alerts'}
+                  ? `${favoriteTeamsCount} favorite ${favoriteTeamsCount === 1 ? 'team' : 'teams'} tracked · Chats & kickoffs`
+                  : 'Chats, watch parties & match kickoffs'}
               </p>
             </div>
             <div className="flex items-center gap-1">
@@ -197,7 +207,7 @@ export function NotificationBell({
                   onClick={onMarkAllRead}
                   className="rounded-lg p-1.5 text-[var(--sv-muted)] transition hover:bg-[var(--sv-bg)] hover:text-[var(--sv-text)]"
                   title="Mark all as read"
-                  aria-label="Mark all notifications as read"
+                  aria-label="Mark all alerts as read"
                 >
                   <CheckCheck className="h-3.5 w-3.5" />
                 </button>
@@ -207,8 +217,8 @@ export function NotificationBell({
                   type="button"
                   onClick={onClearAll}
                   className="rounded-lg p-1.5 text-[var(--sv-muted)] transition hover:bg-[var(--sv-bg)] hover:text-rose-400"
-                  title="Clear all notifications"
-                  aria-label="Clear all notifications"
+                  title="Clear all alerts"
+                  aria-label="Clear all alerts"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -222,14 +232,12 @@ export function NotificationBell({
                 {browserPermission === 'denied' ? (
                   <BellOff className="h-3.5 w-3.5 shrink-0 text-amber-400" />
                 ) : (
-                  <Bell className="h-3.5 w-3.5 shrink-0 text-[var(--sv-accent)]" />
+                  <BellRing className="h-3.5 w-3.5 shrink-0 text-[var(--sv-accent)]" />
                 )}
                 <span className="truncate">
                   {browserPermission === 'denied'
-                    ? 'Alerts blocked in device settings'
-                    : hasNativeStreamRelay()
-                      ? 'Enable phone alerts for matches & chats'
-                      : 'Get device alerts when teams play'}
+                    ? 'Blocked in phone settings'
+                    : 'Allow match & chat alerts'}
                 </span>
               </div>
               {browserPermission === 'default' && (
@@ -238,7 +246,7 @@ export function NotificationBell({
                   onClick={onRequestBrowserPermission}
                   className="shrink-0 rounded-lg bg-[var(--sv-accent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--sv-accent-fg)] transition hover:opacity-90"
                 >
-                  Enable
+                  Allow
                 </button>
               )}
             </div>
@@ -247,9 +255,7 @@ export function NotificationBell({
               <div className="flex items-center justify-between gap-2 border-b border-[var(--sv-border)] bg-[var(--sv-bg)]/60 px-4 py-2">
                 <span className="truncate text-[11px] text-[var(--sv-muted)]">
                   {browserPermission === 'granted'
-                    ? hasNativeStreamRelay()
-                      ? 'Phone alerts are enabled'
-                      : 'Device alerts are enabled'
+                    ? 'Device alerts are active'
                     : 'In-app alerts are active'}
                 </span>
                 <button
@@ -257,7 +263,7 @@ export function NotificationBell({
                   onClick={onSendTestNotification}
                   className="shrink-0 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]"
                 >
-                  Send test
+                  Test alert
                 </button>
               </div>
             )
@@ -315,7 +321,7 @@ export function NotificationBell({
                           ) : isLive ? (
                             <Radio className="h-3.5 w-3.5" />
                           ) : isSystem ? (
-                            <Bell className="h-3.5 w-3.5" />
+                            <BrandLogo size={18} />
                           ) : (
                             <Trophy className="h-3.5 w-3.5" />
                           )}
@@ -362,7 +368,7 @@ export function NotificationToasts({ toasts, onOpen, onDismiss }: NotificationTo
 
   return (
     <div
-      className="pointer-events-none fixed right-3 bottom-4 z-50 flex w-[calc(100vw-24px)] max-w-sm flex-col gap-2 sm:right-5 sm:bottom-5"
+      className="pointer-events-none fixed right-3 bottom-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.75rem))] z-50 flex w-[calc(100vw-24px)] max-w-sm flex-col gap-2 sm:right-5 md:bottom-5"
       aria-live="polite"
     >
       {toasts.slice(0, 3).map((item) => {
@@ -410,7 +416,7 @@ export function NotificationToasts({ toasts, onOpen, onDismiss }: NotificationTo
                 ) : isLive ? (
                   <Radio className="h-4 w-4" />
                 ) : isSystem ? (
-                  <Bell className="h-4 w-4" />
+                  <BrandLogo size={20} />
                 ) : (
                   <Trophy className="h-4 w-4" />
                 )}
@@ -423,21 +429,24 @@ export function NotificationToasts({ toasts, onOpen, onDismiss }: NotificationTo
                 </p>
                 <span className="mt-1 inline-block text-[10px] font-semibold text-[var(--sv-accent)]">
                   {isMessage
-                    ? 'Tap to reply →'
+                    ? 'Tap to chat →'
                     : isSystem
                       ? 'Tap to dismiss'
-                      : 'Tap to open match →'}
+                      : 'Tap to watch live →'}
                 </span>
               </div>
             </button>
 
             <button
               type="button"
-              onClick={() => onDismiss(item.id)}
-              className="shrink-0 rounded-lg p-1 text-zinc-400 transition hover:bg-white/10 hover:text-white"
+              onClick={(e) => {
+                e.stopPropagation();
+                onDismiss(item.id);
+              }}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-zinc-300 transition hover:bg-white/10 hover:text-white active:scale-95"
               aria-label="Dismiss notification"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-4 w-4" />
             </button>
           </div>
         );

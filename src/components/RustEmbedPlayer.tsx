@@ -282,15 +282,15 @@ export function RustEmbedPlayer({
               )}
             </div>
 
-            <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   toggleBar();
                 }}
-                aria-label="Hide bar"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/20 bg-black/55 text-white backdrop-blur-sm transition hover:border-white/40 hover:bg-black/80"
+                aria-label="Hide controls"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/25 bg-black/70 text-white backdrop-blur-sm transition hover:border-white/50 hover:bg-black/90"
               >
                 <ChevronUp className="h-4 w-4" />
               </button>
@@ -301,7 +301,7 @@ export function RustEmbedPlayer({
                   void exitFullscreen();
                 }}
                 aria-label="Exit fullscreen"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-black/65 px-2.5 py-1.5 text-xs font-semibold text-white backdrop-blur-sm transition hover:border-[#A855F7] hover:bg-black/90"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-white/25 bg-black/75 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-sm transition hover:border-[#A855F7] hover:bg-black/90"
               >
                 <Minimize2 className="h-3.5 w-3.5" />
                 <span>Exit</span>
@@ -315,9 +315,9 @@ export function RustEmbedPlayer({
               type="button"
               onClick={toggleBar}
               aria-label="Show fullscreen bar"
-              className="absolute top-[max(0.35rem,env(safe-area-inset-top))] left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/20 bg-black/55 px-3 py-1 text-[10px] font-semibold text-white/90 backdrop-blur-xs transition hover:bg-black/80"
+              className="pointer-events-auto absolute top-[max(0.5rem,env(safe-area-inset-top))] left-1/2 z-30 inline-flex min-h-[36px] -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/25 bg-black/70 px-3.5 py-1.5 text-[11px] font-semibold text-white backdrop-blur-xs transition hover:bg-black/90"
             >
-              <ChevronDown className="h-3 w-3" />
+              <ChevronDown className="h-3.5 w-3.5" />
               <span>Controls</span>
             </button>
           )}

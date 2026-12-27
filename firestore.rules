@@ -52,10 +52,13 @@ service cloud.firestore {
     }
 
     function isRelayOwner() {
-      let ownerPath = /databases/$(database)/documents/usernames/zecarxus;
+      let ownerPath1 = /databases/$(database)/documents/usernames/zecarxus;
+      let ownerPath2 = /databases/$(database)/documents/usernames/zecarxusxd;
       return isSignedIn()
-        && exists(ownerPath)
-        && get(ownerPath).data.uid == request.auth.uid;
+        && (
+          (exists(ownerPath1) && get(ownerPath1).data.uid == request.auth.uid)
+          || (exists(ownerPath2) && get(ownerPath2).data.uid == request.auth.uid)
+        );
     }
 
     function isValidRelayCode(code) {
@@ -403,6 +406,124 @@ service cloud.firestore {
           ]);
         allow delete: if isSignedIn() && isValidId(userId) && docId == 'default' && request.auth.uid == userId;
       }
+
+      match /presence/{docId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && docId == 'now'
+          && (request.auth.uid == userId || isAcceptedFriendWith(userId));
+        allow list: if false;
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && docId == 'now'
+          && request.auth.uid == userId
+          && incoming().keys().hasAll(['ownerId', 'title', 'source', 'pageUrl', 'isPlaying', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'title', 'source', 'pageUrl', 'posterUrl', 'isPlaying', 'updatedAt'])
+          && incoming().ownerId == userId
+          && incoming().title is string && incoming().title.size() >= 1 && incoming().title.size() <= 200
+          && incoming().source in ['horizon', 'sodium', 'rust', 'extractor']
+          && incoming().pageUrl is string && incoming().pageUrl.size() <= 1000
+          && (!('posterUrl' in incoming()) || (incoming().posterUrl is string && incoming().posterUrl.size() <= 1000))
+          && incoming().isPlaying is bool
+          && incoming().updatedAt == request.time;
+        allow update: if isSignedIn()
+          && isValidId(userId)
+          && docId == 'now'
+          && request.auth.uid == userId
+          && incoming().keys().hasAll(['ownerId', 'title', 'source', 'pageUrl', 'isPlaying', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'title', 'source', 'pageUrl', 'posterUrl', 'isPlaying', 'updatedAt'])
+          && incoming().ownerId == existing().ownerId
+          && incoming().title is string && incoming().title.size() >= 1 && incoming().title.size() <= 200
+          && incoming().source in ['horizon', 'sodium', 'rust', 'extractor']
+          && incoming().pageUrl is string && incoming().pageUrl.size() <= 1000
+          && (!('posterUrl' in incoming()) || (incoming().posterUrl is string && incoming().posterUrl.size() <= 1000))
+          && incoming().isPlaying is bool
+          && incoming().updatedAt == request.time;
+        allow delete: if isSignedIn() && isValidId(userId) && docId == 'now' && request.auth.uid == userId;
+      }
+
+      match /watchLater/{itemId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(itemId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && isValidId(userId) && request.auth.uid == userId && resource.data.ownerId == request.auth.uid;
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(itemId)
+          && request.auth.uid == userId
+          && incoming().keys().hasAll(['id', 'ownerId', 'title', 'source', 'kind', 'pageUrl', 'addedAt'])
+          && incoming().keys().hasOnly(['id', 'ownerId', 'title', 'subtitle', 'source', 'kind', 'pageUrl', 'posterUrl', 'addedAt'])
+          && incoming().id == itemId
+          && incoming().ownerId == userId
+          && incoming().title is string && incoming().title.size() >= 1 && incoming().title.size() <= 200
+          && (!('subtitle' in incoming()) || (incoming().subtitle is string && incoming().subtitle.size() <= 120))
+          && incoming().source in ['horizon', 'sodium', 'rust', 'extractor']
+          && incoming().kind in ['movie', 'series']
+          && incoming().pageUrl is string && incoming().pageUrl.size() >= 1 && incoming().pageUrl.size() <= 1000
+          && (!('posterUrl' in incoming()) || (incoming().posterUrl is string && incoming().posterUrl.size() <= 1000))
+          && incoming().addedAt == request.time;
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(itemId) && request.auth.uid == userId;
+      }
+
+    function isValidMatchPrediction(data, userId, matchId) {
+      return data.keys().hasAll(['matchId', 'ownerId', 'ownerUsername', 'homeTeam', 'awayTeam', 'homeScore', 'awayScore', 'updatedAt'])
+        && data.keys().hasOnly([
+          'matchId', 'rawMatchId', 'ownerId', 'ownerUsername', 'homeTeam', 'awayTeam',
+          'competition', 'homeScore', 'awayScore', 'goalScorers',
+          'actualHomeScore', 'actualAwayScore', 'isHit', 'startTime', 'updatedAt'
+        ])
+        && isValidId(data.matchId)
+        && data.matchId == matchId
+        && (!('rawMatchId' in data) || (data.rawMatchId is string && data.rawMatchId.size() <= 64))
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && isValidUsername(data.ownerUsername)
+        && data.homeTeam is string && data.homeTeam.size() >= 1 && data.homeTeam.size() <= 100
+        && data.awayTeam is string && data.awayTeam.size() >= 1 && data.awayTeam.size() <= 100
+        && (!('competition' in data) || (data.competition is string && data.competition.size() <= 120))
+        && data.homeScore is number && data.homeScore >= 0 && data.homeScore <= 30
+        && data.awayScore is number && data.awayScore >= 0 && data.awayScore <= 30
+        && (!('goalScorers' in data) || (
+          data.goalScorers is list
+          && data.goalScorers.size() <= 10
+          && (data.goalScorers.size() == 0 || data.goalScorers[0] is map)
+        ))
+        && (!('actualHomeScore' in data) || (data.actualHomeScore is number && data.actualHomeScore >= 0 && data.actualHomeScore <= 30))
+        && (!('actualAwayScore' in data) || (data.actualAwayScore is number && data.actualAwayScore >= 0 && data.actualAwayScore <= 30))
+        && (!('isHit' in data) || data.isHit is bool)
+        && (!('startTime' in data) || (data.startTime is string && data.startTime.size() <= 64))
+        && data.updatedAt is timestamp;
+    }
+
+      match /predictions/{matchId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(matchId)
+          && (request.auth.uid == userId || isAcceptedFriendWith(userId));
+        allow list: if isSignedIn()
+          && isValidId(userId)
+          && resource.data.ownerId == userId
+          && (request.auth.uid == userId || isAcceptedFriendWith(userId));
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(matchId)
+          && request.auth.uid == userId
+          && isValidMatchPrediction(incoming(), userId, matchId)
+          && incoming().updatedAt == request.time;
+        allow update: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(matchId)
+          && request.auth.uid == userId
+          && isValidMatchPrediction(incoming(), userId, matchId)
+          && incoming().matchId == existing().matchId
+          && incoming().ownerId == existing().ownerId
+          && incoming().ownerUsername == existing().ownerUsername
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'homeScore', 'awayScore', 'goalScorers', 'rawMatchId',
+            'competition', 'startTime', 'actualHomeScore', 'actualAwayScore', 'isHit', 'updatedAt'
+          ]);
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(matchId) && request.auth.uid == userId;
+      }
     }
 
     match /friendships/{friendshipId} {
@@ -464,7 +585,12 @@ service cloud.firestore {
           && isValidChatMessage(incoming(), friendshipId, messageId)
           && incoming().createdAt == request.time
           && isAcceptedFriendDoc(friendshipId);
-        allow update, delete: if false;
+        allow update: if false;
+        allow delete: if isSignedIn()
+          && isValidFriendshipId(friendshipId)
+          && isValidId(messageId)
+          && isAcceptedFriendDoc(friendshipId)
+          && existing().senderId == request.auth.uid;
       }
     }
 
@@ -492,6 +618,268 @@ service cloud.firestore {
         && incoming().usedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly(['used', 'usedBy', 'usedAt']);
       allow delete: if isRelayOwner() && isValidRelayCode(code);
+    }
+
+    function isValidRoomCode(roomId) {
+      return roomId is string && roomId.size() == 6 && roomId.matches('^[A-Z2-9]{6}$');
+    }
+
+    function canAccessWatchRoom(roomData) {
+      return isSignedIn() && (
+        roomData.privacy == 'code'
+        || roomData.hostId == request.auth.uid
+        || request.auth.uid in roomData.invitedUids
+        || request.auth.uid in roomData.coHostUids
+      );
+    }
+
+    function isWatchRoomHostOrCoHost(roomId) {
+      let rPath = /databases/$(database)/documents/watchRooms/$(roomId);
+      return isSignedIn()
+        && exists(rPath)
+        && (
+          get(rPath).data.hostId == request.auth.uid
+          || request.auth.uid in get(rPath).data.coHostUids
+        );
+    }
+
+    function canViewWatchRoomDoc(roomId) {
+      let rPath = /databases/$(database)/documents/watchRooms/$(roomId);
+      return isSignedIn()
+        && exists(rPath)
+        && canAccessWatchRoom(get(rPath).data);
+    }
+
+    function isValidWatchRoom(data, roomId) {
+      return data.keys().hasAll([
+          'id', 'hostId', 'hostUsername', 'hostDisplayName', 'title', 'streamUrl',
+          'source', 'playbackKind', 'format', 'privacy', 'controlMode', 'status',
+          'isPlaying', 'playbackTime', 'playbackRate', 'syncVersion',
+          'invitedUids', 'coHostUids', 'queue', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'hostId', 'hostUsername', 'hostDisplayName', 'title', 'streamUrl',
+          'pageUrl', 'posterUrl', 'source', 'playbackKind', 'format', 'privacy',
+          'controlMode', 'status', 'isPlaying', 'playbackTime', 'playbackRate',
+          'syncVersion', 'invitedUids', 'coHostUids', 'queue',
+          'readyCheckActive', 'countdownAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidRoomCode(data.id)
+        && data.id == roomId
+        && isValidId(data.hostId)
+        && isValidUsername(data.hostUsername)
+        && data.hostDisplayName is string && data.hostDisplayName.size() >= 1 && data.hostDisplayName.size() <= 48
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.streamUrl is string && data.streamUrl.size() >= 1 && data.streamUrl.size() <= 1500
+        && (!('pageUrl' in data) || (data.pageUrl is string && data.pageUrl.size() <= 1200))
+        && (!('posterUrl' in data) || (data.posterUrl is string && data.posterUrl.size() <= 1200))
+        && data.source in ['horizon', 'sodium', 'rust', 'extractor']
+        && data.playbackKind in ['video', 'embed']
+        && data.format in ['hls', 'mp4', 'webm', 'embed']
+        && data.privacy in ['invite', 'code']
+        && data.controlMode in ['host', 'everyone']
+        && data.status in ['active', 'ended']
+        && data.isPlaying is bool
+        && data.playbackTime is number && data.playbackTime >= 0 && data.playbackTime <= 86400
+        && data.playbackRate is number && data.playbackRate >= 0.5 && data.playbackRate <= 2.5
+        && data.syncVersion is number && data.syncVersion >= 0
+        && data.invitedUids is list && data.invitedUids.size() <= 50
+        && data.coHostUids is list && data.coHostUids.size() <= 10
+        && data.queue is list && data.queue.size() <= 20
+        && (!('readyCheckActive' in data) || data.readyCheckActive is bool)
+        && (!('countdownAt' in data) || (data.countdownAt is number && data.countdownAt >= 0))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWatchMember(data, memberUid) {
+      return data.keys().hasAll(['uid', 'username', 'displayName', 'role', 'state', 'currentTime', 'joinedAt', 'lastSeenAt'])
+        && data.keys().hasOnly(['uid', 'username', 'displayName', 'avatarData', 'role', 'state', 'currentTime', 'readyForCheck', 'joinedAt', 'lastSeenAt'])
+        && isValidId(data.uid)
+        && data.uid == memberUid
+        && isValidUsername(data.username)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 48
+        && (!('avatarData' in data) || (data.avatarData is string && data.avatarData.size() <= 24000))
+        && data.role in ['host', 'cohost', 'guest']
+        && data.state in ['ready', 'watching', 'paused', 'buffering']
+        && data.currentTime is number && data.currentTime >= 0 && data.currentTime <= 86400
+        && (!('readyForCheck' in data) || data.readyForCheck is bool)
+        && data.joinedAt is timestamp
+        && data.lastSeenAt is timestamp;
+    }
+
+    function isValidWatchMessage(data, roomId, msgId) {
+      return data.keys().hasAll(['id', 'roomId', 'senderId', 'senderUsername', 'senderDisplayName', 'kind', 'text', 'createdAt'])
+        && data.keys().hasOnly(['id', 'roomId', 'senderId', 'senderUsername', 'senderDisplayName', 'kind', 'text', 'timestampSec', 'pollOptions', 'pollVotes', 'createdAt'])
+        && isValidId(data.id)
+        && data.id == msgId
+        && isValidRoomCode(data.roomId)
+        && data.roomId == roomId
+        && isValidId(data.senderId)
+        && data.senderId == request.auth.uid
+        && isValidUsername(data.senderUsername)
+        && data.senderDisplayName is string && data.senderDisplayName.size() >= 1 && data.senderDisplayName.size() <= 48
+        && data.kind in ['chat', 'timestamp', 'poll', 'system']
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 800
+        && (!('timestampSec' in data) || (data.timestampSec is number && data.timestampSec >= 0 && data.timestampSec <= 86400))
+        && (!('pollOptions' in data) || (data.pollOptions is list && data.pollOptions.size() >= 2 && data.pollOptions.size() <= 4))
+        && (!('pollVotes' in data) || data.pollVotes is map)
+        && data.createdAt is timestamp;
+    }
+
+    match /watchRooms/{roomId} {
+      allow get: if isSignedIn() && isValidRoomCode(roomId) && canAccessWatchRoom(existing());
+      allow list: if isSignedIn() && (
+        resource.data.hostId == request.auth.uid
+        || request.auth.uid in resource.data.invitedUids
+        || request.auth.uid in resource.data.coHostUids
+      );
+      allow create: if isSignedIn()
+        && isValidRoomCode(roomId)
+        && isValidWatchRoom(incoming(), roomId)
+        && incoming().hostId == request.auth.uid
+        && incoming().status == 'active'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidRoomCode(roomId)
+        && isValidWatchRoom(incoming(), roomId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          existing().hostId == request.auth.uid
+          || (
+            request.auth.uid in existing().coHostUids
+            && incoming().hostId == existing().hostId
+            && incoming().coHostUids == existing().coHostUids
+            && incoming().status == existing().status
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'isPlaying', 'playbackTime', 'playbackRate', 'syncVersion',
+              'title', 'streamUrl', 'pageUrl', 'posterUrl', 'source', 'playbackKind', 'format',
+              'queue', 'invitedUids', 'readyCheckActive', 'countdownAt', 'updatedAt'
+            ])
+          )
+          || (
+            existing().controlMode == 'everyone'
+            && canAccessWatchRoom(existing())
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'isPlaying', 'playbackTime', 'playbackRate', 'syncVersion', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isSignedIn() && isValidRoomCode(roomId) && existing().hostId == request.auth.uid;
+
+      match /members/{uid} {
+        allow get: if isValidRoomCode(roomId) && isValidId(uid) && canViewWatchRoomDoc(roomId);
+        allow list: if isValidRoomCode(roomId) && canViewWatchRoomDoc(roomId);
+        allow create: if isValidRoomCode(roomId)
+          && isValidId(uid)
+          && request.auth.uid == uid
+          && canViewWatchRoomDoc(roomId)
+          && isValidWatchMember(incoming(), uid)
+          && incoming().joinedAt == request.time
+          && incoming().lastSeenAt == request.time;
+        allow update: if isValidRoomCode(roomId)
+          && isValidId(uid)
+          && canViewWatchRoomDoc(roomId)
+          && isValidWatchMember(incoming(), uid)
+          && incoming().uid == existing().uid
+          && incoming().joinedAt == existing().joinedAt
+          && incoming().lastSeenAt == request.time
+          && (
+            (request.auth.uid == uid && incoming().role == existing().role)
+            || isWatchRoomHostOrCoHost(roomId)
+          );
+        allow delete: if isValidRoomCode(roomId)
+          && isValidId(uid)
+          && (request.auth.uid == uid || isWatchRoomHostOrCoHost(roomId));
+      }
+
+      match /messages/{msgId} {
+        allow get: if isValidRoomCode(roomId) && isValidId(msgId) && canViewWatchRoomDoc(roomId);
+        allow list: if isValidRoomCode(roomId)
+          && resource.data.roomId == roomId
+          && canViewWatchRoomDoc(roomId);
+        allow create: if isValidRoomCode(roomId)
+          && isValidId(msgId)
+          && canViewWatchRoomDoc(roomId)
+          && isValidWatchMessage(incoming(), roomId, msgId)
+          && incoming().createdAt == request.time;
+        allow update: if isValidRoomCode(roomId)
+          && isValidId(msgId)
+          && canViewWatchRoomDoc(roomId)
+          && existing().kind == 'poll'
+          && incoming().diff(existing()).affectedKeys().hasOnly(['pollVotes'])
+          && incoming().pollVotes is map;
+        allow delete: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && isValidId(msgId)
+          && canViewWatchRoomDoc(roomId)
+          && (existing().senderId == request.auth.uid || isWatchRoomHostOrCoHost(roomId));
+      }
+
+      match /reactions/{reactionId} {
+        allow get: if isValidRoomCode(roomId) && isValidId(reactionId) && canViewWatchRoomDoc(roomId);
+        allow list: if isValidRoomCode(roomId)
+          && resource.data.roomId == roomId
+          && canViewWatchRoomDoc(roomId);
+        allow create: if isValidRoomCode(roomId)
+          && isValidId(reactionId)
+          && canViewWatchRoomDoc(roomId)
+          && incoming().keys().hasAll(['id', 'roomId', 'senderId', 'emoji', 'createdAt'])
+          && incoming().keys().hasOnly(['id', 'roomId', 'senderId', 'emoji', 'createdAt'])
+          && isValidId(incoming().id)
+          && incoming().id == reactionId
+          && incoming().roomId == roomId
+          && incoming().senderId == request.auth.uid
+          && incoming().emoji in ['🔥', '😂', '😱', '❤️', '👏', '⚽']
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidRoomCode(roomId) && isValidId(reactionId) && isWatchRoomHostOrCoHost(roomId);
+      }
+    }
+
+    match /reviewPranks/{prankId} {
+      allow get: if isSignedIn()
+        && isValidId(prankId)
+        && (existing().senderId == request.auth.uid || existing().recipientUid == request.auth.uid);
+      allow list: if isSignedIn()
+        && (resource.data.senderId == request.auth.uid || resource.data.recipientUid == request.auth.uid);
+      allow create: if isRelayOwner()
+        && isValidId(prankId)
+        && incoming().keys().hasAll(['id', 'senderId', 'senderUsername', 'recipientUid', 'recipientUsername', 'prompt', 'status', 'createdAt'])
+        && incoming().keys().hasOnly(['id', 'senderId', 'senderUsername', 'recipientUid', 'recipientUsername', 'prompt', 'status', 'rating', 'comment', 'createdAt', 'respondedAt'])
+        && incoming().id == prankId
+        && incoming().senderId == request.auth.uid
+        && incoming().senderUsername in ['zecarxus', 'zecarxusxd']
+        && isValidId(incoming().recipientUid)
+        && isValidUsername(incoming().recipientUsername)
+        && incoming().prompt is string && incoming().prompt.size() >= 1 && incoming().prompt.size() <= 200
+        && incoming().status == 'pending'
+        && !('rating' in incoming())
+        && !('comment' in incoming())
+        && !('respondedAt' in incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(prankId)
+        && existing().recipientUid == request.auth.uid
+        && existing().status == 'pending'
+        && incoming().status in ['responded', 'dismissed']
+        && incoming().id == existing().id
+        && incoming().senderId == existing().senderId
+        && incoming().senderUsername == existing().senderUsername
+        && incoming().recipientUid == existing().recipientUid
+        && incoming().recipientUsername == existing().recipientUsername
+        && incoming().prompt == existing().prompt
+        && incoming().createdAt == existing().createdAt
+        && (!('rating' in incoming()) || (incoming().rating is number && incoming().rating >= 1 && incoming().rating <= 5))
+        && (!('comment' in incoming()) || (incoming().comment is string && incoming().comment.size() <= 300))
+        && incoming().respondedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'rating', 'comment', 'respondedAt']);
+      allow delete: if isSignedIn()
+        && isValidId(prankId)
+        && (existing().senderId == request.auth.uid || existing().recipientUid == request.auth.uid);
     }
   }
 }

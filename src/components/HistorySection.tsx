@@ -86,30 +86,16 @@ export function HistorySection({
 
   return (
     <div className="space-y-5">
-      <section className="rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-5 sm:p-6">
+      <section className="sv-glass rounded-2xl border border-[var(--sv-border)] p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="font-display text-xl font-bold tracking-tight text-[var(--sv-text)]">
               Watch History
             </h1>
-            <p className="mt-1 text-xs text-[var(--sv-muted)]">
-              {isSignedIn
-                ? 'Synced to your account. Resume playback, share with friends, or remove titles 1 by 1.'
-                : 'Saved on this device. Resume playback or remove titles 1 by 1.'}
+            <p className="mt-0.5 text-xs text-[var(--sv-muted)]">
+              {isSignedIn ? 'Synced across your devices' : 'Saved on this device'}
+              {history.length > 0 ? ` · ${counts.total} watched` : ''}
             </p>
-            {history.length > 0 && (
-              <div className="mt-2.5 flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--sv-muted)] tabular-nums">
-                <span>{counts.total} watched</span>
-                <span aria-hidden="true">·</span>
-                <span>{counts.horizon} Horizon</span>
-                <span aria-hidden="true">·</span>
-                <span>{counts.sodium} Sodium</span>
-                <span aria-hidden="true">·</span>
-                <span>{counts.rust} Rust</span>
-                <span aria-hidden="true">·</span>
-                <span>{counts.extractor} Extractor</span>
-              </div>
-            )}
           </div>
 
           {history.length > 0 && (
@@ -122,15 +108,15 @@ export function HistorySection({
                       onClearAll();
                       setConfirmClearAll(false);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/60 bg-red-500/15 px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-red-300 transition hover:bg-red-500/25"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-red-500/60 bg-red-500/15 px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-red-300 transition hover:bg-red-500/25 active:scale-[0.97]"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                    <span>Confirm Clear ({history.length})</span>
+                    <span>Confirm ({history.length})</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmClearAll(false)}
-                    className="rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3 py-2 text-xs font-medium text-[var(--sv-muted)] transition hover:text-[var(--sv-text)]"
+                    className="rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 px-3 py-2 text-xs font-medium text-[var(--sv-muted)] transition hover:text-[var(--sv-text)] active:scale-[0.97]"
                   >
                     Cancel
                   </button>
@@ -139,10 +125,10 @@ export function HistorySection({
                 <button
                   type="button"
                   onClick={() => setConfirmClearAll(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-[var(--sv-muted)] transition hover:border-red-500/50 hover:text-red-400"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-[var(--sv-muted)] transition hover:border-red-500/50 hover:text-red-400 active:scale-[0.97]"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  <span>Clear All ({history.length})</span>
+                  <span>Clear All</span>
                 </button>
               )}
             </div>
@@ -150,22 +136,22 @@ export function HistorySection({
         </div>
 
         {history.length > 0 && (
-          <div className="mt-4 flex flex-col gap-3 border-t border-[var(--sv-border)] pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-4 flex flex-col gap-3 border-t border-[var(--sv-border)]/70 pt-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1 sm:max-w-sm">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--sv-muted)]" />
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-[var(--sv-muted)]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Filter history by title or site…"
+                placeholder="Filter by title or site…"
                 aria-label="Filter watch history"
-                className="w-full rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] py-2 pr-8 pl-9 text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
+                className="w-full rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/90 py-2 pr-8 pl-9 text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-[var(--sv-muted)] hover:text-[var(--sv-text)]"
+                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded-lg p-1 text-[var(--sv-muted)] hover:text-[var(--sv-text)]"
                   aria-label="Clear filter"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -176,7 +162,7 @@ export function HistorySection({
             <div
               role="group"
               aria-label="Filter by source"
-              className="flex flex-wrap items-center gap-1 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] p-1"
+              className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/70 p-1"
             >
               {filterTabs.map((tab) => {
                 const active = sourceFilter === tab.id;
@@ -185,15 +171,21 @@ export function HistorySection({
                     key={tab.id}
                     type="button"
                     onClick={() => setSourceFilter(tab.id)}
-                    className={`rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition ${
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium whitespace-nowrap transition active:scale-[0.97] ${
                       active
-                        ? 'bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]'
+                        ? 'bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm'
                         : 'text-[var(--sv-muted)] hover:text-[var(--sv-text)]'
                     }`}
                   >
-                    {tab.label}{' '}
-                    <span className="font-mono text-[10px] opacity-80 tabular-nums">
-                      ({tab.count})
+                    <span>{tab.label}</span>
+                    <span
+                      className={`inline-flex min-w-[16px] items-center justify-center rounded-full px-1 font-mono text-[10px] leading-4 tabular-nums ${
+                        active
+                          ? 'bg-black/20 text-current'
+                          : 'bg-[var(--sv-surface)] text-[var(--sv-muted)]'
+                      }`}
+                    >
+                      {tab.count}
                     </span>
                   </button>
                 );
@@ -204,19 +196,19 @@ export function HistorySection({
       </section>
 
       {history.length === 0 ? (
-        <section className="rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] px-6 py-14 text-center">
+        <section className="sv-glass rounded-2xl border border-[var(--sv-border)] px-6 py-14 text-center">
           <History className="mx-auto h-9 w-9 text-[var(--sv-muted)] opacity-60" />
           <p className="mt-3 text-sm font-semibold text-[var(--sv-text)]">
-            Your watch history is empty
+            No watch history yet
           </p>
           <p className="mt-1 text-xs text-[var(--sv-muted)]">
-            Open any title from Horizon, Sodium, Rust, or the Link Extractor and it will appear here.
+            Anything you play across Horizon, Sodium, Rust, or Extractor saves here.
           </p>
           {onGoToBrowse && (
             <button
               type="button"
               onClick={onGoToBrowse}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[var(--sv-accent)] px-4 py-2 text-xs font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)]"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[var(--sv-accent)] px-4 py-2 text-xs font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
               <span>Browse Catalog</span>
@@ -224,7 +216,7 @@ export function HistorySection({
           )}
         </section>
       ) : filteredHistory.length === 0 ? (
-        <section className="rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] px-6 py-12 text-center">
+        <section className="sv-glass rounded-2xl border border-[var(--sv-border)] px-6 py-12 text-center">
           <Search className="mx-auto h-8 w-8 text-[var(--sv-muted)] opacity-60" />
           <p className="mt-3 text-sm font-semibold text-[var(--sv-text)]">
             No matching watched titles
@@ -238,7 +230,7 @@ export function HistorySection({
               setSearchQuery('');
               setSourceFilter('all');
             }}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-4 py-2 text-xs font-semibold text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 px-4 py-2 text-xs font-semibold text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97]"
           >
             Reset Filters
           </button>
@@ -251,12 +243,12 @@ export function HistorySection({
             return (
               <div
                 key={thumbKey}
-                className="group flex items-center gap-3.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-3.5 transition hover:border-[var(--sv-accent)]/60"
+                className="sv-poster-card sv-glass group flex items-center gap-3.5 rounded-2xl border border-[var(--sv-border)] p-3.5"
               >
                 <button
                   type="button"
                   onClick={() => onPlayEntry(item)}
-                  className="relative flex h-20 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)]"
+                  className="relative flex h-20 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]"
                   title={`Watch ${item.pageTitle}`}
                 >
                   {showThumb ? (
@@ -265,7 +257,7 @@ export function HistorySection({
                       alt={item.pageTitle}
                       referrerPolicy="no-referrer"
                       onError={() => setBrokenThumbs((prev) => ({ ...prev, [thumbKey]: true }))}
-                      className="h-full w-full object-cover transition duration-200 group-hover:scale-105"
+                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                     />
                   ) : (
                     <Clapperboard className="h-5 w-5 text-[var(--sv-muted)]" />
@@ -303,7 +295,7 @@ export function HistorySection({
                   <button
                     type="button"
                     onClick={() => onPlayEntry(item)}
-                    className="inline-flex items-center gap-1 rounded-lg bg-[var(--sv-accent)] px-3 py-2 text-xs font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)]"
+                    className="inline-flex items-center gap-1 rounded-xl bg-[var(--sv-accent)] px-3 py-2 text-xs font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]"
                     title={`Play ${item.pageTitle}`}
                   >
                     <Play className="h-3.5 w-3.5 fill-current" />
@@ -314,7 +306,7 @@ export function HistorySection({
                     <button
                       type="button"
                       onClick={() => onShareMovie(item.pageTitle, item.url)}
-                      className="rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] p-2 text-[var(--sv-muted)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)]"
+                      className="rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 p-2 text-[var(--sv-muted)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)] active:scale-[0.97]"
                       title={`Send "${item.pageTitle}" to a friend`}
                       aria-label={`Send ${item.pageTitle} to a friend`}
                     >
@@ -325,7 +317,7 @@ export function HistorySection({
                   <button
                     type="button"
                     onClick={() => onDeleteOne(item)}
-                    className="rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] p-2 text-[var(--sv-muted)] transition hover:border-red-500/50 hover:text-red-400"
+                    className="rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 p-2 text-[var(--sv-muted)] transition hover:border-red-500/50 hover:text-red-400 active:scale-[0.97]"
                     title={`Remove "${item.pageTitle}" from history`}
                     aria-label={`Remove ${item.pageTitle} from watch history`}
                   >

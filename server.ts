@@ -1,3 +1,4 @@
+import { GoogleGenAI } from '@google/genai';
 import * as cheerio from 'cheerio';
 import express from 'express';
 import crypto from 'node:crypto';
@@ -3720,6 +3721,195 @@ export function createApiApp(): express.Express {
         res.status(400).json({ error: message });
       }
     }
+  });
+
+  // Personalized AI Brain pick for Mystery Spin (server-side Gemini Interactions API)
+  app.post('/api/spin-recommend', async (req, res) => {
+    const apiKey = process.env.GEMINI_API_KEY?.trim();
+    if (!apiKey) {
+      res.status(503).json({
+        error: 'Gemini API key is not configured on the server. Add GEMINI_API_KEY in Settings > Secrets.',
+      });
+      return;
+    }
+
+    const body = (req.body || {}) as {
+      historyTitles?: Array<string | { title?: string; siteName?: string; source?: string }>;
+      watchLaterTitles?: string[];
+      excludeTitles?: string[];
+      mood?: string;
+      kind?: 'all' | 'movie' | 'series';
+      candidates?: Array<{ id?: string; title?: string; subtitle?: string; kind?: string }>;
+    };
+
+    const rawCandidates = Array.isArray(body.candidates)
+      ? body.candidates
+          .filter((c) => c && typeof c.id === 'string' && typeof c.title === 'string')
+          .slice(0, 36)
+      : [];
+
+    if (rawCandidates.length === 0) {
+      res.status(400).json({ error: 'No catalog candidates supplied for AI recommendation.' });
+      return;
+    }
+
+    const excludedSet = new Set(
+      (Array.isArray(body.excludeTitles) ? body.excludeTitles : [])
+        .map((t) => String(t || '').trim().toLowerCase())
+        .filter(Boolean),
+    );
+    const freshCandidates = rawCandidates.filter(
+      (c) => !excludedSet.has(String(c.title || '').trim().toLowerCase()),
+    );
+    const candidates = freshCandidates.length > 0 ? freshCandidates : rawCandidates;
+
+    const historySummary = Array.isArray(body.historyTitles)
+      ? body.historyTitles
+          .slice(0, 20)
+          .map((h) => String(typeof h === 'string' ? h : h?.title || '').trim())
+          .filter(Boolean)
+      : [];
+
+    const watchLaterSummary = Array.isArray(body.watchLaterTitles)
+      ? body.watchLaterTitles
+          .slice(0, 12)
+          .map((t) => String(t || '').trim())
+          .filter(Boolean)
+      : [];
+
+    const moodLabel = typeof body.mood === 'string' ? body.mood : 'any';
+    const kindLabel = typeof body.kind === 'string' ? body.kind : 'all';
+
+    const promptLines = [
+      `User watch history (most recent first): ${historySummary.length > 0 ? historySummary.join(' | ') : 'None yet'}`,
+      `User Watch Later list: ${watchLaterSummary.length > 0 ? watchLaterSummary.join(' | ') : 'Empty'}`,
+      `Already shown / do NOT pick: ${excludedSet.size > 0 ? Array.from(excludedSet).slice(0, 25).join(' | ') : 'None'}`,
+      `Selected mood filter: ${moodLabel}`,
+      `Selected format: ${kindLabel}`,
+      '',
+      'Candidate titles (choose ONE fresh, surprising exact id from this list — vary picks across different slots, never repeat recent titles):',
+      ...candidates.map(
+        (c, idx) =>
+          `${idx + 1}. id="${c.id}" | title="${c.title}" | kind="${c.kind || 'movie'}"${c.subtitle ? ` | meta="${c.subtitle}"` : ''}`,
+      ),
+    ];
+
+    try {
+      const ai = new GoogleGenAI({
+        apiKey,
+        httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+      });
+
+      const interaction = await ai.interactions.create({
+        model: 'gemini-3.5-flash-lite',
+        system_instruction:
+          'You curate StreamVault picks. Choose one fresh, varied candidate movie or series for the user based on their watch history, Watch Later list, and selected mood. Do not simply pick item #1, and avoid repeating anything in history or excluded titles. Respond in strict JSON with chosenId (exact candidate id), reason (one short fun sentence under 16 words without mentioning AI), and tasteTag (2-3 word vibe label like "Dark Sci-Fi Vibe", never mention AI).',
+        input: promptLines.join('\n'),
+        generation_config: {
+          thinking_level: 'minimal',
+        },
+        store: false,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: {
+            type: 'object',
+            properties: {
+              chosenId: {
+                type: 'string',
+                description: 'The exact candidate id chosen from the provided candidates.',
+              },
+              reason: {
+                type: 'string',
+                description: 'A short natural reason explaining why this pick fits the user.',
+              },
+              tasteTag: {
+                type: 'string',
+                description: 'A 2 to 3 word vibe tag, e.g. Dark Sci-Fi Vibe.',
+              },
+            },
+            required: ['chosenId', 'reason', 'tasteTag'],
+          },
+        },
+      });
+
+      const rawText = interaction.output_text?.trim() || '{}';
+      const parsed = JSON.parse(rawText) as {
+        chosenId?: string;
+        reason?: string;
+        tasteTag?: string;
+      };
+
+      const randomFallback = candidates[Math.floor(Math.random() * candidates.length)];
+      const chosen =
+        candidates.find((c) => c.id === parsed.chosenId) ||
+        randomFallback;
+
+      res.json({
+        chosenId: chosen.id,
+        reason:
+          typeof parsed.reason === 'string' && parsed.reason.trim()
+            ? parsed.reason.trim().slice(0, 180)
+            : 'Picked to match your recent viewing vibe.',
+        tasteTag:
+          typeof parsed.tasteTag === 'string' && parsed.tasteTag.trim()
+            ? parsed.tasteTag.trim().slice(0, 40)
+            : 'Tailored Pick',
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'AI recommendation failed.';
+      res.status(502).json({ error: msg });
+    }
+  });
+
+  // Settled final scores for specific 365scores game IDs (for automatic prediction grading & "The Psychic")
+  app.get('/api/rust-match-scores', async (req, res) => {
+    const rawIds = String(req.query.ids || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter((s) => /^\d{4,12}$/.test(s))
+      .slice(0, 10);
+
+    if (rawIds.length === 0) {
+      res.json({ results: {} });
+      return;
+    }
+
+    const settled: Record<string, { status: 'live' | 'upcoming' | 'finished'; homeScore: number; awayScore: number }> = {};
+    await Promise.allSettled(
+      rawIds.map(async (gid) => {
+        try {
+          const url = `https://webws.365scores.com/web/game/?appTypeId=5&langId=1&gameId=${encodeURIComponent(gid)}`;
+          const { response } = await fetchPublicWithSafeRedirects(url, {
+            Accept: 'application/json',
+          });
+          const text = await readTextUpTo(response, 1024 * 1024);
+          const json = JSON.parse(text) as {
+            game?: {
+              statusGroup?: number;
+              homeCompetitor?: { score?: number };
+              awayCompetitor?: { score?: number };
+            };
+          };
+          const g = json.game;
+          if (!g) return;
+          const sg = Number(g.statusGroup);
+          const h = g.homeCompetitor?.score;
+          const a = g.awayCompetitor?.score;
+          if (typeof h === 'number' && h >= 0 && typeof a === 'number' && a >= 0) {
+            settled[gid] = {
+              status: sg === 3 ? 'live' : sg === 4 ? 'finished' : 'upcoming',
+              homeScore: h,
+              awayScore: a,
+            };
+          }
+        } catch {
+          // Ignore individual game lookup failure
+        }
+      }),
+    );
+
+    res.json({ results: settled });
   });
 
   // Ensure unmatched /api/* routes always respond with JSON (never SPA index.html)

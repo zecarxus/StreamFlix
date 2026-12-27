@@ -167,6 +167,168 @@
         "selectedLeagueIds",
         "updatedAt"
       ]
+    },
+    "WatchRoom": {
+      "title": "WatchRoom",
+      "description": "Real-time Watch Together room synchronized across unlimited friends using Direct device playback.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Z2-9]{6}$" },
+        "hostId": { "type": "string", "maxLength": 128 },
+        "hostUsername": { "type": "string", "maxLength": 24 },
+        "hostDisplayName": { "type": "string", "maxLength": 48 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "streamUrl": { "type": "string", "maxLength": 1500 },
+        "pageUrl": { "type": "string", "maxLength": 1200 },
+        "posterUrl": { "type": "string", "maxLength": 1200 },
+        "source": { "type": "string", "enum": ["horizon", "sodium", "rust", "extractor"] },
+        "playbackKind": { "type": "string", "enum": ["video", "embed"] },
+        "format": { "type": "string", "enum": ["hls", "mp4", "webm", "embed"] },
+        "privacy": { "type": "string", "enum": ["invite", "code"] },
+        "controlMode": { "type": "string", "enum": ["host", "everyone"] },
+        "status": { "type": "string", "enum": ["active", "ended"] },
+        "isPlaying": { "type": "boolean" },
+        "playbackTime": { "type": "number" },
+        "playbackRate": { "type": "number" },
+        "syncVersion": { "type": "number" },
+        "invitedUids": { "type": "array", "maxItems": 50 },
+        "coHostUids": { "type": "array", "maxItems": 10 },
+        "queue": { "type": "array", "maxItems": 20 },
+        "readyCheckActive": { "type": "boolean" },
+        "countdownAt": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "hostId", "hostUsername", "hostDisplayName", "title", "streamUrl",
+        "source", "playbackKind", "format", "privacy", "controlMode", "status",
+        "isPlaying", "playbackTime", "playbackRate", "syncVersion",
+        "invitedUids", "coHostUids", "queue", "createdAt", "updatedAt"
+      ]
+    },
+    "WatchRoomMember": {
+      "title": "WatchRoomMember",
+      "description": "Member presence and real playback status inside a Watch Together room.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "username": { "type": "string", "maxLength": 24 },
+        "displayName": { "type": "string", "maxLength": 48 },
+        "avatarData": { "type": "string", "maxLength": 24000 },
+        "role": { "type": "string", "enum": ["host", "cohost", "guest"] },
+        "state": { "type": "string", "enum": ["ready", "watching", "paused", "buffering"] },
+        "currentTime": { "type": "number" },
+        "readyForCheck": { "type": "boolean" },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "lastSeenAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "displayName", "role", "state", "currentTime", "joinedAt", "lastSeenAt"]
+    },
+    "WatchRoomMessage": {
+      "title": "WatchRoomMessage",
+      "description": "Group chat message, clickable timestamp pin, poll, or system event inside a Watch Together room.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "roomId": { "type": "string", "pattern": "^[A-Z2-9]{6}$" },
+        "senderId": { "type": "string", "maxLength": 128 },
+        "senderUsername": { "type": "string", "maxLength": 24 },
+        "senderDisplayName": { "type": "string", "maxLength": 48 },
+        "kind": { "type": "string", "enum": ["chat", "timestamp", "poll", "system"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "timestampSec": { "type": "number" },
+        "pollOptions": { "type": "array", "maxItems": 4 },
+        "pollVotes": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "roomId", "senderId", "senderUsername", "senderDisplayName", "kind", "text", "createdAt"]
+    },
+    "WatchRoomReaction": {
+      "title": "WatchRoomReaction",
+      "description": "Ephemeral floating emoji reaction inside a Watch Together room.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "roomId": { "type": "string", "pattern": "^[A-Z2-9]{6}$" },
+        "senderId": { "type": "string", "maxLength": 128 },
+        "emoji": { "type": "string", "maxLength": 8 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "roomId", "senderId", "emoji", "createdAt"]
+    },
+    "NowWatching": {
+      "title": "NowWatching",
+      "description": "Live Now Watching status visible to accepted friends.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "source": { "type": "string", "enum": ["horizon", "sodium", "rust", "extractor"] },
+        "pageUrl": { "type": "string", "maxLength": 1000 },
+        "posterUrl": { "type": "string", "maxLength": 1000 },
+        "isPlaying": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "source", "pageUrl", "isPlaying", "updatedAt"]
+    },
+    "WatchLaterItem": {
+      "title": "WatchLaterItem",
+      "description": "Saved movie or series queued in the user's personal Watch Later list.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "subtitle": { "type": "string", "maxLength": 120 },
+        "source": { "type": "string", "enum": ["horizon", "sodium", "rust", "extractor"] },
+        "kind": { "type": "string", "enum": ["movie", "series"] },
+        "pageUrl": { "type": "string", "maxLength": 1000 },
+        "posterUrl": { "type": "string", "maxLength": 1000 },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "source", "kind", "pageUrl", "addedAt"]
+    },
+    "MatchPrediction": {
+      "title": "MatchPrediction",
+      "description": "Friend scoreline and goalscorer prediction for an upcoming Rust sports fixture.",
+      "type": "object",
+      "properties": {
+        "matchId": { "type": "string", "maxLength": 128 },
+        "rawMatchId": { "type": "string", "maxLength": 64 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "ownerUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "homeTeam": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "awayTeam": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "competition": { "type": "string", "maxLength": 120 },
+        "homeScore": { "type": "number" },
+        "awayScore": { "type": "number" },
+        "goalScorers": { "type": "array", "description": "Up to 10 predicted goalscorer entries with player, minute, team, and event tag." },
+        "actualHomeScore": { "type": "number" },
+        "actualAwayScore": { "type": "number" },
+        "isHit": { "type": "boolean" },
+        "startTime": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["matchId", "ownerId", "ownerUsername", "homeTeam", "awayTeam", "homeScore", "awayScore", "updatedAt"]
+    },
+    "ReviewPrank": {
+      "title": "ReviewPrank",
+      "description": "Interactive playful review popup triggered exclusively by owner @zecarxus or @zecarxusxd for a chosen friend.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "senderId": { "type": "string", "maxLength": 128 },
+        "senderUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "recipientUid": { "type": "string", "maxLength": 128 },
+        "recipientUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "prompt": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "status": { "type": "string", "enum": ["pending", "responded", "dismissed"] },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "respondedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "senderId", "senderUsername", "recipientUid", "recipientUsername", "prompt", "status", "createdAt"]
     }
   },
   "firestore": {
@@ -205,6 +367,38 @@
     "/relayCodes/{code}": {
       "schema": { "$ref": "#/entities/RelayCode" },
       "description": "Single-use Server Relay access codes created and managed exclusively by owner @zecarxus."
+    },
+    "/watchRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/WatchRoom" },
+      "description": "Watch Together rooms keyed by 6-character invite code."
+    },
+    "/watchRooms/{roomId}/members/{uid}": {
+      "schema": { "$ref": "#/entities/WatchRoomMember" },
+      "description": "Real-time member presence and playback status inside a Watch Together room."
+    },
+    "/watchRooms/{roomId}/messages/{msgId}": {
+      "schema": { "$ref": "#/entities/WatchRoomMessage" },
+      "description": "Group chat messages, timestamp pins, and live polls inside a Watch Together room."
+    },
+    "/watchRooms/{roomId}/reactions/{reactionId}": {
+      "schema": { "$ref": "#/entities/WatchRoomReaction" },
+      "description": "Floating emoji reactions inside a Watch Together room."
+    },
+    "/users/{userId}/presence/{docId}": {
+      "schema": { "$ref": "#/entities/NowWatching" },
+      "description": "Live Now Watching presence (docId='now') visible to accepted friends."
+    },
+    "/users/{userId}/watchLater/{itemId}": {
+      "schema": { "$ref": "#/entities/WatchLaterItem" },
+      "description": "Personal Watch Later queue synced across devices."
+    },
+    "/users/{userId}/predictions/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchPrediction" },
+      "description": "Sports match score predictions visible to owner and accepted friends."
+    },
+    "/reviewPranks/{prankId}": {
+      "schema": { "$ref": "#/entities/ReviewPrank" },
+      "description": "Targeted interactive review popups sent exclusively by @zecarxus or @zecarxusxd."
     }
   }
 }

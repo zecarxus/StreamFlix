@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Clapperboard,
   Clock,
+  Dices,
   ExternalLink,
   Film,
   Flame,
@@ -28,6 +29,7 @@ import {
   Trophy,
   Tv,
   User,
+  Users,
   X,
 } from 'lucide-react';
 import {
@@ -48,12 +50,24 @@ import type {
   FavoriteLeague,
   FavoritePlayer,
   FavoriteTeam,
+  HistoryEntry,
   InspectResult,
+  MatchPredictionEntry,
+  PredictedGoalEvent,
+  ResumeWatchItem,
   SportsMatchItem,
   SportsStreamOption,
+  WatchPartySeed,
 } from '../types';
-import { RUST_PRO_LEAGUES, type RustPreferences } from '../utils/rustPreferences';
+import { playGoalHypeChime } from '../utils/funSounds';
+import {
+  RUST_PRO_LEAGUES,
+  doesFavoriteTeamMatch,
+  type RustPreferences,
+} from '../utils/rustPreferences';
 import { safeFetchJson } from '../utils/safeFetchJson';
+import { formatPartyTimestamp } from '../utils/watchParty';
+import { MysterySpinModal } from './MysterySpinModal';
 import type { BrowserNotifPermission } from './NotificationCenter';
 import { RustEmbedPlayer } from './RustEmbedPlayer';
 import { RustPreferencesDrawer } from './RustPreferencesDrawer';
@@ -77,6 +91,7 @@ interface BrowseSectionProps {
   onOpenInExtractor: (url: string) => void;
   onOpenHistory?: () => void;
   onShareMovieToChat?: (title: string, url: string) => void;
+  onStartWatchParty?: (seed: WatchPartySeed) => void;
   favoriteTeams: FavoriteTeam[];
   onToggleFavoriteTeam: (team: FavoriteTeam) => void;
   favoriteLeagues: FavoriteLeague[];
@@ -93,6 +108,7 @@ interface BrowseSectionProps {
     title?: string;
     source?: CatalogSourceId;
     posterUrl?: string;
+    resumeTime?: number;
     nonce: number;
   } | null;
   onConsumeExternalPlayRequest?: () => void;
@@ -101,6 +117,42 @@ interface BrowseSectionProps {
     nonce: number;
   } | null;
   onConsumeExternalRustMatchRequest?: () => void;
+  resumeItems?: ResumeWatchItem[];
+  onResumeItem?: (item: ResumeWatchItem) => void;
+  onDismissResume?: (key: string) => void;
+  watchLaterUrls?: Set<string>;
+  onToggleWatchLater?: (item: CatalogItem) => void;
+  onMinimizeToMini?: (video: ExtractedVideo, currentTime: number) => void;
+  onProgressUpdate?: (meta: {
+    key: string;
+    title: string;
+    pageUrl: string;
+    streamUrl?: string;
+    posterUrl?: string;
+    source: CatalogSourceId;
+    currentTime: number;
+    duration: number;
+  }) => void;
+  initialResumeTime?: number;
+  onNowWatchingChange?: (
+    entry: {
+      title: string;
+      source: CatalogSourceId;
+      pageUrl: string;
+      posterUrl?: string;
+      isPlaying: boolean;
+    } | null,
+  ) => void;
+  predictions?: Record<string, MatchPredictionEntry>;
+  friendPredictions?: MatchPredictionEntry[];
+  onSavePrediction?: (
+    match: SportsMatchItem,
+    homeScore: number,
+    awayScore: number,
+    goalScorers?: PredictedGoalEvent[],
+  ) => void;
+  history?: HistoryEntry[];
+  watchLaterTitles?: string[];
 }
 
 interface ActiveCatalogFilter {
@@ -361,6 +413,7 @@ export function BrowseSection({
   onOpenInExtractor,
   onOpenHistory,
   onShareMovieToChat,
+  onStartWatchParty,
   favoriteTeams,
   onToggleFavoriteTeam,
   favoriteLeagues,
@@ -376,8 +429,33 @@ export function BrowseSection({
   onConsumeExternalPlayRequest,
   externalRustMatchRequest,
   onConsumeExternalRustMatchRequest,
+  resumeItems = [],
+  onResumeItem,
+  onDismissResume,
+  watchLaterUrls,
+  onToggleWatchLater,
+  onMinimizeToMini,
+  onProgressUpdate,
+  initialResumeTime = 0,
+  onNowWatchingChange,
+  predictions = {},
+  friendPredictions = [],
+  onSavePrediction,
+  history = [],
+  watchLaterTitles = [],
 }: BrowseSectionProps) {
   const [source, setSource] = useState<CatalogSourceId>('horizon');
+  const [spinOpen, setSpinOpen] = useState(false);
+  const [hypeBanner, setHypeBanner] = useState<{
+    id: string;
+    homeTeam: string;
+    awayTeam: string;
+    homeScore: number;
+    awayScore: number;
+    competition: string;
+  } | null>(null);
+  const prevScoresRef = useRef<Map<string, string>>(new Map());
+  const hypeTimerRef = useRef<number | null>(null);
   const [activeFilter, setActiveFilter] = useState<ActiveCatalogFilter>(DEFAULT_FILTER);
   const [searchInput, setSearchInput] = useState('');
   const [activeQuery, setActiveQuery] = useState('');
@@ -421,11 +499,19 @@ export function BrowseSection({
   // Cancellation & stale-response guards so closed/old movies never pop back up on another tab
   const inspectSeqRef = useRef(0);
   const inspectAbortRef = useRef<AbortController | null>(null);
+  const inspectCacheRef = useRef<Map<string, { data: InspectResult; cachedAt: number }>>(
+    new Map(),
+  );
+  const [activeResumeTime, setActiveResumeTime] = useState<number>(initialResumeTime);
   const catalogSeqRef = useRef(0);
   const rustLiveSeqRef = useRef(0);
   const sourceRef = useRef<CatalogSourceId>(source);
   const lastPlayNonceRef = useRef<number | null>(null);
   const lastMatchNonceRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setActiveResumeTime(initialResumeTime);
+  }, [initialResumeTime]);
 
   useEffect(() => {
     sourceRef.current = source;
@@ -443,7 +529,8 @@ export function BrowseSection({
     setInspectError(null);
     setSelectedTitle(null);
     onVideoElementReady(null);
-  }, [onVideoElementReady]);
+    onNowWatchingChange?.(null);
+  }, [onVideoElementReady, onNowWatchingChange]);
 
   const closeRustPlayer = useCallback(() => {
     rustLiveSeqRef.current += 1;
@@ -454,7 +541,8 @@ export function BrowseSection({
     setRustLiveLoading(false);
     setUseBackupStream(false);
     onVideoElementReady(null);
-  }, [onVideoElementReady]);
+    onNowWatchingChange?.(null);
+  }, [onVideoElementReady, onNowWatchingChange]);
 
   // Abort any in-flight inspect request when leaving Browse
   useEffect(() => {
@@ -466,8 +554,87 @@ export function BrowseSection({
         inspectAbortRef.current.abort();
         inspectAbortRef.current = null;
       }
+      if (hypeTimerRef.current !== null) {
+        window.clearTimeout(hypeTimerRef.current);
+      }
     };
   }, []);
+
+  // Matchday Hype Mode: flash goal celebration & chime when a favorite team scores live
+  useEffect(() => {
+    if (source !== 'rust' || !catalog?.sportsMatches?.length) return;
+    const favNames = [
+      ...favoriteTeams.map((t) => t.name),
+      ...favoritePlayers.map((p) => p.clubName).filter((c): c is string => Boolean(c)),
+    ];
+    if (favNames.length === 0) return;
+
+    const prevMap = prevScoresRef.current;
+    for (const m of catalog.sportsMatches) {
+      if (typeof m.homeScore !== 'number' || typeof m.awayScore !== 'number') continue;
+      const key = `${m.homeScore}-${m.awayScore}`;
+      const prevKey = prevMap.get(m.id);
+      prevMap.set(m.id, key);
+      if (!prevKey || prevKey === key || m.status !== 'live') continue;
+
+      const isFavMatch = favNames.some(
+        (name) =>
+          doesFavoriteTeamMatch(name, m.homeTeam) ||
+          doesFavoriteTeamMatch(name, m.awayTeam),
+      );
+      if (!isFavMatch) continue;
+
+      const [prevH, prevA] = prevKey.split('-').map(Number);
+      if (m.homeScore > prevH || m.awayScore > prevA) {
+        playGoalHypeChime();
+        setHypeBanner({
+          id: `${m.id}_${key}`,
+          homeTeam: m.homeTeam,
+          awayTeam: m.awayTeam,
+          homeScore: m.homeScore,
+          awayScore: m.awayScore,
+          competition: m.competition,
+        });
+        if (hypeTimerRef.current !== null) window.clearTimeout(hypeTimerRef.current);
+        hypeTimerRef.current = window.setTimeout(() => setHypeBanner(null), 6500);
+      }
+    }
+  }, [source, catalog?.sportsMatches, favoriteTeams, favoritePlayers]);
+
+  // Keep Now Watching presence synced when a movie/stream opens or closes
+  useEffect(() => {
+    if (activeVideo && inspectData) {
+      onNowWatchingChange?.({
+        title: inspectData.pageTitle || selectedTitle || activeVideo.title,
+        source: selectedSource,
+        pageUrl: inspectData.finalUrl,
+        posterUrl: activeVideo.posterUrl,
+        isPlaying: true,
+      });
+    } else if (selectedMatch) {
+      const currentRustUrl = activeRustStream
+        ? useBackupStream && activeRustStream.backupUrl
+          ? activeRustStream.backupUrl
+          : activeRustStream.url
+        : '';
+      onNowWatchingChange?.({
+        title: `${selectedMatch.homeTeam} vs ${selectedMatch.awayTeam}`,
+        source: 'rust',
+        pageUrl: currentRustUrl || selectedMatch.watchUrl || '',
+        posterUrl: selectedMatch.competitionLogo || selectedMatch.homeLogo,
+        isPlaying: true,
+      });
+    }
+  }, [
+    activeVideo,
+    inspectData,
+    selectedMatch,
+    activeRustStream,
+    useBackupStream,
+    selectedSource,
+    selectedTitle,
+    onNowWatchingChange,
+  ]);
 
   const availableTeams = useMemo<FavoriteTeam[]>(() => {
     const map = new Map<string, FavoriteTeam>();
@@ -691,6 +858,7 @@ export function BrowseSection({
       displayTitle?: string,
       sourceOrigin?: CatalogSourceId,
       posterOverride?: string,
+      resumeAt?: number,
     ) => {
       const origin = sourceOrigin || sourceRef.current;
       const reqId = ++inspectSeqRef.current;
@@ -700,7 +868,24 @@ export function BrowseSection({
       const controller = new AbortController();
       inspectAbortRef.current = controller;
 
+      if (typeof resumeAt === 'number') {
+        setActiveResumeTime(resumeAt > 1 ? resumeAt : 0);
+      }
+
       closeRustPlayer();
+
+      const cached = inspectCacheRef.current.get(targetUrl);
+      if (cached && Date.now() - cached.cachedAt < 30 * 60_000) {
+        setInspectError(null);
+        setInspectLoading(false);
+        setSelectedSource(origin);
+        setInspectData(cached.data);
+        setSelectedTitle(cached.data.pageTitle || displayTitle || 'Stream');
+        setActiveVideo(cached.data.videos[0] || null);
+        onRecordHistory(cached.data, origin, posterOverride);
+        return;
+      }
+
       setInspectData(null);
       setActiveVideo(null);
       setSelectedTitle(displayTitle || 'Loading stream…');
@@ -722,6 +907,11 @@ export function BrowseSection({
 
         // Ignore stale or cancelled responses so closed movies never reappear
         if (controller.signal.aborted || inspectSeqRef.current !== reqId) return;
+
+        inspectCacheRef.current.set(targetUrl, { data: payload, cachedAt: Date.now() });
+        if (payload.finalUrl) {
+          inspectCacheRef.current.set(payload.finalUrl, { data: payload, cachedAt: Date.now() });
+        }
 
         setInspectData(payload);
         setSelectedTitle(payload.pageTitle || displayTitle || 'Stream');
@@ -759,13 +949,14 @@ export function BrowseSection({
       externalPlayRequest.title,
       reqSource,
       externalPlayRequest.posterUrl,
+      typeof externalPlayRequest.resumeTime === 'number' ? externalPlayRequest.resumeTime : undefined,
     );
     onConsumeExternalPlayRequest?.();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [externalPlayRequest, loadPlayablePage, onConsumeExternalPlayRequest]);
 
   const handleSelectItem = (item: CatalogItem) => {
-    void loadPlayablePage(item.pageUrl, item.title, item.source, item.posterUrl);
+    void loadPlayablePage(item.pageUrl, item.title, item.source, item.posterUrl, 0);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -1595,14 +1786,64 @@ export function BrowseSection({
                 onRelaySessionEnd={onRelaySessionEnd}
                 onOpenCast={(el) => onOpenCast(activeRustDirectVideo, el)}
                 onVideoElementReady={onVideoElementReady}
+                onMinimizeToMini={
+                  onMinimizeToMini
+                    ? (curTime) => {
+                        onMinimizeToMini(activeRustDirectVideo, curTime);
+                        closeRustPlayer();
+                      }
+                    : undefined
+                }
+                onOpenWatchParty={
+                  onStartWatchParty
+                    ? () =>
+                        onStartWatchParty({
+                          title: `${selectedMatch.homeTeam} vs ${selectedMatch.awayTeam}`,
+                          streamUrl: activeRustDirectVideo.url,
+                          pageUrl: activeRustStreamUrl,
+                          posterUrl: selectedMatch.competitionLogo,
+                          source: 'rust',
+                          playbackKind: 'video',
+                          format:
+                            activeRustDirectVideo.format === 'mp4' ||
+                            activeRustDirectVideo.format === 'webm'
+                              ? activeRustDirectVideo.format
+                              : 'hls',
+                        })
+                    : undefined
+                }
               />
             ) : (
-              <RustEmbedPlayer
-                src={activeRustStreamUrl}
-                title={`${selectedMatch.homeTeam} vs ${selectedMatch.awayTeam}`}
-                channelLabel={activeRustStream.label}
-                isLive={selectedMatch.status === 'live'}
-              />
+              <div className="space-y-2">
+                <RustEmbedPlayer
+                  src={activeRustStreamUrl}
+                  title={`${selectedMatch.homeTeam} vs ${selectedMatch.awayTeam}`}
+                  channelLabel={activeRustStream.label}
+                  isLive={selectedMatch.status === 'live'}
+                />
+                {onStartWatchParty && (
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onStartWatchParty({
+                          title: `${selectedMatch.homeTeam} vs ${selectedMatch.awayTeam}`,
+                          streamUrl: activeRustStreamUrl,
+                          pageUrl: activeRustStreamUrl,
+                          posterUrl: selectedMatch.competitionLogo,
+                          source: 'rust',
+                          playbackKind: 'embed',
+                          format: 'embed',
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#4C3482] bg-[#1D1433]/90 px-3.5 py-2 text-xs font-semibold text-purple-100 transition hover:border-[#A855F7] hover:text-white"
+                    >
+                      <Users className="h-3.5 w-3.5 text-[#C084FC]" />
+                      <span>Watch Party (Chat &amp; Reactions)</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             )
           ) : (
             <div className="rounded-xl border border-[#34245C] bg-[#0B0714]/80 px-5 py-8 text-center">
@@ -1615,10 +1856,10 @@ export function BrowseSection({
                 <>
                   <Radio className="mx-auto h-7 w-7 text-purple-300/60" />
                   <p className="mt-2.5 text-sm font-semibold text-white">
-                    No live feed is broadcasting for this match right now.
+                    No live feed yet
                   </p>
-                  <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-purple-200/75">
-                    Language &amp; channel links usually appear about 15 minutes before kickoff and close shortly after full time.
+                  <p className="mx-auto mt-1 max-w-sm text-xs text-purple-200/70">
+                    Links usually go live ~15 min before kickoff.
                   </p>
                   {(rustLiveCheckedAt || rustLiveUpdated) && (
                     <p className="mt-2 font-mono text-[10px] text-purple-300/65">
@@ -1771,11 +2012,52 @@ export function BrowseSection({
                   useRelay={useRelay}
                   theaterGlow={theaterGlow}
                   defaultPlaybackRate={defaultPlaybackRate}
+                  initialTime={activeResumeTime}
                   onToggleRelay={onToggleRelay}
                   onRelaySessionBind={onRelaySessionBind}
                   onRelaySessionEnd={onRelaySessionEnd}
                   onOpenCast={(el) => onOpenCast(activeVideo, el)}
                   onVideoElementReady={onVideoElementReady}
+                  onMinimizeToMini={
+                    onMinimizeToMini
+                      ? (curTime) => {
+                          onMinimizeToMini(activeVideo, curTime);
+                          closeMoviePlayer();
+                        }
+                      : undefined
+                  }
+                  onProgressUpdate={
+                    onProgressUpdate && inspectData
+                      ? (currentTime, duration) =>
+                          onProgressUpdate({
+                            key: inspectData.finalUrl,
+                            title: inspectData.pageTitle || selectedTitle || activeVideo.title,
+                            pageUrl: inspectData.finalUrl,
+                            streamUrl: activeVideo.url,
+                            posterUrl: activeVideo.posterUrl || inspectData.images?.[0]?.url,
+                            source: selectedSource,
+                            currentTime,
+                            duration,
+                          })
+                      : undefined
+                  }
+                  onOpenWatchParty={
+                    onStartWatchParty
+                      ? () =>
+                          onStartWatchParty({
+                            title: activeVideo.title || selectedTitle || 'Watch Party',
+                            streamUrl: activeVideo.url,
+                            pageUrl: inspectData?.finalUrl || undefined,
+                            posterUrl: activeVideo.posterUrl,
+                            source: selectedSource,
+                            playbackKind: 'video',
+                            format:
+                              activeVideo.format === 'mp4' || activeVideo.format === 'webm'
+                                ? activeVideo.format
+                                : 'hls',
+                          })
+                      : undefined
+                  }
                 />
               )}
 
@@ -1876,7 +2158,7 @@ export function BrowseSection({
         className={`relative overflow-hidden rounded-2xl border border-[var(--sv-border)] p-4 sm:p-5 ${
           isRust
             ? 'bg-gradient-to-br from-[#190D33]/92 via-[#2E1065]/78 to-[#140E24]/92 backdrop-blur-md'
-            : 'bg-[var(--sv-surface)]'
+            : 'sv-glass'
         }`}
       >
         {/* Featured Ronaldo/Messi/Neymar banner layer inside Rust header */}
@@ -2053,6 +2335,18 @@ export function BrowseSection({
             >
               Search
             </button>
+
+            {!isRust && (
+              <button
+                type="button"
+                onClick={() => setSpinOpen(true)}
+                title="Mystery Spin — pick something for me"
+                aria-label="Open Mystery Spin picker"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--sv-border)] bg-[var(--sv-bg)]/90 text-[var(--sv-accent)] transition hover:border-[var(--sv-accent)] hover:bg-[var(--sv-accent-soft)] active:scale-95"
+              >
+                <Dices className="h-4.5 w-4.5" />
+              </button>
+            )}
           </form>
 
           {/* Quick Category & Platform / League Row */}
@@ -2158,23 +2452,124 @@ export function BrowseSection({
               })}
             </div>
           )}
-
-          <p className="mt-2.5 text-xs text-[var(--sv-muted)]">
-            {isRust ? (
-              <>
-                Live &amp; upcoming matches and tables for top pro leagues on{' '}
-                <span className="font-semibold text-[var(--sv-text)]">Rust</span>.
-              </>
-            ) : (
-              <>
-                Live movies &amp; series fetched cleanly from{' '}
-                <span className="font-semibold text-[var(--sv-text)]">{activeSourceName}</span>{' '}
-                without popups or ads.
-              </>
-            )}
-          </p>
         </div>
       </section>
+
+      {/* Matchday Hype Mode Live Goal Celebration Banner */}
+      {isRust && hypeBanner && (
+        <div
+          role="status"
+          className="sv-hype-flash sv-sheet-up flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/75 bg-gradient-to-r from-[#2E1065]/95 via-[#581C87]/95 to-[#1E1B4B]/95 px-5 py-3.5 text-white shadow-2xl"
+        >
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-400 text-lg font-black text-black">
+              ⚽
+            </span>
+            <div>
+              <div className="font-mono text-[10px] font-bold tracking-widest text-amber-300 uppercase">
+                GOAL! · {hypeBanner.competition}
+              </div>
+              <div className="font-display text-base font-extrabold tracking-tight">
+                {hypeBanner.homeTeam}{' '}
+                <span className="mx-1 rounded bg-black/45 px-2 py-0.5 font-mono text-amber-300 tabular-nums">
+                  {hypeBanner.homeScore}–{hypeBanner.awayScore}
+                </span>{' '}
+                {hypeBanner.awayTeam}
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setHypeBanner(null)}
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 text-white/85 transition hover:bg-white/10 hover:text-white"
+            aria-label="Dismiss goal alert"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
+      {/* Resume Watching Horizontal Rail */}
+      {!isRust && resumeItems.length > 0 && (
+        <section className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 font-display text-sm font-bold tracking-tight text-[var(--sv-text)] sm:text-base">
+              <Clock className="h-4 w-4 text-[var(--sv-accent)]" />
+              <span>Resume Watching</span>
+            </h2>
+            <span className="font-mono text-[10px] text-[var(--sv-muted)] tabular-nums">
+              {resumeItems.length} in progress
+            </span>
+          </div>
+          <div className="flex gap-3 overflow-x-auto pb-1.5">
+            {resumeItems.map((item) => {
+              const pct =
+                item.duration > 0
+                  ? Math.min(98, Math.max(4, Math.round((item.currentTime / item.duration) * 100)))
+                  : 18;
+              return (
+                <div
+                  key={item.key}
+                  className="sv-glass group relative flex w-56 shrink-0 flex-col overflow-hidden rounded-2xl border border-[var(--sv-border)] transition hover:border-[var(--sv-accent)]/60"
+                >
+                  <button
+                    type="button"
+                    onClick={() => onResumeItem?.(item)}
+                    className="flex flex-1 items-center gap-3 p-2.5 text-left"
+                  >
+                    <div className="relative h-14 w-11 shrink-0 overflow-hidden rounded-lg bg-[var(--sv-surface-2)]">
+                      {item.posterUrl ? (
+                        <img
+                          src={item.posterUrl}
+                          alt={item.title}
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-[var(--sv-muted)]">
+                          <Clapperboard className="h-4 w-4" />
+                        </div>
+                      )}
+                      <span className="absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition group-hover:opacity-100">
+                        <Play className="h-4 w-4 fill-white text-white" />
+                      </span>
+                    </div>
+                    <div className="min-w-0 flex-1 pr-4">
+                      <div className="truncate text-xs font-semibold text-[var(--sv-text)]">
+                        {item.title}
+                      </div>
+                      <div className="mt-0.5 font-mono text-[10px] text-[var(--sv-muted)] tabular-nums">
+                        {formatPartyTimestamp(item.currentTime)}
+                        {item.duration > 0 ? ` / ${formatPartyTimestamp(item.duration)}` : ''}
+                      </div>
+                    </div>
+                  </button>
+                  {onDismissResume && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDismissResume(item.key);
+                      }}
+                      title="Remove from Resume"
+                      aria-label={`Remove ${item.title} from Resume Watching`}
+                      className="absolute top-1.5 right-1.5 rounded-full p-1 text-[var(--sv-muted)] hover:bg-black/50 hover:text-white"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  )}
+                  <div className="h-1 w-full bg-[var(--sv-border)]/70">
+                    <div
+                      className="h-full bg-[var(--sv-accent)]"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Dedicated Rust Sports View */}
       {isRust ? (
@@ -2201,6 +2596,9 @@ export function BrowseSection({
             onOpenArticle={(article) => {
               onOpenInExtractor(article.url);
             }}
+            predictions={predictions}
+            friendPredictions={friendPredictions}
+            onSavePrediction={onSavePrediction}
           />
           <RustPreferencesDrawer
             open={prefsOpen}
@@ -2217,12 +2615,12 @@ export function BrowseSection({
 
       {/* Catalog Error State */}
       {catalogError && (
-        <section className="rounded-xl border border-red-500/40 bg-red-500/10 p-5 text-center">
+        <section className="sv-glass rounded-2xl border border-red-500/40 bg-red-500/10 p-5 text-center">
           <p className="text-sm font-medium text-red-400">{catalogError}</p>
           <button
             type="button"
             onClick={() => void fetchCatalog(source, activeFilter, activeQuery, page)}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-red-500/40 bg-[var(--sv-bg)] px-3.5 py-2 text-xs font-semibold text-[var(--sv-text)] hover:border-[var(--sv-accent)]"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-red-500/40 bg-[var(--sv-bg)] px-3.5 py-2 text-xs font-semibold text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97]"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             <span>Retry</span>
@@ -2236,7 +2634,7 @@ export function BrowseSection({
           {Array.from({ length: 12 }).map((_, idx) => (
             <div
               key={idx}
-              className="overflow-hidden rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]"
+              className="overflow-hidden rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/80"
             >
               <div className="aspect-[2/3] animate-pulse bg-[var(--sv-surface-2)]" />
               <div className="space-y-1.5 p-2.5">
@@ -2268,9 +2666,9 @@ export function BrowseSection({
                       key={spot.pageUrl}
                       type="button"
                       onClick={() => handleSelectItem(spot)}
-                      className="group text-left"
+                      className="group text-left active:scale-[0.98]"
                     >
-                      <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] transition group-hover:border-[var(--sv-accent)]">
+                      <div className="sv-poster-card relative aspect-video w-full overflow-hidden rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]">
                         {showSpotImg ? (
                           <img
                             src={spot.posterUrl}
@@ -2337,7 +2735,7 @@ export function BrowseSection({
             </div>
 
             {catalog.items.length === 0 ? (
-              <div className="rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] px-6 py-12 text-center">
+              <div className="sv-glass rounded-2xl border border-[var(--sv-border)] px-6 py-12 text-center">
                 <Film className="mx-auto h-8 w-8 text-[var(--sv-muted)]" />
                 <p className="mt-3 text-sm font-semibold text-[var(--sv-text)]">
                   No titles matched {activeQuery ? `"${activeQuery}"` : 'this filter'} on{' '}
@@ -2346,7 +2744,7 @@ export function BrowseSection({
                 <button
                   type="button"
                   onClick={() => applyFilter(DEFAULT_FILTER)}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[var(--sv-accent)] px-4 py-2 text-xs font-semibold text-[var(--sv-accent-fg)]"
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[var(--sv-accent)] px-4 py-2 text-xs font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]"
                 >
                   Back to Home
                 </button>
@@ -2360,9 +2758,9 @@ export function BrowseSection({
                       key={item.pageUrl}
                       type="button"
                       onClick={() => handleSelectItem(item)}
-                      className="group flex flex-col text-left"
+                      className="group flex flex-col text-left active:scale-[0.97]"
                     >
-                      <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] transition group-hover:border-[var(--sv-accent)]">
+                      <div className="sv-poster-card relative aspect-[2/3] w-full overflow-hidden rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]">
                         {showImg ? (
                           <img
                             src={item.posterUrl}
@@ -2396,6 +2794,36 @@ export function BrowseSection({
                             {item.ageRating}
                           </span>
                         )}
+
+                        {onToggleWatchLater && (() => {
+                          const saved = Boolean(watchLaterUrls?.has(item.pageUrl));
+                          return (
+                            <span
+                              role="button"
+                              tabIndex={0}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onToggleWatchLater(item);
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  onToggleWatchLater(item);
+                                }
+                              }}
+                              title={saved ? 'Remove from Watch Later' : 'Save to Watch Later'}
+                              aria-label={saved ? `Remove ${item.title} from Watch Later` : `Save ${item.title} to Watch Later`}
+                              className={`absolute ${item.ageRating ? 'top-7' : 'top-1.5'} right-1.5 z-10 inline-flex h-6 w-6 items-center justify-center rounded-full border backdrop-blur-sm transition ${
+                                saved
+                                  ? 'border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]'
+                                  : 'border-white/20 bg-black/65 text-white/85 opacity-80 hover:opacity-100 hover:border-[var(--sv-accent)]'
+                              }`}
+                            >
+                              <Bookmark className={`h-3 w-3 ${saved ? 'fill-current' : ''}`} />
+                            </span>
+                          );
+                        })()}
 
                         {(item.seasonBadge || item.languages.length > 0) && (
                           <div className="absolute right-1.5 bottom-1.5 left-1.5 flex flex-wrap items-center gap-1">
@@ -2439,12 +2867,12 @@ export function BrowseSection({
 
           {/* Pagination */}
           {catalog.totalPages > 1 && (
-            <div className="flex items-center justify-between rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] px-4 py-3">
+            <div className="sv-glass flex items-center justify-between rounded-2xl border border-[var(--sv-border)] px-4 py-3">
               <button
                 type="button"
                 disabled={page <= 1 || catalogLoading}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="inline-flex items-center gap-1 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3 py-1.5 text-xs font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] disabled:opacity-40"
+                className="inline-flex items-center gap-1 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 px-3.5 py-1.5 text-xs font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97] disabled:opacity-40"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 <span>Previous</span>
@@ -2458,7 +2886,7 @@ export function BrowseSection({
                 type="button"
                 disabled={page >= catalog.totalPages || catalogLoading}
                 onClick={() => setPage((p) => Math.min(catalog.totalPages, p + 1))}
-                className="inline-flex items-center gap-1 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3 py-1.5 text-xs font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] disabled:opacity-40"
+                className="inline-flex items-center gap-1 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 px-3.5 py-1.5 text-xs font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97] disabled:opacity-40"
               >
                 <span>Next</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -2470,6 +2898,17 @@ export function BrowseSection({
         </>
       )}
       </div>
+      <MysterySpinModal
+        isOpen={spinOpen}
+        initialSource={source}
+        seedItems={catalog?.items || []}
+        history={history}
+        watchLaterTitles={watchLaterTitles}
+        onClose={() => setSpinOpen(false)}
+        onWatch={(item) => handleSelectItem(item)}
+        onToggleWatchLater={(item) => onToggleWatchLater?.(item)}
+        watchLaterUrls={watchLaterUrls || new Set()}
+      />
     </div>
   );
 }

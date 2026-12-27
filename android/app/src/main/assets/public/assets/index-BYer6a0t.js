@@ -49677,6 +49677,30 @@ var BellOff = createLucideIcon("bell-off", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var BellRing = createLucideIcon("bell-ring", [
+	["path", {
+		d: "M10.268 21a2 2 0 0 0 3.464 0",
+		key: "vwvbt9"
+	}],
+	["path", {
+		d: "M22 8c0-2.3-.8-4.3-2-6",
+		key: "5bb3ad"
+	}],
+	["path", {
+		d: "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326",
+		key: "11g9vi"
+	}],
+	["path", {
+		d: "M4 2C2.8 3.7 2 5.7 2 8",
+		key: "tap9e0"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Bell = createLucideIcon("bell", [["path", {
 	d: "M10.268 21a2 2 0 0 0 3.464 0",
 	key: "vwvbt9"
@@ -49734,6 +49758,30 @@ var Cast = createLucideIcon("cast", [
 		y1: "20",
 		y2: "20",
 		key: "xu2jvo"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var ChartColumn = createLucideIcon("chart-column", [
+	["path", {
+		d: "M3 3v16a2 2 0 0 0 2 2h16",
+		key: "c24i48"
+	}],
+	["path", {
+		d: "M18 17V9",
+		key: "2bz60n"
+	}],
+	["path", {
+		d: "M13 17V5",
+		key: "1frdt8"
+	}],
+	["path", {
+		d: "M8 17v-3",
+		key: "17ska0"
 	}]
 ]);
 /**
@@ -49827,6 +49875,21 @@ var CircleAlert = createLucideIcon("circle-alert", [
 		key: "4dfq90"
 	}]
 ]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var CircleCheck = createLucideIcon("circle-check", [["circle", {
+	cx: "12",
+	cy: "12",
+	r: "10",
+	key: "1mglay"
+}], ["path", {
+	d: "m9 12 2 2 4-4",
+	key: "dzmm74"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -50007,6 +50070,98 @@ var Copy = createLucideIcon("copy", [["rect", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Crosshair = createLucideIcon("crosshair", [
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "10",
+		key: "1mglay"
+	}],
+	["line", {
+		x1: "22",
+		x2: "18",
+		y1: "12",
+		y2: "12",
+		key: "l9bcsi"
+	}],
+	["line", {
+		x1: "6",
+		x2: "2",
+		y1: "12",
+		y2: "12",
+		key: "13hhkx"
+	}],
+	["line", {
+		x1: "12",
+		x2: "12",
+		y1: "6",
+		y2: "2",
+		key: "10w3f3"
+	}],
+	["line", {
+		x1: "12",
+		x2: "12",
+		y1: "22",
+		y2: "18",
+		key: "15g9kq"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Crown = createLucideIcon("crown", [["path", {
+	d: "M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z",
+	key: "1vdc57"
+}], ["path", {
+	d: "M5 21h14",
+	key: "11awu3"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Dices = createLucideIcon("dices", [
+	["rect", {
+		width: "12",
+		height: "12",
+		x: "2",
+		y: "10",
+		rx: "2",
+		ry: "2",
+		key: "6agr2n"
+	}],
+	["path", {
+		d: "m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6",
+		key: "1o487t"
+	}],
+	["path", {
+		d: "M6 18h.01",
+		key: "uhywen"
+	}],
+	["path", {
+		d: "M10 14h.01",
+		key: "ssrbsk"
+	}],
+	["path", {
+		d: "M15 6h.01",
+		key: "cblpky"
+	}],
+	["path", {
+		d: "M18 9h.01",
+		key: "2061c0"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Download = createLucideIcon("download", [
 	["path", {
 		d: "M12 15V3",
@@ -50019,6 +50174,32 @@ var Download = createLucideIcon("download", [
 	["path", {
 		d: "m7 10 5 5 5-5",
 		key: "brsn70"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Earth = createLucideIcon("earth", [
+	["path", {
+		d: "M21.54 15H17a2 2 0 0 0-2 2v4.54",
+		key: "1djwo0"
+	}],
+	["path", {
+		d: "M7 3.34V5a3 3 0 0 0 3 3a2 2 0 0 1 2 2c0 1.1.9 2 2 2a2 2 0 0 0 2-2c0-1.1.9-2 2-2h3.17",
+		key: "1tzkfa"
+	}],
+	["path", {
+		d: "M11 21.95V18a2 2 0 0 0-2-2a2 2 0 0 1-2-2v-1a2 2 0 0 0-2-2H2.05",
+		key: "14pb5j"
+	}],
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "10",
+		key: "1mglay"
 	}]
 ]);
 /**
@@ -50301,9 +50482,51 @@ var Link2 = createLucideIcon("link-2", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var ListVideo = createLucideIcon("list-video", [
+	["path", {
+		d: "M21 5H3",
+		key: "1fi0y6"
+	}],
+	["path", {
+		d: "M10 12H3",
+		key: "1ulcyk"
+	}],
+	["path", {
+		d: "M10 19H3",
+		key: "108z41"
+	}],
+	["path", {
+		d: "M15 12.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z",
+		key: "ms4nik"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var LoaderCircle = createLucideIcon("loader-circle", [["path", {
 	d: "M21 12a9 9 0 1 1-6.219-8.56",
 	key: "13zald"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Lock = createLucideIcon("lock", [["rect", {
+	width: "18",
+	height: "11",
+	x: "3",
+	y: "11",
+	rx: "2",
+	ry: "2",
+	key: "1w4ew1"
+}], ["path", {
+	d: "M7 11V7a5 5 0 0 1 10 0v4",
+	key: "fwvmzm"
 }]]);
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -50469,6 +50692,114 @@ var Minimize = createLucideIcon("minimize", [
 	["path", {
 		d: "M16 21v-3a2 2 0 0 1 2-2h3",
 		key: "ph8mxp"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Minus = createLucideIcon("minus", [["path", {
+	d: "M5 12h14",
+	key: "1ays0h"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Moon = createLucideIcon("moon", [["path", {
+	d: "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401",
+	key: "kfwtm"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Palette = createLucideIcon("palette", [
+	["path", {
+		d: "M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z",
+		key: "e79jfc"
+	}],
+	["circle", {
+		cx: "13.5",
+		cy: "6.5",
+		r: ".5",
+		fill: "currentColor",
+		key: "1okk4w"
+	}],
+	["circle", {
+		cx: "17.5",
+		cy: "10.5",
+		r: ".5",
+		fill: "currentColor",
+		key: "f64h9f"
+	}],
+	["circle", {
+		cx: "6.5",
+		cy: "12.5",
+		r: ".5",
+		fill: "currentColor",
+		key: "qy21gx"
+	}],
+	["circle", {
+		cx: "8.5",
+		cy: "7.5",
+		r: ".5",
+		fill: "currentColor",
+		key: "fotxhn"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var PanelRightClose = createLucideIcon("panel-right-close", [
+	["rect", {
+		width: "18",
+		height: "18",
+		x: "3",
+		y: "3",
+		rx: "2",
+		key: "afitv7"
+	}],
+	["path", {
+		d: "M15 3v18",
+		key: "14nvp0"
+	}],
+	["path", {
+		d: "m8 9 3 3-3 3",
+		key: "12hl5m"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var PanelRightOpen = createLucideIcon("panel-right-open", [
+	["rect", {
+		width: "18",
+		height: "18",
+		x: "3",
+		y: "3",
+		rx: "2",
+		key: "afitv7"
+	}],
+	["path", {
+		d: "M15 3v18",
+		key: "14nvp0"
+	}],
+	["path", {
+		d: "m10 15-3-3 3-3",
+		key: "1pgupc"
 	}]
 ]);
 /**
@@ -50927,6 +51258,32 @@ var Tag = createLucideIcon("tag", [["path", {
 	fill: "currentColor",
 	key: "kqv944"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Target = createLucideIcon("target", [
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "10",
+		key: "1mglay"
+	}],
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "6",
+		key: "1vlfrh"
+	}],
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "2",
+		key: "1c9p78"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -62313,6 +62670,175 @@ function BrandLogo({ size = 34, className = "" }) {
 		}
 	});
 }
+// src/utils/funSounds.ts
+var sharedCtx = null;
+function getAudioContext() {
+	if (typeof window === "undefined") return null;
+	try {
+		const AudioCtx = window.AudioContext || window.webkitAudioContext;
+		if (!AudioCtx) return null;
+		if (!sharedCtx) sharedCtx = new AudioCtx();
+		if (sharedCtx.state === "suspended") sharedCtx.resume().catch(() => {});
+		return sharedCtx;
+	} catch {
+		return null;
+	}
+}
+function playSpinTick() {
+	const ctx = getAudioContext();
+	if (!ctx) return;
+	try {
+		const osc = ctx.createOscillator();
+		const gain = ctx.createGain();
+		osc.type = "triangle";
+		osc.frequency.setValueAtTime(520 + Math.random() * 140, ctx.currentTime);
+		osc.frequency.exponentialRampToValueAtTime(220, ctx.currentTime + .035);
+		gain.gain.setValueAtTime(.06, ctx.currentTime);
+		gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .04);
+		osc.connect(gain).connect(ctx.destination);
+		osc.start();
+		osc.stop(ctx.currentTime + .045);
+	} catch {}
+}
+function playWinChime() {
+	const ctx = getAudioContext();
+	if (!ctx) return;
+	try {
+		[
+			523.25,
+			659.25,
+			783.99,
+			1046.5
+		].forEach((freq, i) => {
+			const start = ctx.currentTime + i * .075;
+			const osc = ctx.createOscillator();
+			const gain = ctx.createGain();
+			osc.type = "sine";
+			osc.frequency.setValueAtTime(freq, start);
+			gain.gain.setValueAtTime(.001, start);
+			gain.gain.linearRampToValueAtTime(.09, start + .015);
+			gain.gain.exponentialRampToValueAtTime(.001, start + .28);
+			osc.connect(gain).connect(ctx.destination);
+			osc.start(start);
+			osc.stop(start + .3);
+		});
+	} catch {}
+}
+function playCountdownBeep(isGo = false) {
+	const ctx = getAudioContext();
+	if (!ctx) return;
+	try {
+		const osc = ctx.createOscillator();
+		const gain = ctx.createGain();
+		osc.type = isGo ? "triangle" : "sine";
+		osc.frequency.setValueAtTime(isGo ? 880 : 440, ctx.currentTime);
+		if (isGo) osc.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + .14);
+		gain.gain.setValueAtTime(isGo ? .12 : .08, ctx.currentTime);
+		gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + (isGo ? .35 : .16));
+		osc.connect(gain).connect(ctx.destination);
+		osc.start();
+		osc.stop(ctx.currentTime + (isGo ? .38 : .18));
+	} catch {}
+}
+function playGoalHypeChime() {
+	const ctx = getAudioContext();
+	if (!ctx) return;
+	try {
+		[
+			392,
+			523.25,
+			659.25,
+			783.99
+		].forEach((freq, i) => {
+			const start = ctx.currentTime + i * .08;
+			const osc = ctx.createOscillator();
+			const gain = ctx.createGain();
+			osc.type = "sawtooth";
+			const filter = ctx.createBiquadFilter();
+			filter.type = "lowpass";
+			filter.frequency.setValueAtTime(1400, start);
+			osc.frequency.setValueAtTime(freq, start);
+			gain.gain.setValueAtTime(.001, start);
+			gain.gain.linearRampToValueAtTime(.075, start + .02);
+			gain.gain.exponentialRampToValueAtTime(.001, start + .42);
+			osc.connect(filter).connect(gain).connect(ctx.destination);
+			osc.start(start);
+			osc.stop(start + .45);
+		});
+	} catch {}
+}
+function playBlasterCharge() {
+	const ctx = getAudioContext();
+	if (!ctx) return;
+	try {
+		const osc = ctx.createOscillator();
+		const gain = ctx.createGain();
+		osc.type = "sawtooth";
+		osc.frequency.setValueAtTime(110, ctx.currentTime);
+		osc.frequency.exponentialRampToValueAtTime(340, ctx.currentTime + .22);
+		const filter = ctx.createBiquadFilter();
+		filter.type = "bandpass";
+		filter.frequency.setValueAtTime(480, ctx.currentTime);
+		gain.gain.setValueAtTime(.001, ctx.currentTime);
+		gain.gain.linearRampToValueAtTime(.06, ctx.currentTime + .04);
+		gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .25);
+		osc.connect(filter).connect(gain).connect(ctx.destination);
+		osc.start();
+		osc.stop(ctx.currentTime + .27);
+	} catch {}
+}
+function playBlasterAndGlassShatter() {
+	const ctx = getAudioContext();
+	if (!ctx) return;
+	try {
+		const now = ctx.currentTime;
+		const bang = ctx.createOscillator();
+		const bangGain = ctx.createGain();
+		bang.type = "sawtooth";
+		bang.frequency.setValueAtTime(760, now);
+		bang.frequency.exponentialRampToValueAtTime(55, now + .22);
+		bangGain.gain.setValueAtTime(.24, now);
+		bangGain.gain.exponentialRampToValueAtTime(.001, now + .25);
+		bang.connect(bangGain).connect(ctx.destination);
+		bang.start(now);
+		bang.stop(now + .26);
+		const crackDur = .42;
+		const bufferSize = Math.floor(ctx.sampleRate * crackDur);
+		const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+		const data = noiseBuffer.getChannelData(0);
+		for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.8);
+		const noise = ctx.createBufferSource();
+		noise.buffer = noiseBuffer;
+		const hp = ctx.createBiquadFilter();
+		hp.type = "highpass";
+		hp.frequency.setValueAtTime(2200, now + .06);
+		const nGain = ctx.createGain();
+		nGain.gain.setValueAtTime(.22, now + .06);
+		nGain.gain.exponentialRampToValueAtTime(.001, now + .06 + crackDur);
+		noise.connect(hp).connect(nGain).connect(ctx.destination);
+		noise.start(now + .06);
+		noise.stop(now + .06 + crackDur);
+		[
+			3200,
+			4100,
+			2750,
+			4900,
+			3650
+		].forEach((freq, idx) => {
+			const start = now + .1 + idx * .055;
+			const shard = ctx.createOscillator();
+			const sGain = ctx.createGain();
+			shard.type = "sine";
+			shard.frequency.setValueAtTime(freq, start);
+			shard.frequency.exponentialRampToValueAtTime(freq * .62, start + .12);
+			sGain.gain.setValueAtTime(.05, start);
+			sGain.gain.exponentialRampToValueAtTime(.001, start + .13);
+			shard.connect(sGain).connect(ctx.destination);
+			shard.start(start);
+			shard.stop(start + .14);
+		});
+	} catch {}
+}
 // src/utils/rustPreferences.ts
 var RUST_PRO_LEAGUES = [
 	{
@@ -62811,7 +63337,12 @@ var CLUB_NOISE_WORDS = /* @__PURE__ */ new Set([
 	"la",
 	"the",
 	"sv",
-	"rb"
+	"rb",
+	"ec",
+	"cr",
+	"ca",
+	"se",
+	"gr"
 ]);
 function normalizeClubTokens(raw) {
 	return raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((tok) => tok && !CLUB_NOISE_WORDS.has(tok)).join(" ");
@@ -62824,11 +63355,7 @@ function doesFavoriteTeamMatch(favTeamOrClub, candidateTeam) {
 	const aNorm = normalizeClubTokens(favTeamOrClub);
 	const bNorm = normalizeClubTokens(candidateTeam);
 	if (!aNorm || !bNorm) return false;
-	if (aNorm === bNorm) return true;
-	if (aNorm.length >= 4 && bNorm.length >= 4) {
-		if (aNorm.includes(bNorm) || bNorm.includes(aNorm)) return true;
-	}
-	return false;
+	return aNorm === bNorm;
 }
 function getMatchFavoriteInfo(match, favoriteTeams, favoriteLeagues, favoritePlayers) {
 	const reasons = [];
@@ -62894,6 +63421,695 @@ async function safeFetchJson(input, init, fallbackError = "Request failed. Pleas
 		throw new Error(errMsg);
 	}
 	return parsed;
+}
+// src/utils/watchParty.ts
+var ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function generateWatchRoomCode() {
+	const bytes = /* @__PURE__ */ new Uint8Array(6);
+	if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") crypto.getRandomValues(bytes);
+	else for (let i = 0; i < 6; i++) bytes[i] = Math.floor(Math.random() * 256);
+	let code = "";
+	for (let i = 0; i < 6; i++) code += ROOM_CODE_ALPHABET[bytes[i] % 32];
+	return code;
+}
+function normalizeRoomCode(input) {
+	return input.toUpperCase().replace(/[^A-Z2-9]/g, "").slice(0, 6);
+}
+function isValidWatchRoomCode(code) {
+	return /^[A-Z2-9]{6}$/.test(code);
+}
+function formatPartyTimestamp(seconds) {
+	if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+	const total = Math.floor(seconds);
+	const hrs = Math.floor(total / 3600);
+	const mins = Math.floor(total % 3600 / 60);
+	const secs = total % 60;
+	if (hrs > 0) return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+	return `${mins}:${String(secs).padStart(2, "0")}`;
+}
+function makeId(prefix) {
+	return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+}
+async function createWatchRoom(opts) {
+	const { profile, seed, privacy, controlMode } = opts;
+	const cleanInvites = Array.from(new Set(opts.invitedUids.filter((uid) => uid && uid !== profile.uid))).slice(0, 50);
+	let roomId = generateWatchRoomCode();
+	for (let i = 0; i < 4; i++) try {
+		if (!(await getDoc(Ye(db, "watchRooms", roomId))).exists()) break;
+		roomId = generateWatchRoomCode();
+	} catch {
+		roomId = generateWatchRoomCode();
+	}
+	const cleanTitle = seed.title.trim().slice(0, 200) || "Watch Party";
+	const cleanStreamUrl = seed.streamUrl.trim().slice(0, 1500);
+	const payload = {
+		id: roomId,
+		hostId: profile.uid,
+		hostUsername: profile.username,
+		hostDisplayName: (profile.displayName || profile.username).slice(0, 48),
+		title: cleanTitle,
+		streamUrl: cleanStreamUrl,
+		source: seed.source,
+		playbackKind: seed.playbackKind,
+		format: seed.format,
+		privacy,
+		controlMode,
+		status: "active",
+		isPlaying: false,
+		playbackTime: 0,
+		playbackRate: 1,
+		syncVersion: 1,
+		invitedUids: cleanInvites,
+		coHostUids: [],
+		queue: [],
+		createdAt: serverTimestamp(),
+		updatedAt: serverTimestamp()
+	};
+	if (seed.pageUrl && seed.pageUrl.trim()) payload.pageUrl = seed.pageUrl.trim().slice(0, 1200);
+	if (seed.posterUrl && seed.posterUrl.trim()) payload.posterUrl = seed.posterUrl.trim().slice(0, 1200);
+	await setDoc(Ye(db, "watchRooms", roomId), payload);
+	await joinWatchRoom(roomId, profile, "host");
+	await sendRoomSystemMessage(roomId, profile, `${profile.displayName} started the Watch Party`);
+	return {
+		id: roomId,
+		hostId: profile.uid,
+		hostUsername: profile.username,
+		hostDisplayName: (profile.displayName || profile.username).slice(0, 48),
+		title: cleanTitle,
+		streamUrl: cleanStreamUrl,
+		pageUrl: seed.pageUrl?.trim().slice(0, 1200),
+		posterUrl: seed.posterUrl?.trim().slice(0, 1200),
+		source: seed.source,
+		playbackKind: seed.playbackKind,
+		format: seed.format,
+		privacy,
+		controlMode,
+		status: "active",
+		isPlaying: false,
+		playbackTime: 0,
+		playbackRate: 1,
+		syncVersion: 1,
+		invitedUids: cleanInvites,
+		coHostUids: [],
+		queue: []
+	};
+}
+async function joinWatchRoom(roomId, profile, role = "guest") {
+	const memberPayload = {
+		uid: profile.uid,
+		username: profile.username,
+		displayName: (profile.displayName || profile.username).slice(0, 48),
+		role,
+		state: "ready",
+		currentTime: 0,
+		joinedAt: serverTimestamp(),
+		lastSeenAt: serverTimestamp()
+	};
+	if (profile.avatarData && profile.avatarData.length <= 24e3) memberPayload.avatarData = profile.avatarData;
+	await setDoc(Ye(db, "watchRooms", roomId, "members", profile.uid), memberPayload);
+}
+async function updateMemberStatus(roomId, uid, state, currentTime) {
+	const safeTime = Number.isFinite(currentTime) && currentTime >= 0 ? Math.min(86400, currentTime) : 0;
+	await updateDoc(Ye(db, "watchRooms", roomId, "members", uid), {
+		state,
+		currentTime: Math.round(safeTime * 10) / 10,
+		lastSeenAt: serverTimestamp()
+	});
+}
+async function leaveWatchRoom(roomId, uid) {
+	await deleteDoc(Ye(db, "watchRooms", roomId, "members", uid)).catch(() => {});
+}
+async function endWatchRoom(roomId) {
+	await updateDoc(Ye(db, "watchRooms", roomId), {
+		status: "ended",
+		isPlaying: false,
+		updatedAt: serverTimestamp()
+	});
+}
+async function updateRoomPlayback(roomId, patch) {
+	const safeTime = Number.isFinite(patch.playbackTime) && patch.playbackTime >= 0 ? Math.min(86400, patch.playbackTime) : 0;
+	const safeRate = typeof patch.playbackRate === "number" && Number.isFinite(patch.playbackRate) ? Math.max(.5, Math.min(2.5, patch.playbackRate)) : 1;
+	await updateDoc(Ye(db, "watchRooms", roomId), {
+		isPlaying: patch.isPlaying,
+		playbackTime: Math.round(safeTime * 10) / 10,
+		playbackRate: safeRate,
+		syncVersion: patch.syncVersion,
+		updatedAt: serverTimestamp()
+	});
+}
+async function inviteFriendsToRoom(roomId, currentInvited, addUids) {
+	const next = Array.from(/* @__PURE__ */ new Set([...currentInvited, ...addUids])).slice(0, 50);
+	await updateDoc(Ye(db, "watchRooms", roomId), {
+		invitedUids: next,
+		updatedAt: serverTimestamp()
+	});
+}
+async function updateRoomControlSettings(roomId, patch) {
+	await updateDoc(Ye(db, "watchRooms", roomId), {
+		...patch,
+		updatedAt: serverTimestamp()
+	});
+}
+async function transferRoomHost(roomId, newHost, currentCoHosts) {
+	const nextCoHosts = currentCoHosts.filter((id) => id !== newHost.uid);
+	await updateDoc(Ye(db, "watchRooms", roomId), {
+		hostId: newHost.uid,
+		hostUsername: newHost.username,
+		hostDisplayName: newHost.displayName.slice(0, 48),
+		coHostUids: nextCoHosts,
+		updatedAt: serverTimestamp()
+	});
+}
+async function toggleRoomCoHost(roomId, targetUid, currentCoHosts) {
+	const isAlready = currentCoHosts.includes(targetUid);
+	const next = isAlready ? currentCoHosts.filter((id) => id !== targetUid) : [...currentCoHosts, targetUid].slice(0, 10);
+	await updateDoc(Ye(db, "watchRooms", roomId), {
+		coHostUids: next,
+		updatedAt: serverTimestamp()
+	});
+	await updateDoc(Ye(db, "watchRooms", roomId, "members", targetUid), {
+		role: isAlready ? "guest" : "cohost",
+		lastSeenAt: serverTimestamp()
+	}).catch(() => {});
+}
+async function kickRoomMember(roomId, targetUid) {
+	await deleteDoc(Ye(db, "watchRooms", roomId, "members", targetUid));
+}
+async function addQueueItemToRoom(roomId, currentQueue, item) {
+	const next = [...currentQueue, item].slice(0, 20);
+	await updateDoc(Ye(db, "watchRooms", roomId), {
+		queue: next,
+		updatedAt: serverTimestamp()
+	});
+}
+async function removeQueueItemFromRoom(roomId, currentQueue, itemId) {
+	const next = currentQueue.filter((q) => q.id !== itemId);
+	await updateDoc(Ye(db, "watchRooms", roomId), {
+		queue: next,
+		updatedAt: serverTimestamp()
+	});
+}
+async function playQueueItemInRoom(roomId, currentQueue, item, syncVersion) {
+	const nextQueue = currentQueue.filter((q) => q.id !== item.id);
+	const payload = {
+		title: item.title.slice(0, 200),
+		streamUrl: item.streamUrl.slice(0, 1500),
+		source: item.source,
+		playbackKind: item.playbackKind,
+		format: item.format,
+		isPlaying: false,
+		playbackTime: 0,
+		syncVersion: syncVersion + 1,
+		queue: nextQueue,
+		updatedAt: serverTimestamp()
+	};
+	if (item.pageUrl) payload.pageUrl = item.pageUrl.slice(0, 1200);
+	if (item.posterUrl) payload.posterUrl = item.posterUrl.slice(0, 1200);
+	await updateDoc(Ye(db, "watchRooms", roomId), payload);
+}
+async function sendRoomChatMessage(roomId, profile, text, opts) {
+	const cleanText = text.trim().slice(0, 800);
+	if (!cleanText) return;
+	const msgId = makeId("msg");
+	const payload = {
+		id: msgId,
+		roomId,
+		senderId: profile.uid,
+		senderUsername: profile.username,
+		senderDisplayName: (profile.displayName || profile.username).slice(0, 48),
+		kind: opts?.kind || "chat",
+		text: cleanText,
+		createdAt: serverTimestamp()
+	};
+	if (typeof opts?.timestampSec === "number" && Number.isFinite(opts.timestampSec)) payload.timestampSec = Math.max(0, Math.min(86400, Math.round(opts.timestampSec)));
+	await setDoc(Ye(db, "watchRooms", roomId, "messages", msgId), payload);
+}
+async function sendRoomSystemMessage(roomId, profile, text) {
+	const msgId = makeId("sys");
+	await setDoc(Ye(db, "watchRooms", roomId, "messages", msgId), {
+		id: msgId,
+		roomId,
+		senderId: profile.uid,
+		senderUsername: profile.username,
+		senderDisplayName: (profile.displayName || profile.username).slice(0, 48),
+		kind: "system",
+		text: text.trim().slice(0, 800),
+		createdAt: serverTimestamp()
+	}).catch(() => {});
+}
+async function sendRoomPoll(roomId, profile, question, options) {
+	const cleanQ = question.trim().slice(0, 200);
+	const cleanOpts = options.map((o) => o.trim().slice(0, 80)).filter(Boolean).slice(0, 4);
+	if (!cleanQ || cleanOpts.length < 2) return;
+	const msgId = makeId("poll");
+	await setDoc(Ye(db, "watchRooms", roomId, "messages", msgId), {
+		id: msgId,
+		roomId,
+		senderId: profile.uid,
+		senderUsername: profile.username,
+		senderDisplayName: (profile.displayName || profile.username).slice(0, 48),
+		kind: "poll",
+		text: cleanQ,
+		pollOptions: cleanOpts,
+		pollVotes: {},
+		createdAt: serverTimestamp()
+	});
+}
+async function voteOnRoomPoll(roomId, msgId, uid, optionIndex, currentVotes) {
+	await updateDoc(Ye(db, "watchRooms", roomId, "messages", msgId), { pollVotes: {
+		...currentVotes,
+		[uid]: optionIndex
+	} });
+}
+async function sendRoomReaction(roomId, uid, emoji) {
+	const reactionId = makeId("rx");
+	await setDoc(Ye(db, "watchRooms", roomId, "reactions", reactionId), {
+		id: reactionId,
+		roomId,
+		senderId: uid,
+		emoji,
+		createdAt: serverTimestamp()
+	});
+}
+async function setRoomReadyCheck(roomId, active) {
+	await updateDoc(Ye(db, "watchRooms", roomId), {
+		readyCheckActive: active,
+		countdownAt: active ? 0 : 0,
+		updatedAt: serverTimestamp()
+	});
+}
+async function toggleMemberReadyForCheck(roomId, uid, readyForCheck) {
+	await updateDoc(Ye(db, "watchRooms", roomId, "members", uid), {
+		readyForCheck,
+		lastSeenAt: serverTimestamp()
+	});
+}
+async function triggerRoomCountdown(roomId, countdownAtMs) {
+	await updateDoc(Ye(db, "watchRooms", roomId), {
+		readyCheckActive: false,
+		countdownAt: countdownAtMs,
+		updatedAt: serverTimestamp()
+	});
+}
+// src/components/MysterySpinModal.tsx
+var RECENT_SPINS_STORAGE_KEY = "sv_recent_mystery_spins_v1";
+var MOOD_GENRES = [
+	{
+		id: "any",
+		label: "Random"
+	},
+	{
+		id: "action",
+		label: "Action"
+	},
+	{
+		id: "comedy",
+		label: "Comedy"
+	},
+	{
+		id: "thriller",
+		label: "Thriller"
+	},
+	{
+		id: "sci-fi",
+		label: "Sci-Fi"
+	},
+	{
+		id: "horror",
+		label: "Horror"
+	},
+	{
+		id: "drama",
+		label: "Drama"
+	}
+];
+function loadRecentSpins() {
+	try {
+		const raw = window.localStorage.getItem(RECENT_SPINS_STORAGE_KEY);
+		if (!raw) return [];
+		const parsed = JSON.parse(raw);
+		return Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string").slice(0, 40) : [];
+	} catch {
+		return [];
+	}
+}
+function saveRecentSpins(items) {
+	try {
+		window.localStorage.setItem(RECENT_SPINS_STORAGE_KEY, JSON.stringify(items.slice(0, 40)));
+	} catch {}
+}
+function shuffleItems(list) {
+	const arr = [...list];
+	for (let i = arr.length - 1; i > 0; i -= 1) {
+		const j = Math.floor(Math.random() * (i + 1));
+		const tmp = arr[i];
+		arr[i] = arr[j];
+		arr[j] = tmp;
+	}
+	return arr;
+}
+function normalizeTitleKey(title) {
+	return title.trim().toLowerCase().replace(/\s+/g, " ");
+}
+async function fetchWithTimeout(url, init, timeoutMs) {
+	const controller = new AbortController();
+	const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+	try {
+		return await fetch(url, {
+			...init,
+			signal: controller.signal
+		});
+	} finally {
+		window.clearTimeout(timer);
+	}
+}
+function MysterySpinModal({ isOpen, initialSource, seedItems, history = [], watchLaterTitles = [], onClose, onWatch, onToggleWatchLater, watchLaterUrls }) {
+	const [sourceChoice, setSourceChoice] = (0, import_react.useState)(initialSource === "sodium" ? "sodium" : "horizon");
+	const [kindChoice, setKindChoice] = (0, import_react.useState)("all");
+	const [mood, setMood] = (0, import_react.useState)("any");
+	const [spinning, setSpinning] = (0, import_react.useState)(false);
+	const [fetching, setFetching] = (0, import_react.useState)(false);
+	const [displayItem, setDisplayItem] = (0, import_react.useState)(null);
+	const [winner, setWinner] = (0, import_react.useState)(null);
+	const [pickMeta, setPickMeta] = (0, import_react.useState)(null);
+	const [spinError, setSpinError] = (0, import_react.useState)(null);
+	const timerRef = (0, import_react.useRef)(null);
+	const recentSpinsRef = (0, import_react.useRef)(loadRecentSpins());
+	const spinPageCursorRef = (0, import_react.useRef)(Math.floor(Math.random() * 6));
+	(0, import_react.useEffect)(() => {
+		if (isOpen && (initialSource === "horizon" || initialSource === "sodium")) setSourceChoice(initialSource);
+	}, [isOpen, initialSource]);
+	const historyTitles = (0, import_react.useMemo)(() => {
+		const seen = /* @__PURE__ */ new Set();
+		const out = [];
+		for (const entry of history) {
+			const title = entry.pageTitle?.trim();
+			if (!title) continue;
+			const key = normalizeTitleKey(title);
+			if (seen.has(key)) continue;
+			seen.add(key);
+			out.push(title);
+			if (out.length >= 20) break;
+		}
+		return out;
+	}, [history]);
+	const historySet = (0, import_react.useMemo)(() => new Set(historyTitles.map((t) => normalizeTitleKey(t))), [historyTitles]);
+	(0, import_react.useEffect)(() => {
+		if (!isOpen && timerRef.current !== null) {
+			window.clearTimeout(timerRef.current);
+			timerRef.current = null;
+		}
+		return () => {
+			if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+		};
+	}, [isOpen]);
+	if (!isOpen) return null;
+	const rememberWinner = (item) => {
+		const key = normalizeTitleKey(item.title);
+		const updated = [key, ...recentSpinsRef.current.filter((x) => x !== key)].slice(0, 40);
+		recentSpinsRef.current = updated;
+		saveRecentSpins(updated);
+	};
+	const getFreshPool = (pool) => {
+		const recentSet = new Set(recentSpinsRef.current);
+		const unwatchedAndFresh = pool.filter((item) => {
+			const key = normalizeTitleKey(item.title);
+			return !recentSet.has(key) && !historySet.has(key);
+		});
+		if (unwatchedAndFresh.length > 0) return shuffleItems(unwatchedAndFresh);
+		const notLastFew = pool.filter((item) => !recentSpinsRef.current.slice(0, 6).includes(normalizeTitleKey(item.title)));
+		if (notLastFew.length > 0) return shuffleItems(notLastFew);
+		return shuffleItems(pool);
+	};
+	const runSpinAnimation = (animPool, target) => {
+		if (animPool.length === 0 || !target) {
+			setSpinning(false);
+			setSpinError("No titles found for that filter. Try \"Random\" mood!");
+			return;
+		}
+		rememberWinner(target);
+		let step = 0;
+		const totalSteps = 16;
+		setWinner(null);
+		setSpinning(true);
+		const tick = () => {
+			step += 1;
+			if (step >= totalSteps) {
+				setDisplayItem(target);
+				setWinner(target);
+				setSpinning(false);
+				playWinChime();
+				return;
+			}
+			const randomPick = animPool[Math.floor(Math.random() * animPool.length)];
+			setDisplayItem(randomPick);
+			playSpinTick();
+			const delay = 50 + Math.pow(step / totalSteps, 2.1) * 230;
+			timerRef.current = window.setTimeout(tick, delay);
+		};
+		tick();
+	};
+	const fetchCatalogPage = async (pageNum) => {
+		const params = new URLSearchParams({
+			source: sourceChoice,
+			page: String(pageNum),
+			category: kindChoice === "all" ? "latest" : kindChoice
+		});
+		if (mood !== "any") params.set("genre", mood);
+		try {
+			const res = await fetchWithTimeout(`/api/catalog?${params.toString()}`, void 0, 5500);
+			if (res.ok) {
+				const data = await res.json();
+				return Array.isArray(data.items) ? data.items : [];
+			}
+		} catch {}
+		return [];
+	};
+	const fetchCandidatePool = async () => {
+		spinPageCursorRef.current = (spinPageCursorRef.current + 1) % 6;
+		const primaryPage = spinPageCursorRef.current + 1;
+		const secondaryPage = (spinPageCursorRef.current + 2) % 6 + 1;
+		const [pageA, pageB] = await Promise.all([fetchCatalogPage(primaryPage), fetchCatalogPage(secondaryPage)]);
+		const fallback = seedItems.filter((x) => (kindChoice === "all" || x.kind === kindChoice) && x.source === sourceChoice);
+		const anySeed = seedItems.filter((x) => kindChoice === "all" || x.kind === kindChoice);
+		const combined = [
+			...pageA,
+			...pageB,
+			...fallback,
+			...pageA.length === 0 && pageB.length === 0 && fallback.length === 0 ? anySeed : []
+		];
+		const seenKeys = /* @__PURE__ */ new Set();
+		return combined.filter((item) => {
+			const key = normalizeTitleKey(item.title || item.id);
+			if (!item.id || !key || seenKeys.has(key)) return false;
+			seenKeys.add(key);
+			return true;
+		});
+	};
+	const handleSpin = async () => {
+		if (spinning || fetching) return;
+		setSpinError(null);
+		setPickMeta(null);
+		setFetching(true);
+		try {
+			const rawPool = await fetchCandidatePool();
+			const freshPool = getFreshPool(rawPool);
+			const animPool = rawPool.length > 0 ? rawPool : freshPool;
+			if (freshPool.length === 0) {
+				setFetching(false);
+				runSpinAnimation(seedItems, seedItems[Math.floor(Math.random() * seedItems.length)]);
+				return;
+			}
+			let chosen;
+			try {
+				const candidates = freshPool.slice(0, 24).map((item) => ({
+					id: item.id,
+					title: item.title,
+					subtitle: item.subtitle,
+					kind: item.kind
+				}));
+				const recRes = await fetchWithTimeout("/api/spin-recommend", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({
+						historyTitles,
+						watchLaterTitles: watchLaterTitles.slice(0, 12),
+						excludeTitles: recentSpinsRef.current.slice(0, 35),
+						mood,
+						kind: kindChoice,
+						candidates
+					})
+				}, 7500);
+				if (recRes.ok) {
+					const payload = await recRes.json().catch(() => ({}));
+					if (payload.chosenId) {
+						chosen = freshPool.find((item) => item.id === payload.chosenId);
+						if (chosen && payload.reason) setPickMeta({
+							reason: payload.reason,
+							tasteTag: payload.tasteTag || "Random Pick"
+						});
+					}
+				}
+			} catch {}
+			const finalWinner = chosen || freshPool[Math.floor(Math.random() * freshPool.length)];
+			setFetching(false);
+			runSpinAnimation(animPool, finalWinner);
+		} catch {
+			setFetching(false);
+			const fallbackFresh = getFreshPool(seedItems);
+			runSpinAnimation(seedItems, fallbackFresh[0]);
+		}
+	};
+	const active = winner || displayItem;
+	const saved = active ? watchLaterUrls.has(active.pageUrl) : false;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md",
+		onClick: onClose,
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-label": "Mystery Spin random picker",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "sv-glass sv-sheet-up relative w-full max-w-md overflow-hidden rounded-3xl border border-[var(--sv-border)] p-5 shadow-2xl sm:p-6",
+			onClick: (e) => e.stopPropagation(),
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center justify-between gap-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-2.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--sv-accent-soft)] text-[var(--sv-accent)]",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dices, { className: "h-5 w-5" })
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "font-display text-base font-bold text-[var(--sv-text)]",
+							children: "Mystery Spin"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-[11px] text-[var(--sv-muted)]",
+							children: historyTitles.length > 0 ? "Smart random roll tuned to your watch taste." : "Can't pick? Spin a random match."
+						})] })]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: onClose,
+						className: "rounded-xl border border-[var(--sv-border)] p-1.5 text-[var(--sv-muted)] hover:text-[var(--sv-text)]",
+						"aria-label": "Close Mystery Spin",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-4 w-4" })
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "mt-4 grid grid-cols-2 gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "grid grid-cols-2 gap-1 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 p-1",
+						children: ["horizon", "sodium"].map((src) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setSourceChoice(src),
+							className: `rounded-lg py-1.5 text-xs font-semibold capitalize transition ${sourceChoice === src ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "text-[var(--sv-muted)] hover:text-[var(--sv-text)]"}`,
+							children: src
+						}, src))
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "grid grid-cols-3 gap-1 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 p-1",
+						children: [
+							"all",
+							"movie",
+							"series"
+						].map((k) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setKindChoice(k),
+							className: `rounded-lg py-1.5 text-[11px] font-semibold capitalize transition ${kindChoice === k ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "text-[var(--sv-muted)] hover:text-[var(--sv-text)]"}`,
+							children: k === "all" ? "All" : k === "movie" ? "Film" : "Show"
+						}, k))
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "mt-3 flex flex-wrap gap-1.5",
+					children: MOOD_GENRES.map((m) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => setMood(m.id),
+						className: `rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${mood === m.id ? "border-[var(--sv-accent)] bg-[var(--sv-accent-soft)] text-[var(--sv-text)]" : "border-[var(--sv-border)] bg-[var(--sv-bg)]/70 text-[var(--sv-muted)] hover:text-[var(--sv-text)]"}`,
+						children: m.label
+					}, m.id))
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: `mt-4 flex min-h-[164px] items-center gap-4 rounded-2xl border p-3.5 transition-all ${winner ? "border-[var(--sv-accent)] bg-[var(--sv-accent-soft)]/50 shadow-[0_0_28px_-10px_var(--sv-accent)]" : "border-[var(--sv-border)] bg-[var(--sv-bg)]/80"}`,
+					children: active ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "relative h-36 w-24 shrink-0 overflow-hidden rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]",
+						children: active.posterUrl ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+							src: active.posterUrl,
+							alt: active.title,
+							referrerPolicy: "no-referrer",
+							className: `h-full w-full object-cover transition duration-200 ${spinning ? "blur-[1.5px] scale-105" : ""}`
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "flex h-full w-full items-center justify-center text-[var(--sv-muted)]",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clapperboard, { className: "h-7 w-7 opacity-60" })
+						})
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "min-w-0 flex-1 space-y-2",
+						children: [
+							winner && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex flex-wrap items-center gap-1.5",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "inline-flex items-center gap-1 rounded-full bg-[var(--sv-accent)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--sv-accent-fg)]",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: pickMeta ? pickMeta.tasteTag : "Winner!" })]
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								className: "line-clamp-2 font-display text-base font-bold text-[var(--sv-text)]",
+								children: active.title
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "truncate font-mono text-[11px] text-[var(--sv-muted)]",
+								children: active.subtitle || (active.kind === "series" ? "Series" : "Movie")
+							}),
+							winner && pickMeta && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "line-clamp-2 text-[11px] leading-snug text-[var(--sv-text)]/85",
+								children: pickMeta.reason
+							}),
+							winner && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap gap-2 pt-1",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => {
+										onWatch(winner);
+										onClose();
+									},
+									className: "inline-flex items-center gap-1.5 rounded-xl bg-[var(--sv-accent)] px-3.5 py-2 text-xs font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-3.5 w-3.5 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Watch" })]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => onToggleWatchLater(winner),
+									className: `inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-medium transition active:scale-[0.97] ${saved ? "border-[var(--sv-accent)] bg-[var(--sv-accent-soft)] text-[var(--sv-accent)]" : "border-[var(--sv-border)] bg-[var(--sv-surface)] text-[var(--sv-text)] hover:border-[var(--sv-accent)]"}`,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bookmark, { className: `h-3.5 w-3.5 ${saved ? "fill-current" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: saved ? "Saved" : "Later" })]
+								})]
+							})
+						]
+					})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "w-full py-6 text-center",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dices, { className: "mx-auto h-9 w-9 text-[var(--sv-accent)]/70" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "mt-2 text-xs text-[var(--sv-muted)]",
+							children: [
+								"Tap Spin Random to pull a fresh pick from",
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-semibold capitalize text-[var(--sv-text)]",
+									children: sourceChoice
+								}),
+								"."
+							]
+						})]
+					})
+				}),
+				spinError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "mt-2 text-center text-xs text-red-400",
+					children: spinError
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					disabled: spinning || fetching,
+					onClick: () => void handleSpin(),
+					className: "mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--sv-accent)] py-3 text-sm font-bold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97] disabled:opacity-60",
+					children: fetching ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-4 w-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Shuffling…" })] }) : spinning ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCw, { className: "h-4 w-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Spinning…" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dices, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: winner ? "Spin Again" : "Spin Random" })] })
+				})
+			]
+		})
+	});
 }
 // src/components/RustEmbedPlayer.tsx
 /**
@@ -63075,15 +64291,15 @@ function RustEmbedPlayer({ src, title, channelLabel, isLive = false }) {
 					})
 				]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex shrink-0 items-center gap-1.5",
+				className: "flex shrink-0 items-center gap-2",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					type: "button",
 					onClick: (e) => {
 						e.stopPropagation();
 						toggleBar();
 					},
-					"aria-label": "Hide bar",
-					className: "inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/20 bg-black/55 text-white backdrop-blur-sm transition hover:border-white/40 hover:bg-black/80",
+					"aria-label": "Hide controls",
+					className: "inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/25 bg-black/70 text-white backdrop-blur-sm transition hover:border-white/50 hover:bg-black/90",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronUp, { className: "h-4 w-4" })
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
@@ -63092,7 +64308,7 @@ function RustEmbedPlayer({ src, title, channelLabel, isLive = false }) {
 						exitFullscreen();
 					},
 					"aria-label": "Exit fullscreen",
-					className: "inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-black/65 px-2.5 py-1.5 text-xs font-semibold text-white backdrop-blur-sm transition hover:border-[#A855F7] hover:bg-black/90",
+					className: "inline-flex h-10 items-center gap-1.5 rounded-xl border border-white/25 bg-black/75 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-sm transition hover:border-[#A855F7] hover:bg-black/90",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Minimize2, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Exit" })]
 				})]
 			})]
@@ -63100,8 +64316,8 @@ function RustEmbedPlayer({ src, title, channelLabel, isLive = false }) {
 			type: "button",
 			onClick: toggleBar,
 			"aria-label": "Show fullscreen bar",
-			className: "absolute top-[max(0.35rem,env(safe-area-inset-top))] left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/20 bg-black/55 px-3 py-1 text-[10px] font-semibold text-white/90 backdrop-blur-xs transition hover:bg-black/80",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Controls" })]
+			className: "pointer-events-auto absolute top-[max(0.5rem,env(safe-area-inset-top))] left-1/2 z-30 inline-flex min-h-[36px] -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/25 bg-black/70 px-3.5 py-1.5 text-[11px] font-semibold text-white backdrop-blur-xs transition hover:bg-black/90",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Controls" })]
 		})] })]
 	});
 }
@@ -63364,6 +64580,712 @@ function RustPreferencesDrawer({ open, preferences, browserPermission, onRequest
 		})
 	});
 }
+// src/utils/watchExtras.ts
+var RESUME_KEY = "sv_resume_watching_v1";
+var WATCH_LATER_KEY = "sv_watch_later_v1";
+var PREDICTIONS_KEY = "sv_match_predictions_v1";
+var MAX_RESUME_ITEMS = 12;
+var APP_SESSION_ID = `sess_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+function makeSafeDocId(prefix, raw) {
+	const hash = raw.split("").reduce((acc, ch) => (acc << 5) - acc + ch.charCodeAt(0) | 0, 0).toString(36).replace(/[^a-z0-9]/gi, "");
+	return `${prefix.replace(/[^a-zA-Z0-9_-]/g, "")}_${hash || "item"}`.slice(0, 120);
+}
+function loadResumeItems() {
+	try {
+		const raw = localStorage.getItem(RESUME_KEY);
+		if (!raw) return [];
+		const parsed = JSON.parse(raw);
+		if (!Array.isArray(parsed)) return [];
+		return parsed.filter((x) => Boolean(x && typeof x === "object" && "pageUrl" in x && "currentTime" in x)).sort((a, b) => b.updatedAtMs - a.updatedAtMs).slice(0, MAX_RESUME_ITEMS);
+	} catch {
+		return [];
+	}
+}
+function saveResumeProgress(item) {
+	const ratio = item.duration > 0 ? item.currentTime / item.duration : 0;
+	const list = loadResumeItems().filter((x) => x.key !== item.key && x.pageUrl !== item.pageUrl);
+	const next = Number.isFinite(item.currentTime) && item.currentTime >= 12 && (item.duration <= 0 || ratio >= .02 && ratio <= .94) ? [{
+		...item,
+		updatedAtMs: Date.now(),
+		sessionId: APP_SESSION_ID
+	}, ...list].slice(0, MAX_RESUME_ITEMS) : list;
+	try {
+		localStorage.setItem(RESUME_KEY, JSON.stringify(next));
+	} catch {}
+	return next;
+}
+function removeResumeItem(key) {
+	const next = loadResumeItems().filter((x) => x.key !== key);
+	try {
+		localStorage.setItem(RESUME_KEY, JSON.stringify(next));
+	} catch {}
+	return next;
+}
+function loadLocalWatchLater() {
+	try {
+		const raw = localStorage.getItem(WATCH_LATER_KEY);
+		if (!raw) return [];
+		const parsed = JSON.parse(raw);
+		if (!Array.isArray(parsed)) return [];
+		return parsed.sort((a, b) => (b.addedAtMs || 0) - (a.addedAtMs || 0)).slice(0, 60);
+	} catch {
+		return [];
+	}
+}
+function saveLocalWatchLater(items) {
+	try {
+		localStorage.setItem(WATCH_LATER_KEY, JSON.stringify(items.slice(0, 60)));
+	} catch {}
+}
+async function upsertWatchLaterCloud(uid, entry) {
+	const payload = {
+		id: entry.id,
+		ownerId: uid,
+		title: entry.title.slice(0, 200),
+		source: entry.source,
+		kind: entry.kind,
+		pageUrl: entry.pageUrl.slice(0, 1e3),
+		addedAt: serverTimestamp()
+	};
+	if (entry.subtitle) payload.subtitle = entry.subtitle.slice(0, 120);
+	if (entry.posterUrl) payload.posterUrl = entry.posterUrl.slice(0, 1e3);
+	await setDoc(Ye(db, "users", uid, "watchLater", entry.id), payload);
+}
+async function deleteWatchLaterCloud(uid, id) {
+	await deleteDoc(Ye(db, "users", uid, "watchLater", id)).catch(() => {});
+}
+async function updateNowWatchingCloud(uid, entry) {
+	const payload = {
+		ownerId: uid,
+		title: (entry.title || "Watching").slice(0, 200),
+		source: entry.source,
+		pageUrl: (entry.pageUrl || "").slice(0, 1e3),
+		isPlaying: Boolean(entry.isPlaying),
+		updatedAt: serverTimestamp()
+	};
+	if (entry.posterUrl) payload.posterUrl = entry.posterUrl.slice(0, 1e3);
+	await setDoc(Ye(db, "users", uid, "presence", "now"), payload).catch(() => {});
+}
+var VALID_GOAL_TAGS = /* @__PURE__ */ new Set([
+	"G",
+	"P",
+	"HT",
+	"FK",
+	"Header"
+]);
+function sanitizeGoalScorers(raw) {
+	if (!Array.isArray(raw)) return [];
+	const cleaned = [];
+	for (const item of raw) {
+		if (!item || typeof item !== "object") continue;
+		const obj = item;
+		const player = String(obj.player || "").trim().slice(0, 40);
+		if (!player) continue;
+		const rawMin = String(obj.minute || "").trim().slice(0, 12);
+		const minute = rawMin && /^\d{1,3}(\+\d{1,2})?$/.test(rawMin) ? `${rawMin}'` : rawMin;
+		const team = obj.team === "away" ? "away" : "home";
+		const rawTag = String(obj.tag || "G");
+		const tag = VALID_GOAL_TAGS.has(rawTag) ? rawTag : "G";
+		cleaned.push({
+			player,
+			minute,
+			team,
+			tag
+		});
+		if (cleaned.length >= 10) break;
+	}
+	return cleaned;
+}
+function formatGoalEventBadge(ev) {
+	const minPart = ev.minute ? ` ${ev.minute}` : "";
+	if (ev.tag === "HT") return `${ev.player} HT${ev.minute ? ` (${ev.minute})` : ""}`;
+	if (ev.tag === "G") return `${ev.player}${minPart}`;
+	return `${ev.player}${minPart} (${ev.tag})`;
+}
+function loadLocalPredictions() {
+	try {
+		const raw = localStorage.getItem(PREDICTIONS_KEY);
+		if (!raw) return {};
+		return JSON.parse(raw);
+	} catch {
+		return {};
+	}
+}
+function saveLocalPredictions(map) {
+	try {
+		localStorage.setItem(PREDICTIONS_KEY, JSON.stringify(map));
+	} catch {}
+}
+async function savePredictionCloud(profile, match, homeScore, awayScore, goalScorers) {
+	const matchDocId = makeSafeDocId("m", match.id);
+	const safeHome = Math.max(0, Math.min(30, Math.round(homeScore)));
+	const safeAway = Math.max(0, Math.min(30, Math.round(awayScore)));
+	const cleanScorers = sanitizeGoalScorers(goalScorers);
+	const rawMatchId = match.id.slice(0, 64);
+	const entry = {
+		matchId: matchDocId,
+		rawMatchId,
+		ownerId: profile.uid,
+		ownerUsername: profile.username,
+		homeTeam: match.homeTeam.slice(0, 100),
+		awayTeam: match.awayTeam.slice(0, 100),
+		competition: match.competition?.slice(0, 120),
+		homeScore: safeHome,
+		awayScore: safeAway,
+		goalScorers: cleanScorers,
+		startTime: match.startTime?.slice(0, 64),
+		updatedAtMs: Date.now()
+	};
+	const payload = {
+		matchId: matchDocId,
+		rawMatchId,
+		ownerId: profile.uid,
+		ownerUsername: profile.username,
+		homeTeam: entry.homeTeam,
+		awayTeam: entry.awayTeam,
+		homeScore: safeHome,
+		awayScore: safeAway,
+		goalScorers: cleanScorers,
+		updatedAt: serverTimestamp()
+	};
+	if (entry.competition) payload.competition = entry.competition;
+	if (entry.startTime) payload.startTime = entry.startTime;
+	await setDoc(Ye(db, "users", profile.uid, "predictions", matchDocId), payload);
+	return entry;
+}
+async function updatePredictionResultCloud(uid, matchId, actualHome, actualAway, isHit) {
+	const safeHome = Math.max(0, Math.min(30, Math.round(actualHome)));
+	const safeAway = Math.max(0, Math.min(30, Math.round(actualAway)));
+	await updateDoc(Ye(db, "users", uid, "predictions", matchId), {
+		actualHomeScore: safeHome,
+		actualAwayScore: safeAway,
+		isHit: Boolean(isHit),
+		updatedAt: serverTimestamp()
+	});
+}
+function scorePrediction(pred, actualHome, actualAway) {
+	if (pred.homeScore === actualHome && pred.awayScore === actualAway) return 3;
+	return Math.sign(pred.homeScore - pred.awayScore) === Math.sign(actualHome - actualAway) ? 1 : 0;
+}
+function countCorrectPredictions(preds) {
+	let count = 0;
+	for (const p of preds) if (p.isHit === true || typeof p.actualHomeScore === "number" && typeof p.actualAwayScore === "number" && p.homeScore === p.actualHomeScore && p.awayScore === p.actualAwayScore) count += 1;
+	return count;
+}
+function computeWatchStreakAndBadges(opts) {
+	const { history, hostedPartiesCount = 0, favoriteTeamsCount = 0, predictionsCount = 0, correctPredictionsCount = 0 } = opts;
+	const dayKeys = /* @__PURE__ */ new Set();
+	let lateNightCount = 0;
+	let sportsCount = 0;
+	for (const h of history) {
+		if (!h.inspectedAt) continue;
+		const d = new Date(h.inspectedAt);
+		dayKeys.add(`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`);
+		if (d.getHours() >= 23 || d.getHours() < 4) lateNightCount += 1;
+		if (h.source === "rust") sportsCount += 1;
+	}
+	let streakDays = 0;
+	const cursor = /* @__PURE__ */ new Date();
+	for (let i = 0; i < 60; i++) {
+		const key = `${cursor.getFullYear()}-${cursor.getMonth()}-${cursor.getDate()}`;
+		if (dayKeys.has(key)) {
+			streakDays += 1;
+			cursor.setDate(cursor.getDate() - 1);
+		} else if (i === 0) {
+			cursor.setDate(cursor.getDate() - 1);
+			continue;
+		} else break;
+	}
+	const badges = [
+		{
+			id: "psychic",
+			label: "The Psychic",
+			icon: "eye",
+			hint: "Get 1 exact score prediction right",
+			unlocked: correctPredictionsCount >= 1
+		},
+		{
+			id: "binge",
+			label: "Binge Legend",
+			icon: "film",
+			hint: "Watch 10+ titles",
+			unlocked: history.length >= 10
+		},
+		{
+			id: "night-owl",
+			label: "Night Owl",
+			icon: "moon",
+			hint: "Watch past 11 PM",
+			unlocked: lateNightCount >= 1
+		},
+		{
+			id: "sports-fan",
+			label: "Hat-Trick Fan",
+			icon: "trophy",
+			hint: "Follow 2+ clubs or watch live sports",
+			unlocked: favoriteTeamsCount >= 2 || sportsCount >= 2 || predictionsCount >= 1
+		},
+		{
+			id: "party-host",
+			label: "Party Crew",
+			icon: "sparkles",
+			hint: "Join or host a Watch Party",
+			unlocked: hostedPartiesCount >= 1
+		},
+		{
+			id: "streak",
+			label: "On Fire",
+			icon: "flame",
+			hint: "3-day watch streak",
+			unlocked: streakDays >= 3
+		}
+	];
+	return {
+		streakDays,
+		badges
+	};
+}
+// src/components/MatchPredictionModal.tsx
+var EVENT_TAG_OPTIONS = [
+	{
+		id: "G",
+		label: "Goal"
+	},
+	{
+		id: "P",
+		label: "Penalty (P)"
+	},
+	{
+		id: "HT",
+		label: "Hat-Trick (HT)"
+	},
+	{
+		id: "FK",
+		label: "Free-Kick"
+	},
+	{
+		id: "Header",
+		label: "Header"
+	}
+];
+function MatchPredictionModal({ match, initialTab = "circle", savedPrediction, friendPredictions, canPredict, onSavePrediction, onClose }) {
+	const [tab, setTab] = (0, import_react.useState)(initialTab);
+	const [homeScore, setHomeScore] = (0, import_react.useState)(savedPrediction?.homeScore ?? 1);
+	const [awayScore, setAwayScore] = (0, import_react.useState)(savedPrediction?.awayScore ?? 1);
+	const [scorers, setScorers] = (0, import_react.useState)(savedPrediction?.goalScorers ? [...savedPrediction.goalScorers] : []);
+	const [playerInput, setPlayerInput] = (0, import_react.useState)("");
+	const [minInput, setMinInput] = (0, import_react.useState)("");
+	const [team, setTeam] = (0, import_react.useState)("home");
+	const [tag, setTag] = (0, import_react.useState)("G");
+	(0, import_react.useEffect)(() => {
+		if (!match) return;
+		setTab(initialTab);
+		setHomeScore(savedPrediction?.homeScore ?? 1);
+		setAwayScore(savedPrediction?.awayScore ?? 1);
+		setScorers(savedPrediction?.goalScorers ? [...savedPrediction.goalScorers] : []);
+		setPlayerInput("");
+		setMinInput("");
+		setTeam("home");
+		setTag("G");
+	}, [
+		match,
+		initialTab,
+		savedPrediction
+	]);
+	(0, import_react.useEffect)(() => {
+		if (!match) return;
+		const onKeyDown = (e) => {
+			if (e.key === "Escape") onClose();
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, [match, onClose]);
+	if (!match) return null;
+	const isUpcoming = match.status === "upcoming";
+	const isFinished = match.status === "finished";
+	const hasActualScore = typeof match.homeScore === "number" && typeof match.awayScore === "number";
+	const combinedCalls = [];
+	if (savedPrediction) combinedCalls.push({
+		...savedPrediction,
+		isMine: true
+	});
+	for (const fp of friendPredictions) {
+		if (savedPrediction && fp.ownerId === savedPrediction.ownerId) continue;
+		combinedCalls.push({
+			...fp,
+			isMine: false
+		});
+	}
+	combinedCalls.sort((a, b) => {
+		const aHit = a.isHit ? 1 : 0;
+		const bHit = b.isHit ? 1 : 0;
+		if (aHit !== bHit) return bHit - aHit;
+		if (a.isMine && !b.isMine) return -1;
+		if (!a.isMine && b.isMine) return 1;
+		return (b.updatedAtMs || 0) - (a.updatedAtMs || 0);
+	});
+	const handleAddScorer = () => {
+		const player = playerInput.trim().slice(0, 40);
+		if (!player || scorers.length >= 10) return;
+		const next = sanitizeGoalScorers([...scorers, {
+			player,
+			minute: minInput.trim().slice(0, 12),
+			team,
+			tag
+		}]);
+		setScorers(next);
+		setPlayerInput("");
+		setMinInput("");
+	};
+	const handleSave = () => {
+		if (!onSavePrediction || !isUpcoming) return;
+		onSavePrediction(match, homeScore, awayScore, scorers);
+		setTab("circle");
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "fixed inset-0 z-[70] flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4",
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-label": `Match predictions for ${match.homeTeam} vs ${match.awayTeam}`,
+		onClick: onClose,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "sv-sheet-up flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-[#3E2B6B] bg-[#120D21] text-white shadow-2xl sm:max-w-lg sm:rounded-2xl",
+			onClick: (e) => e.stopPropagation(),
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-start justify-between gap-3 border-b border-[#2E1F52] px-5 pt-4 pb-3.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "min-w-0 flex-1",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-purple-300/80",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: match.competition || "Match Predictions" }), hasActualScore && (match.status === "live" || isFinished) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"aria-hidden": "true",
+								children: "·"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "font-mono font-semibold text-white tabular-nums",
+								children: [
+									isFinished ? "FT" : match.statusText || "LIVE",
+									" ",
+									match.homeScore,
+									"–",
+									match.awayScore
+								]
+							})] })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+							className: "mt-1 truncate font-display text-base font-bold text-white sm:text-lg",
+							children: [
+								match.homeTeam,
+								" vs ",
+								match.awayTeam
+							]
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: onClose,
+						"aria-label": "Close predictions popup",
+						title: "Close",
+						className: "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#3E2B6B] bg-[#1B1233] text-purple-200 transition hover:border-[#A855F7] hover:bg-[#2A1B4D] hover:text-white active:scale-95",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-5 w-5" })
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "border-b border-[#2E1F52] bg-[#0E0A1B]/70 px-5 py-2.5",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "grid grid-cols-2 gap-1 rounded-xl bg-black/45 p-1",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => setTab("circle"),
+							className: `inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${tab === "circle" ? "bg-[#A855F7] text-white shadow-sm" : "text-purple-200/75 hover:text-white"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+								"Everyone (",
+								combinedCalls.length,
+								")"
+							] })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => setTab("edit"),
+							className: `inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${tab === "edit" ? "bg-[#A855F7] text-white shadow-sm" : "text-purple-200/75 hover:text-white"}`,
+							children: [isUpcoming ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Target, { className: "h-3.5 w-3.5 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: savedPrediction ? "Edit Your Call" : "Make Your Call" })]
+						})]
+					})
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "flex-1 overflow-y-auto px-5 py-4",
+					children: tab === "circle" ? combinedCalls.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "py-10 text-center",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "mx-auto h-8 w-8 text-purple-300/45" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-3 text-sm font-semibold text-white",
+								children: "No predictions on this match yet"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 text-xs text-purple-200/65",
+								children: "Lock in a final score and goalscorers for your friends to see."
+							}),
+							canPredict && isUpcoming && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => setTab("edit"),
+								className: "mt-4 inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#A855F7] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#C084FC]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Target, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Make the First Call" })]
+							})
+						]
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+						className: "divide-y divide-[#2E1F52]",
+						children: combinedCalls.map((entry) => {
+							const resolved = typeof entry.actualHomeScore === "number" && typeof entry.actualAwayScore === "number";
+							const exactHit = entry.isHit === true || resolved && entry.homeScore === entry.actualHomeScore && entry.awayScore === entry.actualAwayScore;
+							const displayHandle = entry.isMine ? entry.ownerUsername && entry.ownerUsername !== "you" ? `@${entry.ownerUsername} (You)` : "You" : `@${entry.ownerUsername}`;
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+								className: "py-3.5 first:pt-1 last:pb-1",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex min-w-0 items-center gap-2.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: `flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold uppercase ${entry.isMine ? "bg-[#A855F7]/25 text-purple-200" : "bg-sky-500/20 text-sky-200"}`,
+											children: (entry.ownerUsername || "U").slice(0, 1)
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "min-w-0",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex flex-wrap items-center gap-1.5",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "truncate text-xs font-bold text-white",
+													children: displayHandle
+												}), exactHit && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "inline-flex items-center gap-1 text-[11px] font-bold text-emerald-300",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "h-3 w-3 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "The Psychic" })]
+												})]
+											}), resolved && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "mt-0.5 font-mono text-[11px] text-purple-300/75 tabular-nums",
+												children: exactHit ? `Exact score hit · FT ${entry.actualHomeScore}–${entry.actualAwayScore}` : `Final score FT ${entry.actualHomeScore}–${entry.actualAwayScore}`
+											})]
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "shrink-0 text-right font-mono text-lg font-extrabold text-white tabular-nums",
+										children: [
+											entry.homeScore,
+											" – ",
+											entry.awayScore
+										]
+									})]
+								}), entry.goalScorers && entry.goalScorers.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "mt-2 pl-10 text-xs text-purple-200/85",
+									children: entry.goalScorers.map((ev, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [idx > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"aria-hidden": "true",
+										className: "mx-1.5 text-purple-400/50",
+										children: "·"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: ev.tag === "HT" ? "font-semibold text-amber-300" : ev.team === "away" ? "text-sky-300" : "text-purple-100",
+										children: formatGoalEventBadge(ev)
+									})] }, `${entry.ownerId}_sc_${idx}`))
+								})]
+							}, `${entry.ownerId}_${entry.matchId}`);
+						})
+					}) : !canPredict || !isUpcoming ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "py-8 text-center",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "mx-auto h-7 w-7 text-purple-300/60" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-2.5 text-sm font-semibold text-white",
+								children: "Predictions are locked for this match"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-1 text-xs text-purple-200/70",
+								children: savedPrediction ? `Your locked call: ${savedPrediction.homeScore}–${savedPrediction.awayScore}.` : "Score predictions close once kickoff begins."
+							})
+						]
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-[1fr_auto_1fr] items-center gap-3",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-col items-center gap-2 text-center",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "line-clamp-1 text-xs font-semibold text-purple-100",
+										children: match.homeTeam
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "inline-flex items-center gap-1 rounded-xl border border-[#3E2B6B] bg-[#0B0714] p-1 font-mono",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => setHomeScore((v) => Math.max(0, v - 1)),
+												"aria-label": "Decrease home score",
+												className: "inline-flex h-9 w-9 items-center justify-center rounded-lg text-purple-200 transition hover:bg-white/10",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Minus, { className: "h-4 w-4" })
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "w-7 text-center text-lg font-extrabold text-white tabular-nums",
+												children: homeScore
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => setHomeScore((v) => Math.min(20, v + 1)),
+												"aria-label": "Increase home score",
+												className: "inline-flex h-9 w-9 items-center justify-center rounded-lg text-purple-200 transition hover:bg-white/10",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-4 w-4" })
+											})
+										]
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "pt-5 font-mono text-base font-bold text-purple-300/60",
+									children: "–"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-col items-center gap-2 text-center",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "line-clamp-1 text-xs font-semibold text-purple-100",
+										children: match.awayTeam
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "inline-flex items-center gap-1 rounded-xl border border-[#3E2B6B] bg-[#0B0714] p-1 font-mono",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => setAwayScore((v) => Math.max(0, v - 1)),
+												"aria-label": "Decrease away score",
+												className: "inline-flex h-9 w-9 items-center justify-center rounded-lg text-purple-200 transition hover:bg-white/10",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Minus, { className: "h-4 w-4" })
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "w-7 text-center text-lg font-extrabold text-white tabular-nums",
+												children: awayScore
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => setAwayScore((v) => Math.min(20, v + 1)),
+												"aria-label": "Increase away score",
+												className: "inline-flex h-9 w-9 items-center justify-center rounded-lg text-purple-200 transition hover:bg-white/10",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-4 w-4" })
+											})
+										]
+									})]
+								})
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-3 border-t border-[#2E1F52] pt-4",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center justify-between gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "text-xs font-semibold text-purple-200",
+										children: [
+											"Goalscorers & minutes (",
+											scorers.length,
+											"/10)"
+										]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "inline-flex rounded-lg border border-[#3E2B6B] bg-[#0B0714] p-0.5 text-[11px]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => setTeam("home"),
+											className: `max-w-[115px] truncate rounded-md px-2.5 py-1 font-semibold transition ${team === "home" ? "bg-[#A855F7] text-white" : "text-purple-200/70 hover:text-white"}`,
+											children: match.homeTeam
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => setTeam("away"),
+											className: `max-w-[115px] truncate rounded-md px-2.5 py-1 font-semibold transition ${team === "away" ? "bg-sky-500 text-white" : "text-purple-200/70 hover:text-white"}`,
+											children: match.awayTeam
+										})]
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center gap-2",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "text",
+											value: playerInput,
+											onChange: (e) => setPlayerInput(e.target.value),
+											onKeyDown: (e) => {
+												if (e.key === "Enter") {
+													e.preventDefault();
+													handleAddScorer();
+												}
+											},
+											placeholder: "Player (e.g. Ronaldo)",
+											maxLength: 40,
+											className: "min-h-[40px] min-w-[140px] flex-1 rounded-xl border border-[#3E2B6B] bg-[#0B0714] px-3 py-2 text-xs text-white placeholder-purple-300/45 outline-none focus:border-[#A855F7]"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "text",
+											value: minInput,
+											onChange: (e) => setMinInput(e.target.value),
+											onKeyDown: (e) => {
+												if (e.key === "Enter") {
+													e.preventDefault();
+													handleAddScorer();
+												}
+											},
+											placeholder: "Min (67')",
+											maxLength: 12,
+											className: "min-h-[40px] w-24 rounded-xl border border-[#3E2B6B] bg-[#0B0714] px-3 py-2 font-mono text-xs text-white placeholder-purple-300/45 outline-none focus:border-[#A855F7]"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: handleAddScorer,
+											disabled: !playerInput.trim() || scorers.length >= 10,
+											className: "inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[#A855F7]/60 bg-[#A855F7]/20 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#A855F7] disabled:opacity-40",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Add" })]
+										})
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex flex-wrap gap-1.5",
+									children: EVENT_TAG_OPTIONS.map((opt) => {
+										const active = tag === opt.id;
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => setTag(opt.id),
+											className: `min-h-[34px] rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${active ? opt.id === "HT" ? "border-amber-400/70 bg-amber-400/20 text-amber-200" : "border-[#A855F7] bg-[#A855F7]/30 text-white" : "border-[#3E2B6B] bg-[#0B0714] text-purple-200/75 hover:text-white"}`,
+											children: opt.label
+										}, opt.id);
+									})
+								}),
+								scorers.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+									className: "divide-y divide-[#2E1F52] rounded-xl border border-[#2E1F52] bg-[#0B0714]/70",
+									children: scorers.map((ev, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+										className: "flex items-center justify-between gap-2 px-3 py-2 text-xs",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "truncate font-medium text-white",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "mr-2 text-[11px] text-purple-300/75",
+												children: ev.team === "home" ? match.homeTeam : match.awayTeam
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: ev.tag === "HT" ? "font-bold text-amber-300" : "",
+												children: formatGoalEventBadge(ev)
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => setScorers((prev) => prev.filter((_, i) => i !== idx)),
+											"aria-label": `Remove ${ev.player}`,
+											className: "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-purple-300/75 transition hover:bg-white/10 hover:text-white",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3.5 w-3.5" })
+										})]
+									}, `${ev.player}_${ev.minute}_${idx}`))
+								})
+							]
+						})]
+					})
+				}),
+				tab === "edit" && canPredict && isUpcoming && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center justify-end gap-2.5 border-t border-[#2E1F52] bg-[#0E0A1B] px-5 py-3.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: onClose,
+						className: "min-h-[42px] rounded-xl border border-[#3E2B6B] px-4 py-2 text-xs font-semibold text-purple-200 transition hover:text-white",
+						children: "Close"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: handleSave,
+						className: "inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#A855F7] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#C084FC]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Save Prediction" })]
+					})]
+				})
+			]
+		})
+	});
+}
 // src/components/RustSportsView.tsx
 var RUST_BG_IMAGE = "/assets/aistudio/1d9737dfa75f8e6dfb4ca328951cc6a8_d9ee81b9.jpg";
 function TeamCrest({ src, name, broken, compact, onError }) {
@@ -63382,11 +65304,21 @@ function TeamCrest({ src, name, broken, compact, onError }) {
 		children: initials || /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Shield, { className: "h-4 w-4 text-purple-300" })
 	});
 }
-function RustSportsView({ category, tag, query, matches, standings, loading, error, favoriteTeams, favoriteLeagues, favoritePlayers, preferences, onOpenPreferences, onOpenFavorites, onToggleFavoriteTeam, onRetry, onResetFilter, onPlayMatch }) {
+function RustSportsView({ category, tag, query, matches, standings, loading, error, favoriteTeams, favoriteLeagues, favoritePlayers, preferences, onOpenPreferences, onOpenFavorites, onToggleFavoriteTeam, onRetry, onResetFilter, onPlayMatch, predictions = {}, friendPredictions = [], onSavePrediction }) {
 	const [brokenLogos, setBrokenLogos] = (0, import_react.useState)({});
 	const [selectedLeagueId, setSelectedLeagueId] = (0, import_react.useState)("");
 	const [showStandings, setShowStandings] = (0, import_react.useState)(false);
 	const [nowMs, setNowMs] = (0, import_react.useState)(() => Date.now());
+	const [predictModal, setPredictModal] = (0, import_react.useState)(null);
+	const friendPredsByMatchId = (0, import_react.useMemo)(() => {
+		const map = {};
+		for (const pred of friendPredictions) {
+			if (!pred.matchId) continue;
+			if (!map[pred.matchId]) map[pred.matchId] = [];
+			map[pred.matchId].push(pred);
+		}
+		return map;
+	}, [friendPredictions]);
 	(0, import_react.useEffect)(() => {
 		const timer = window.setInterval(() => setNowMs(Date.now()), 3e4);
 		return () => window.clearInterval(timer);
@@ -63549,6 +65481,81 @@ function RustSportsView({ category, tag, query, matches, standings, loading, err
 						})
 					]
 				}),
+				(onSavePrediction || (friendPredsByMatchId[makeSafeDocId("m", match.id)]?.length ?? 0) > 0) && (() => {
+					const predKey = makeSafeDocId("m", match.id);
+					const savedPred = predictions[predKey];
+					const friendsForMatch = friendPredsByMatchId[predKey] || [];
+					const isUpcoming = match.status === "upcoming";
+					const uniqueOwners = /* @__PURE__ */ new Set();
+					if (savedPred) uniqueOwners.add(savedPred.ownerId);
+					for (const fp of friendsForMatch) uniqueOwners.add(fp.ownerId);
+					const totalPredictions = uniqueOwners.size;
+					if (!isUpcoming && totalPredictions === 0) return null;
+					const savedResolved = savedPred && typeof savedPred.actualHomeScore === "number" && typeof savedPred.actualAwayScore === "number";
+					const savedExactHit = savedPred?.isHit === true || savedResolved && savedPred.homeScore === savedPred.actualHomeScore && savedPred.awayScore === savedPred.actualAwayScore;
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: `flex flex-wrap items-center justify-between gap-2 border-t border-[#34245C]/50 bg-black/30 ${isCompact ? "px-3.5 py-2" : "px-4 py-2.5"}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex min-w-0 items-center gap-2 text-[11px]",
+							children: [isUpcoming ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Target, { className: "h-3.5 w-3.5 shrink-0 text-[#C084FC]" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "h-3.5 w-3.5 shrink-0 text-purple-300/60" }), savedPred ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "truncate font-mono font-semibold text-white tabular-nums",
+								children: [
+									"You: ",
+									savedPred.homeScore,
+									"–",
+									savedPred.awayScore,
+									savedPred.goalScorers && savedPred.goalScorers.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-sans font-normal text-purple-200/75",
+										children: [
+											" ",
+											"· ",
+											savedPred.goalScorers.length,
+											" ",
+											savedPred.goalScorers.length === 1 ? "scorer" : "scorers"
+										]
+									}),
+									savedResolved && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: savedExactHit ? " text-emerald-300" : " text-purple-300/75",
+										children: [
+											" ",
+											"· ",
+											savedExactHit ? "Psychic Hit" : `FT ${savedPred.actualHomeScore}–${savedPred.actualAwayScore}`
+										]
+									})
+								]
+							}) : totalPredictions > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "truncate text-purple-200/80",
+								children: "See what friends called"
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "truncate text-purple-200/75",
+								children: "Predict score & scorers"
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex shrink-0 items-center gap-1.5",
+							children: [totalPredictions > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => setPredictModal({
+									match,
+									tab: "circle"
+								}),
+								className: "inline-flex min-h-[28px] items-center gap-1 rounded-lg border border-sky-400/40 bg-sky-500/15 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-sky-200 transition hover:bg-sky-500/30 hover:text-white",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "h-3 w-3 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+									totalPredictions,
+									" ",
+									totalPredictions === 1 ? "prediction" : "predictions"
+								] })]
+							}), onSavePrediction && isUpcoming && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setPredictModal({
+									match,
+									tab: "edit"
+								}),
+								className: "inline-flex min-h-[28px] items-center rounded-lg border border-[#A855F7]/50 bg-[#A855F7]/20 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-purple-100 transition hover:bg-[#A855F7] hover:text-white",
+								children: savedPred ? "Edit" : "Predict"
+							})]
+						})]
+					});
+				})(),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: `flex items-center justify-between gap-2 border-t border-[#34245C]/70 bg-black/25 ${isCompact ? "px-3.5 py-2" : "px-4 py-2.5"}`,
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -63910,7 +65917,16 @@ function RustSportsView({ category, tag, query, matches, standings, loading, err
 					className: "grid grid-cols-1 gap-3.5 md:grid-cols-2",
 					children: regularMatches.map(renderMatchCard)
 				})]
-			})] })
+			})] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MatchPredictionModal, {
+				match: predictModal?.match ?? null,
+				initialTab: predictModal?.tab ?? "circle",
+				savedPrediction: predictModal ? predictions[makeSafeDocId("m", predictModal.match.id)] : void 0,
+				friendPredictions: predictModal ? friendPredsByMatchId[makeSafeDocId("m", predictModal.match.id)] || [] : [],
+				canPredict: Boolean(onSavePrediction),
+				onSavePrediction,
+				onClose: () => setPredictModal(null)
+			})
 		]
 	});
 }
@@ -98595,7 +100611,7 @@ function formatTime(seconds) {
 	if (hrs > 0) return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 	return `${mins}:${String(secs).padStart(2, "0")}`;
 }
-function VideoTheater({ video, useRelay, theaterGlow = true, defaultPlaybackRate = 1, allowAutoFallback = false, onToggleRelay, onRelaySessionBind, onRelaySessionEnd, onOpenCast, onVideoElementReady }) {
+function VideoTheater({ video, useRelay, theaterGlow = true, defaultPlaybackRate = 1, allowAutoFallback = false, onToggleRelay, onRelaySessionBind, onRelaySessionEnd, onOpenCast, onVideoElementReady, onOpenWatchParty, onMinimizeToMini, initialTime = 0, onProgressUpdate, partySync, partySeekCommand, onPartyEvent }) {
 	const safeDefaultRate = Number.isFinite(defaultPlaybackRate) && defaultPlaybackRate > 0 ? defaultPlaybackRate : 1;
 	const containerRef = (0, import_react.useRef)(null);
 	const stageRef = (0, import_react.useRef)(null);
@@ -98638,6 +100654,91 @@ function VideoTheater({ video, useRelay, theaterGlow = true, defaultPlaybackRate
 	const nativeRelaySupported = hasNativeStreamRelay();
 	const [nativeRelayUrl, setNativeRelayUrl] = (0, import_react.useState)(null);
 	const [nativeRelayFailed, setNativeRelayFailed] = (0, import_react.useState)(false);
+	const isRemoteSyncRef = (0, import_react.useRef)(false);
+	const lastAppliedSyncVersionRef = (0, import_react.useRef)(0);
+	const appliedInitialTimeRef = (0, import_react.useRef)(false);
+	const lastProgressReportRef = (0, import_react.useRef)(0);
+	const [ambientRgb, setAmbientRgb] = (0, import_react.useState)(null);
+	const ambientCanvasRef = (0, import_react.useRef)(null);
+	(0, import_react.useEffect)(() => {
+		appliedInitialTimeRef.current = false;
+	}, [video.url, initialTime]);
+	(0, import_react.useEffect)(() => {
+		if (!theaterGlow || !isPlaying || isStageFullscreen) return;
+		const sampleFrame = () => {
+			const el = videoRef.current;
+			if (!el || el.paused || el.readyState < 2) return;
+			try {
+				if (!ambientCanvasRef.current) {
+					const c = document.createElement("canvas");
+					c.width = 16;
+					c.height = 9;
+					ambientCanvasRef.current = c;
+				}
+				const ctx = ambientCanvasRef.current.getContext("2d", { willReadFrequently: true });
+				if (!ctx) return;
+				ctx.drawImage(el, 0, 0, 16, 9);
+				const data = ctx.getImageData(0, 0, 16, 9).data;
+				let r = 0;
+				let g = 0;
+				let b = 0;
+				let count = 0;
+				for (let i = 0; i < data.length; i += 4) {
+					r += data[i];
+					g += data[i + 1];
+					b += data[i + 2];
+					count += 1;
+				}
+				if (count > 0) {
+					const avgR = Math.min(255, Math.round(r / count * 1.15));
+					const avgG = Math.min(255, Math.round(g / count * 1.15));
+					const avgB = Math.min(255, Math.round(b / count * 1.15));
+					setAmbientRgb(`${avgR}, ${avgG}, ${avgB}`);
+				}
+			} catch {
+				setAmbientRgb(null);
+			}
+		};
+		const timer = window.setInterval(sampleFrame, 1400);
+		return () => window.clearInterval(timer);
+	}, [
+		theaterGlow,
+		isPlaying,
+		isStageFullscreen
+	]);
+	(0, import_react.useEffect)(() => {
+		if (!partySync) return;
+		if (partySync.syncVersion === lastAppliedSyncVersionRef.current) return;
+		lastAppliedSyncVersionRef.current = partySync.syncVersion;
+		const el = videoRef.current;
+		if (!el) return;
+		isRemoteSyncRef.current = true;
+		const drift = Math.abs(el.currentTime - partySync.playbackTime);
+		if (Number.isFinite(partySync.playbackTime) && drift > 2.2) {
+			el.currentTime = Math.max(0, partySync.playbackTime);
+			setCurrentTime(el.currentTime);
+		}
+		if (partySync.isPlaying && el.paused) el.play().catch(() => {});
+		else if (!partySync.isPlaying && !el.paused) el.pause();
+		window.setTimeout(() => {
+			isRemoteSyncRef.current = false;
+		}, 350);
+	}, [
+		partySync?.syncVersion,
+		partySync?.isPlaying,
+		partySync?.playbackTime
+	]);
+	(0, import_react.useEffect)(() => {
+		if (!partySeekCommand) return;
+		const el = videoRef.current;
+		if (!el) return;
+		isRemoteSyncRef.current = true;
+		el.currentTime = Math.max(0, partySeekCommand.time);
+		setCurrentTime(el.currentTime);
+		window.setTimeout(() => {
+			isRemoteSyncRef.current = false;
+		}, 300);
+	}, [partySeekCommand?.nonce]);
 	const isUsingNativeDirect = nativeRelaySupported && !useRelay && !autoFallbackUsed;
 	const activeSourceUrl = useRelay || autoFallbackUsed ? video.proxyUrl : nativeRelaySupported ? nativeRelayUrl || "" : video.url;
 	const clearHideTimer = (0, import_react.useCallback)(() => {
@@ -98773,6 +100874,7 @@ function VideoTheater({ video, useRelay, theaterGlow = true, defaultPlaybackRate
 			const hls = new Hls({
 				enableWorker: true,
 				lowLatencyMode: false,
+				startPosition: initialTime > 1 ? initialTime : -1,
 				maxBufferLength: 30,
 				maxMaxBufferLength: 60,
 				backBufferLength: 30,
@@ -99308,51 +101410,68 @@ function VideoTheater({ video, useRelay, theaterGlow = true, defaultPlaybackRate
 	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 		ref: containerRef,
-		className: isStageFullscreen ? "bg-black" : "overflow-hidden rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] transition-shadow",
-		style: !isStageFullscreen && theaterGlow ? { boxShadow: "0 0 30px var(--sv-accent-soft)" } : void 0,
+		className: isStageFullscreen ? "bg-black" : "overflow-hidden rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/95 shadow-lg backdrop-blur-sm transition-shadow",
+		style: !isStageFullscreen && theaterGlow ? {
+			boxShadow: ambientRgb ? `0 0 42px -4px rgba(${ambientRgb}, 0.52), 0 0 90px -24px rgba(${ambientRgb}, 0.35)` : "0 0 32px var(--sv-accent-soft)",
+			transition: "box-shadow 900ms ease"
+		} : void 0,
 		"aria-label": "Ad-free video player",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-col gap-3 border-b border-[var(--sv-border)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between",
+				className: "flex flex-col gap-2.5 border-b border-[var(--sv-border)]/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "min-w-0 flex-1",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 						className: "truncate font-display text-base font-semibold text-[var(--sv-text)] sm:text-lg",
 						children: video.title
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--sv-muted)]",
+						className: "mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-[var(--sv-muted)]",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "font-mono uppercase text-[var(--sv-accent)]",
 								children: video.format
 							}),
-							video.qualityLabel && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "font-mono text-[var(--sv-text)]",
+							video.qualityLabel && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"aria-hidden": "true",
+								children: "·"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "font-mono text-[var(--sv-text)]/80",
 								children: video.qualityLabel
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "inline-flex items-center gap-1 whitespace-nowrap text-emerald-500",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: useRelay || autoFallbackUsed ? "Ad-Free Server Relay" : isUsingNativeDirect ? "Direct Device Stream" : "Direct Clean Stream" })]
-							})
+							})] }),
+							(useRelay || autoFallbackUsed) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								"aria-hidden": "true",
+								children: "·"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "inline-flex items-center gap-1 whitespace-nowrap text-emerald-400",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, { className: "h-3 w-3 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Relay" })]
+							})] })
 						]
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex min-w-0 flex-wrap items-center gap-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: () => {
-							if (!useRelay && autoFallbackUsed) setAutoFallbackUsed(false);
-							onToggleRelay(video.url);
-						},
-						className: "rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3 py-1.5 text-xs font-medium whitespace-nowrap text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]",
-						title: useRelay || autoFallbackUsed ? "Switch back to Direct mode" : "Switch to Server Relay (owner or 1-time code required)",
-						children: useRelay || autoFallbackUsed ? "Mode: Relay" : "Mode: Direct"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						type: "button",
-						onClick: () => onOpenCast(videoRef.current),
-						className: "inline-flex items-center gap-1.5 rounded-lg bg-[var(--sv-accent)] px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tv, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Cast to TV" })]
-					})]
+					className: "flex min-w-0 shrink-0 items-center gap-2",
+					children: [
+						onMinimizeToMini && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => onMinimizeToMini(currentTime),
+							className: "inline-flex items-center justify-center rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] p-2 text-[var(--sv-muted)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)] active:scale-[0.97]",
+							title: "Minimize to floating mini-player",
+							"aria-label": "Minimize to mini-player",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Minimize2, { className: "h-3.5 w-3.5" })
+						}),
+						onOpenWatchParty && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: onOpenWatchParty,
+							className: "inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3 py-2 text-xs font-semibold whitespace-nowrap text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)] active:scale-[0.97]",
+							title: "Watch together with friends",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "h-3.5 w-3.5 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Party" })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => onOpenCast(videoRef.current),
+							className: "inline-flex items-center gap-1.5 rounded-xl bg-[var(--sv-accent)] px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tv, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Cast" })]
+						})
+					]
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -99369,20 +101488,64 @@ function VideoTheater({ video, useRelay, theaterGlow = true, defaultPlaybackRate
 						playsInline: true,
 						controls: isNativeVideoFullscreen,
 						preload: "metadata",
-						onPlay: () => setIsPlaying(true),
-						onPlaying: () => {
+						onPlay: (e) => {
+							setIsPlaying(true);
+							if (onPartyEvent) onPartyEvent({
+								isPlaying: true,
+								currentTime: e.currentTarget.currentTime,
+								state: "watching",
+								force: !isRemoteSyncRef.current
+							});
+						},
+						onPlaying: (e) => {
 							setIsPlaying(true);
 							setIsBuffering(false);
 							setLoadError(null);
+							if (onPartyEvent) onPartyEvent({
+								isPlaying: true,
+								currentTime: e.currentTarget.currentTime,
+								state: "watching"
+							});
 						},
-						onCanPlay: () => setIsBuffering(false),
-						onWaiting: () => setIsBuffering(true),
+						onCanPlay: (e) => {
+							setIsBuffering(false);
+							const d = e.currentTarget.duration || 0;
+							if (!appliedInitialTimeRef.current && initialTime > 1 && (!d || initialTime < d - 2)) {
+								appliedInitialTimeRef.current = true;
+								try {
+									e.currentTarget.currentTime = initialTime;
+									setCurrentTime(initialTime);
+								} catch {}
+							}
+						},
+						onWaiting: (e) => {
+							setIsBuffering(true);
+							if (onPartyEvent) onPartyEvent({
+								isPlaying: !e.currentTarget.paused,
+								currentTime: e.currentTarget.currentTime,
+								state: "buffering"
+							});
+						},
 						onStalled: () => {
 							if (isPlaying) setIsBuffering(true);
 						},
-						onPause: () => {
+						onPause: (e) => {
 							setIsPlaying(false);
 							setIsBuffering(false);
+							if (onPartyEvent) onPartyEvent({
+								isPlaying: false,
+								currentTime: e.currentTarget.currentTime,
+								state: "paused",
+								force: !isRemoteSyncRef.current
+							});
+						},
+						onSeeked: (e) => {
+							if (onPartyEvent && !isRemoteSyncRef.current) onPartyEvent({
+								isPlaying: !e.currentTarget.paused,
+								currentTime: e.currentTarget.currentTime,
+								state: e.currentTarget.paused ? "paused" : "watching",
+								force: true
+							});
 						},
 						onEnded: () => {
 							setIsPlaying(false);
@@ -99392,10 +101555,36 @@ function VideoTheater({ video, useRelay, theaterGlow = true, defaultPlaybackRate
 							setIsPlaying(false);
 							setIsBuffering(false);
 						},
-						onTimeUpdate: (e) => setCurrentTime(e.currentTarget.currentTime),
+						onTimeUpdate: (e) => {
+							const t = e.currentTarget.currentTime;
+							const d = e.currentTarget.duration || 0;
+							setCurrentTime(t);
+							if (onProgressUpdate) {
+								const now = Date.now();
+								if (now - lastProgressReportRef.current > 3e3) {
+									lastProgressReportRef.current = now;
+									onProgressUpdate(t, d);
+								}
+							}
+							if (onPartyEvent) onPartyEvent({
+								isPlaying: !e.currentTarget.paused,
+								currentTime: t,
+								state: e.currentTarget.paused ? "paused" : "watching"
+							});
+						},
 						onLoadedMetadata: (e) => {
-							setDuration(e.currentTarget.duration || 0);
+							const d = e.currentTarget.duration || 0;
+							setDuration(d);
 							e.currentTarget.playbackRate = safeDefaultRate;
+							if (!appliedInitialTimeRef.current && initialTime > 1 && (!d || initialTime < d - 2)) {
+								appliedInitialTimeRef.current = true;
+								try {
+									e.currentTarget.currentTime = initialTime;
+									setCurrentTime(initialTime);
+								} catch {
+									appliedInitialTimeRef.current = false;
+								}
+							}
 						},
 						onDurationChange: (e) => setDuration(e.currentTarget.duration || 0),
 						onError: handleNativeError,
@@ -100132,8 +102321,12 @@ function buildDirectStreamVideo(stream, rawUrl) {
 		host
 	};
 }
-function BrowseSection({ useRelay, theaterGlow, defaultPlaybackRate, onToggleRelay, onRelaySessionBind, onRelaySessionEnd, onOpenCast, onVideoElementReady, onRecordHistory, onOpenInExtractor, onOpenHistory, onShareMovieToChat, favoriteTeams, onToggleFavoriteTeam, favoriteLeagues, onToggleFavoriteLeague, favoritePlayers, onToggleFavoritePlayer, rustPreferences, onUpdateRustPreferences, browserPermission, onRequestBrowserPermission, onSendTestNotification, externalPlayRequest, onConsumeExternalPlayRequest, externalRustMatchRequest, onConsumeExternalRustMatchRequest }) {
+function BrowseSection({ useRelay, theaterGlow, defaultPlaybackRate, onToggleRelay, onRelaySessionBind, onRelaySessionEnd, onOpenCast, onVideoElementReady, onRecordHistory, onOpenInExtractor, onOpenHistory, onShareMovieToChat, onStartWatchParty, favoriteTeams, onToggleFavoriteTeam, favoriteLeagues, onToggleFavoriteLeague, favoritePlayers, onToggleFavoritePlayer, rustPreferences, onUpdateRustPreferences, browserPermission, onRequestBrowserPermission, onSendTestNotification, externalPlayRequest, onConsumeExternalPlayRequest, externalRustMatchRequest, onConsumeExternalRustMatchRequest, resumeItems = [], onResumeItem, onDismissResume, watchLaterUrls, onToggleWatchLater, onMinimizeToMini, onProgressUpdate, initialResumeTime = 0, onNowWatchingChange, predictions = {}, friendPredictions = [], onSavePrediction, history = [], watchLaterTitles = [] }) {
 	const [source, setSource] = (0, import_react.useState)("horizon");
+	const [spinOpen, setSpinOpen] = (0, import_react.useState)(false);
+	const [hypeBanner, setHypeBanner] = (0, import_react.useState)(null);
+	const prevScoresRef = (0, import_react.useRef)(/* @__PURE__ */ new Map());
+	const hypeTimerRef = (0, import_react.useRef)(null);
 	const [activeFilter, setActiveFilter] = (0, import_react.useState)(DEFAULT_FILTER);
 	const [searchInput, setSearchInput] = (0, import_react.useState)("");
 	const [activeQuery, setActiveQuery] = (0, import_react.useState)("");
@@ -100170,11 +102363,16 @@ function BrowseSection({ useRelay, theaterGlow, defaultPlaybackRate, onToggleRel
 	const [rustLiveCheckedAt, setRustLiveCheckedAt] = (0, import_react.useState)(null);
 	const inspectSeqRef = (0, import_react.useRef)(0);
 	const inspectAbortRef = (0, import_react.useRef)(null);
+	const inspectCacheRef = (0, import_react.useRef)(/* @__PURE__ */ new Map());
+	const [activeResumeTime, setActiveResumeTime] = (0, import_react.useState)(initialResumeTime);
 	const catalogSeqRef = (0, import_react.useRef)(0);
 	const rustLiveSeqRef = (0, import_react.useRef)(0);
 	const sourceRef = (0, import_react.useRef)(source);
 	const lastPlayNonceRef = (0, import_react.useRef)(null);
 	const lastMatchNonceRef = (0, import_react.useRef)(null);
+	(0, import_react.useEffect)(() => {
+		setActiveResumeTime(initialResumeTime);
+	}, [initialResumeTime]);
 	(0, import_react.useEffect)(() => {
 		sourceRef.current = source;
 	}, [source]);
@@ -100190,7 +102388,8 @@ function BrowseSection({ useRelay, theaterGlow, defaultPlaybackRate, onToggleRel
 		setInspectError(null);
 		setSelectedTitle(null);
 		onVideoElementReady(null);
-	}, [onVideoElementReady]);
+		onNowWatchingChange?.(null);
+	}, [onVideoElementReady, onNowWatchingChange]);
 	const closeRustPlayer = (0, import_react.useCallback)(() => {
 		rustLiveSeqRef.current += 1;
 		setSelectedMatch(null);
@@ -100200,7 +102399,8 @@ function BrowseSection({ useRelay, theaterGlow, defaultPlaybackRate, onToggleRel
 		setRustLiveLoading(false);
 		setUseBackupStream(false);
 		onVideoElementReady(null);
-	}, [onVideoElementReady]);
+		onNowWatchingChange?.(null);
+	}, [onVideoElementReady, onNowWatchingChange]);
 	(0, import_react.useEffect)(() => {
 		return () => {
 			inspectSeqRef.current += 1;
@@ -100210,8 +102410,70 @@ function BrowseSection({ useRelay, theaterGlow, defaultPlaybackRate, onToggleRel
 				inspectAbortRef.current.abort();
 				inspectAbortRef.current = null;
 			}
+			if (hypeTimerRef.current !== null) window.clearTimeout(hypeTimerRef.current);
 		};
 	}, []);
+	(0, import_react.useEffect)(() => {
+		if (source !== "rust" || !catalog?.sportsMatches?.length) return;
+		const favNames = [...favoriteTeams.map((t) => t.name), ...favoritePlayers.map((p) => p.clubName).filter((c) => Boolean(c))];
+		if (favNames.length === 0) return;
+		const prevMap = prevScoresRef.current;
+		for (const m of catalog.sportsMatches) {
+			if (typeof m.homeScore !== "number" || typeof m.awayScore !== "number") continue;
+			const key = `${m.homeScore}-${m.awayScore}`;
+			const prevKey = prevMap.get(m.id);
+			prevMap.set(m.id, key);
+			if (!prevKey || prevKey === key || m.status !== "live") continue;
+			if (!favNames.some((name) => doesFavoriteTeamMatch(name, m.homeTeam) || doesFavoriteTeamMatch(name, m.awayTeam))) continue;
+			const [prevH, prevA] = prevKey.split("-").map(Number);
+			if (m.homeScore > prevH || m.awayScore > prevA) {
+				playGoalHypeChime();
+				setHypeBanner({
+					id: `${m.id}_${key}`,
+					homeTeam: m.homeTeam,
+					awayTeam: m.awayTeam,
+					homeScore: m.homeScore,
+					awayScore: m.awayScore,
+					competition: m.competition
+				});
+				if (hypeTimerRef.current !== null) window.clearTimeout(hypeTimerRef.current);
+				hypeTimerRef.current = window.setTimeout(() => setHypeBanner(null), 6500);
+			}
+		}
+	}, [
+		source,
+		catalog?.sportsMatches,
+		favoriteTeams,
+		favoritePlayers
+	]);
+	(0, import_react.useEffect)(() => {
+		if (activeVideo && inspectData) onNowWatchingChange?.({
+			title: inspectData.pageTitle || selectedTitle || activeVideo.title,
+			source: selectedSource,
+			pageUrl: inspectData.finalUrl,
+			posterUrl: activeVideo.posterUrl,
+			isPlaying: true
+		});
+		else if (selectedMatch) {
+			const currentRustUrl = activeRustStream ? useBackupStream && activeRustStream.backupUrl ? activeRustStream.backupUrl : activeRustStream.url : "";
+			onNowWatchingChange?.({
+				title: `${selectedMatch.homeTeam} vs ${selectedMatch.awayTeam}`,
+				source: "rust",
+				pageUrl: currentRustUrl || selectedMatch.watchUrl || "",
+				posterUrl: selectedMatch.competitionLogo || selectedMatch.homeLogo,
+				isPlaying: true
+			});
+		}
+	}, [
+		activeVideo,
+		inspectData,
+		selectedMatch,
+		activeRustStream,
+		useBackupStream,
+		selectedSource,
+		selectedTitle,
+		onNowWatchingChange
+	]);
 	const availableTeams = (0, import_react.useMemo)(() => {
 		const map = /* @__PURE__ */ new Map();
 		for (const league of catalog?.sportsStandings || []) for (const row of league.rows) {
@@ -100369,13 +102631,25 @@ function BrowseSection({ useRelay, theaterGlow, defaultPlaybackRate, onToggleRel
 		setDrawerOpen(false);
 		if (source === "rust" && nextFilter.category === "live") refreshRustLiveFeeds(null, false);
 	};
-	const loadPlayablePage = (0, import_react.useCallback)(async (targetUrl, displayTitle, sourceOrigin, posterOverride) => {
+	const loadPlayablePage = (0, import_react.useCallback)(async (targetUrl, displayTitle, sourceOrigin, posterOverride, resumeAt) => {
 		const origin = sourceOrigin || sourceRef.current;
 		const reqId = ++inspectSeqRef.current;
 		if (inspectAbortRef.current) inspectAbortRef.current.abort();
 		const controller = new AbortController();
 		inspectAbortRef.current = controller;
+		if (typeof resumeAt === "number") setActiveResumeTime(resumeAt > 1 ? resumeAt : 0);
 		closeRustPlayer();
+		const cached = inspectCacheRef.current.get(targetUrl);
+		if (cached && Date.now() - cached.cachedAt < 18e5) {
+			setInspectError(null);
+			setInspectLoading(false);
+			setSelectedSource(origin);
+			setInspectData(cached.data);
+			setSelectedTitle(cached.data.pageTitle || displayTitle || "Stream");
+			setActiveVideo(cached.data.videos[0] || null);
+			onRecordHistory(cached.data, origin, posterOverride);
+			return;
+		}
 		setInspectData(null);
 		setActiveVideo(null);
 		setSelectedTitle(displayTitle || "Loading stream…");
@@ -100390,6 +102664,14 @@ function BrowseSection({ useRelay, theaterGlow, defaultPlaybackRate, onToggleRel
 				signal: controller.signal
 			}, "Could not load video stream.");
 			if (controller.signal.aborted || inspectSeqRef.current !== reqId) return;
+			inspectCacheRef.current.set(targetUrl, {
+				data: payload,
+				cachedAt: Date.now()
+			});
+			if (payload.finalUrl) inspectCacheRef.current.set(payload.finalUrl, {
+				data: payload,
+				cachedAt: Date.now()
+			});
 			setInspectData(payload);
 			setSelectedTitle(payload.pageTitle || displayTitle || "Stream");
 			setActiveVideo(payload.videos[0] || null);
@@ -100412,7 +102694,7 @@ function BrowseSection({ useRelay, theaterGlow, defaultPlaybackRate, onToggleRel
 		const reqSource = externalPlayRequest.source || "horizon";
 		setSource(reqSource);
 		setOpenAccordion(reqSource === "rust" ? "favorites" : "categories");
-		loadPlayablePage(externalPlayRequest.url, externalPlayRequest.title, reqSource, externalPlayRequest.posterUrl);
+		loadPlayablePage(externalPlayRequest.url, externalPlayRequest.title, reqSource, externalPlayRequest.posterUrl, typeof externalPlayRequest.resumeTime === "number" ? externalPlayRequest.resumeTime : void 0);
 		onConsumeExternalPlayRequest?.();
 		window.scrollTo({
 			top: 0,
@@ -100424,7 +102706,7 @@ function BrowseSection({ useRelay, theaterGlow, defaultPlaybackRate, onToggleRel
 		onConsumeExternalPlayRequest
 	]);
 	const handleSelectItem = (item) => {
-		loadPlayablePage(item.pageUrl, item.title, item.source, item.posterUrl);
+		loadPlayablePage(item.pageUrl, item.title, item.source, item.posterUrl, 0);
 		window.scrollTo({
 			top: 0,
 			behavior: "smooth"
@@ -100484,1300 +102766,1491 @@ function BrowseSection({ useRelay, theaterGlow, defaultPlaybackRate, onToggleRel
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		style: sourceStyle,
 		className: "relative space-y-5 text-[var(--sv-text)]",
-		children: [isRust && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			"aria-hidden": "true",
-			className: "pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0B0714]",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-					src: "/assets/aistudio/1d9737dfa75f8e6dfb4ca328951cc6a8_d9ee81b9.jpg",
-					alt: "",
-					className: "h-full w-full object-cover object-[center_16%] opacity-30 brightness-90 contrast-115 saturate-115"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "absolute inset-0",
-					style: { background: "radial-gradient(circle at 65% 22%, rgba(168, 85, 247, 0.34) 0%, rgba(76, 29, 149, 0.62) 45%, rgba(11, 7, 20, 0.94) 88%)" }
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "absolute inset-0",
-					style: { background: "linear-gradient(180deg, rgba(11, 7, 20, 0.65) 0%, rgba(20, 14, 36, 0.72) 50%, rgba(11, 7, 20, 0.96) 100%)" }
-				})
-			]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "relative space-y-5",
-			children: [
-				drawerOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "fixed inset-0 z-50 flex bg-black/75 backdrop-blur-xs",
-					onClick: () => setDrawerOpen(false),
-					role: "dialog",
-					"aria-modal": "true",
-					"aria-label": `${activeSourceName} navigation menu`,
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
-						style: sourceStyle,
-						className: "flex h-full w-72 max-w-[85vw] flex-col border-r border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-text)] shadow-2xl",
-						onClick: (e) => e.stopPropagation(),
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex items-center justify-between border-b border-[var(--sv-border)] px-4 py-3.5",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-2.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => setDrawerOpen(false),
-									className: "inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] text-[var(--sv-muted)] transition hover:text-[var(--sv-text)]",
-									"aria-label": "Close navigation menu",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-4 w-4" })
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "font-display text-lg font-extrabold tracking-tight uppercase",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[var(--sv-accent)]",
-										children: activeSourceName.slice(0, 2)
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[var(--sv-text)]",
-										children: activeSourceName.slice(2)
-									})]
-								})]
-							})
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex-1 space-y-1 overflow-y-auto px-3 py-4",
-							children: [
-								(isRust ? [
-									{
-										label: "All Matches",
-										icon: House,
-										filter: DEFAULT_FILTER
-									},
-									{
-										label: "Live Now",
-										icon: Radio,
-										filter: {
-											category: "live",
-											label: "Live Now"
-										}
-									},
-									{
-										label: "Featured",
-										icon: Trophy,
-										filter: {
-											category: "featured",
-											label: "Featured Matches"
-										}
-									},
-									{
-										label: "My League",
-										icon: Star,
-										filter: {
-											category: "my-league",
-											label: "My League"
-										}
-									}
-								] : [
-									{
-										label: "Home",
-										icon: House,
-										filter: DEFAULT_FILTER
-									},
-									{
-										label: "Latest",
-										icon: Clock,
-										filter: {
-											category: "latest",
-											label: "Latest Releases"
-										}
-									},
-									{
-										label: "Movies",
-										icon: Film,
-										filter: {
-											category: "movie",
-											label: "Movies"
-										}
-									},
-									{
-										label: "Series",
-										icon: Tv,
-										filter: {
-											category: "series",
-											label: "Series"
-										}
-									}
-								]).map((nav) => {
-									const Icon = nav.icon;
-									const active = !activeQuery && isFilterEqual(activeFilter, nav.filter);
-									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+		children: [
+			isRust && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"aria-hidden": "true",
+				className: "pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0B0714]",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+						src: "/assets/aistudio/1d9737dfa75f8e6dfb4ca328951cc6a8_d9ee81b9.jpg",
+						alt: "",
+						className: "h-full w-full object-cover object-[center_16%] opacity-30 brightness-90 contrast-115 saturate-115"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "absolute inset-0",
+						style: { background: "radial-gradient(circle at 65% 22%, rgba(168, 85, 247, 0.34) 0%, rgba(76, 29, 149, 0.62) 45%, rgba(11, 7, 20, 0.94) 88%)" }
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "absolute inset-0",
+						style: { background: "linear-gradient(180deg, rgba(11, 7, 20, 0.65) 0%, rgba(20, 14, 36, 0.72) 50%, rgba(11, 7, 20, 0.96) 100%)" }
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "relative space-y-5",
+				children: [
+					drawerOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "fixed inset-0 z-50 flex bg-black/75 backdrop-blur-xs",
+						onClick: () => setDrawerOpen(false),
+						role: "dialog",
+						"aria-modal": "true",
+						"aria-label": `${activeSourceName} navigation menu`,
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
+							style: sourceStyle,
+							className: "flex h-full w-72 max-w-[85vw] flex-col border-r border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-text)] shadow-2xl",
+							onClick: (e) => e.stopPropagation(),
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex items-center justify-between border-b border-[var(--sv-border)] px-4 py-3.5",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-2.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
-										onClick: () => applyFilter(nav.filter),
-										className: `flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${active ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]"}`,
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: nav.label })]
-									}, nav.label);
-								}),
-								onOpenHistory && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => {
-										setDrawerOpen(false);
-										onOpenHistory();
-									},
-									className: "flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[var(--sv-muted)] transition hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bookmark, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Watch History" })]
-								}),
-								isRust && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => {
-										setDrawerOpen(false);
-										setPrefsOpen(true);
-									},
-									className: "flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[var(--sv-muted)] transition hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersHorizontal, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Preferences" })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "my-3 border-t border-[var(--sv-border)]" }),
-								isRust ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "space-y-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "space-y-1",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										onClick: () => setDrawerOpen(false),
+										className: "inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] text-[var(--sv-muted)] transition hover:text-[var(--sv-text)]",
+										"aria-label": "Close navigation menu",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-4 w-4" })
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-display text-lg font-extrabold tracking-tight uppercase",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[var(--sv-accent)]",
+											children: activeSourceName.slice(0, 2)
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[var(--sv-text)]",
+											children: activeSourceName.slice(2)
+										})]
+									})]
+								})
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex-1 space-y-1 overflow-y-auto px-3 py-4",
+								children: [
+									(isRust ? [
+										{
+											label: "All Matches",
+											icon: House,
+											filter: DEFAULT_FILTER
+										},
+										{
+											label: "Live Now",
+											icon: Radio,
+											filter: {
+												category: "live",
+												label: "Live Now"
+											}
+										},
+										{
+											label: "Featured",
+											icon: Trophy,
+											filter: {
+												category: "featured",
+												label: "Featured Matches"
+											}
+										},
+										{
+											label: "My League",
+											icon: Star,
+											filter: {
+												category: "my-league",
+												label: "My League"
+											}
+										}
+									] : [
+										{
+											label: "Home",
+											icon: House,
+											filter: DEFAULT_FILTER
+										},
+										{
+											label: "Latest",
+											icon: Clock,
+											filter: {
+												category: "latest",
+												label: "Latest Releases"
+											}
+										},
+										{
+											label: "Movies",
+											icon: Film,
+											filter: {
+												category: "movie",
+												label: "Movies"
+											}
+										},
+										{
+											label: "Series",
+											icon: Tv,
+											filter: {
+												category: "series",
+												label: "Series"
+											}
+										}
+									]).map((nav) => {
+										const Icon = nav.icon;
+										const active = !activeQuery && isFilterEqual(activeFilter, nav.filter);
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
-											onClick: () => setOpenAccordion(openAccordion === "favorites" ? null : "favorites"),
-											className: "flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold tracking-wider text-[var(--sv-muted)] transition hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "flex items-center gap-2.5",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: "h-3.5 w-3.5 shrink-0 text-amber-300" }),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "FAVORITES" }),
-													totalFavoritesCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "rounded-full bg-amber-400/20 px-1.5 py-0.5 font-mono text-[9px] text-amber-300 tabular-nums",
-														children: totalFavoritesCount
-													})
-												]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: `h-3.5 w-3.5 transition-transform ${openAccordion === "favorites" ? "rotate-180" : ""}` })]
-										}), openAccordion === "favorites" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "space-y-2.5 px-2 pb-2",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "grid grid-cols-3 gap-1 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] p-0.5",
+											onClick: () => applyFilter(nav.filter),
+											className: `flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${active ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]"}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: nav.label })]
+										}, nav.label);
+									}),
+									onOpenHistory && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => {
+											setDrawerOpen(false);
+											onOpenHistory();
+										},
+										className: "flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[var(--sv-muted)] transition hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bookmark, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Watch History" })]
+									}),
+									isRust && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => {
+											setDrawerOpen(false);
+											setPrefsOpen(true);
+										},
+										className: "flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[var(--sv-muted)] transition hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersHorizontal, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Preferences" })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "my-3 border-t border-[var(--sv-border)]" }),
+									isRust ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "space-y-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => setOpenAccordion(openAccordion === "favorites" ? null : "favorites"),
+												className: "flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold tracking-wider text-[var(--sv-muted)] transition hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "flex items-center gap-2.5",
 													children: [
-														{
-															id: "teams",
-															label: "Teams",
-															count: favoriteTeams.length
-														},
-														{
-															id: "leagues",
-															label: "Leagues",
-															count: favoriteLeagues.length
-														},
-														{
-															id: "players",
-															label: "Players",
-															count: favoritePlayers.length
-														}
-													].map((tab) => {
-														const active = favTab === tab.id;
-														return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-															type: "button",
-															onClick: () => setFavTab(tab.id),
-															className: `rounded-md px-1.5 py-1.5 text-[11px] font-semibold transition ${active ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "text-[var(--sv-muted)] hover:text-white"}`,
-															children: [tab.label, tab.count > 0 ? ` (${tab.count})` : ""]
-														}, tab.id);
-													})
-												}),
-												favTab === "teams" && browserPermission === "default" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-													type: "button",
-													onClick: onRequestBrowserPermission,
-													className: "flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#A855F7] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#C084FC]",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Enable Kickoff Alerts" })]
-												}),
-												favTab === "teams" && browserPermission === "granted" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] text-emerald-300",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "h-3 w-3 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Match alerts enabled" })]
-												}),
-												favTab === "teams" && browserPermission === "denied" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-200",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellOff, { className: "h-3 w-3 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "In-app alerts only (notifications blocked)" })]
-												}),
-												favTab === "teams" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-													favoriteTeams.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														className: "flex flex-wrap gap-1.5",
-														children: favoriteTeams.map((team) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-															type: "button",
-															onClick: () => onToggleFavoriteTeam(team),
-															className: "inline-flex max-w-full items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-400/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 transition hover:bg-amber-400/25",
-															title: `Remove ${team.name}`,
-															children: [
-																team.logo && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-																	src: team.logo,
-																	alt: "",
-																	referrerPolicy: "no-referrer",
-																	className: "h-3.5 w-3.5 shrink-0 object-contain"
-																}),
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																	className: "truncate",
-																	children: team.name
-																}),
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3 shrink-0 opacity-80" })
-															]
-														}, team.name))
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "relative",
-														children: [
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 left-2.5 h-3 w-3 -translate-y-1/2 text-[var(--sv-muted)]" }),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																type: "text",
-																value: favTeamSearch,
-																onChange: (e) => setFavTeamSearch(e.target.value),
-																placeholder: "Search or add any team…",
-																"aria-label": "Search favorite teams",
-																className: "w-full rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] py-1.5 pr-7 pl-7 text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
-															}),
-															favTeamSearch && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																type: "button",
-																onClick: () => setFavTeamSearch(""),
-																className: "absolute top-1/2 right-2 -translate-y-1/2 text-[var(--sv-muted)] hover:text-white",
-																"aria-label": "Clear team search",
-																children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3" })
-															})
-														]
-													}),
-													favTeamSearch.trim().length >= 2 && !filteredFavoriteOptions.some((t) => t.name.toLowerCase() === favTeamSearch.trim().toLowerCase()) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-														type: "button",
-														onClick: () => {
-															onToggleFavoriteTeam({ name: favTeamSearch.trim() });
-															setFavTeamSearch("");
-														},
-														className: "flex w-full items-center gap-1.5 rounded-lg border border-dashed border-[#A855F7]/60 bg-[#A855F7]/10 px-2.5 py-1.5 text-left text-xs font-medium text-purple-200 transition hover:bg-[#A855F7]/20",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-															className: "truncate",
-															children: [
-																"Follow “",
-																favTeamSearch.trim(),
-																"”"
-															]
-														})]
-													}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: "h-3.5 w-3.5 shrink-0 text-amber-300" }),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "FAVORITES" }),
+														totalFavoritesCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "rounded-full bg-amber-400/20 px-1.5 py-0.5 font-mono text-[9px] text-amber-300 tabular-nums",
+															children: totalFavoritesCount
+														})
+													]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: `h-3.5 w-3.5 transition-transform ${openAccordion === "favorites" ? "rotate-180" : ""}` })]
+											}), openAccordion === "favorites" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "space-y-2.5 px-2 pb-2",
+												children: [
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														className: "max-h-48 space-y-0.5 overflow-y-auto pr-0.5",
-														children: filteredFavoriteOptions.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-															className: "px-2 py-2 text-[11px] text-[var(--sv-muted)]",
-															children: "No club matched. Type any name above to follow it."
-														}) : filteredFavoriteOptions.map((team) => {
-															const isFav = favoriteNameSet.has(team.name.toLowerCase());
+														className: "grid grid-cols-3 gap-1 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] p-0.5",
+														children: [
+															{
+																id: "teams",
+																label: "Teams",
+																count: favoriteTeams.length
+															},
+															{
+																id: "leagues",
+																label: "Leagues",
+																count: favoriteLeagues.length
+															},
+															{
+																id: "players",
+																label: "Players",
+																count: favoritePlayers.length
+															}
+														].map((tab) => {
+															const active = favTab === tab.id;
 															return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 																type: "button",
+																onClick: () => setFavTab(tab.id),
+																className: `rounded-md px-1.5 py-1.5 text-[11px] font-semibold transition ${active ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "text-[var(--sv-muted)] hover:text-white"}`,
+																children: [tab.label, tab.count > 0 ? ` (${tab.count})` : ""]
+															}, tab.id);
+														})
+													}),
+													favTab === "teams" && browserPermission === "default" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+														type: "button",
+														onClick: onRequestBrowserPermission,
+														className: "flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#A855F7] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#C084FC]",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Enable Kickoff Alerts" })]
+													}),
+													favTab === "teams" && browserPermission === "granted" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] text-emerald-300",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "h-3 w-3 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Match alerts enabled" })]
+													}),
+													favTab === "teams" && browserPermission === "denied" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-200",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellOff, { className: "h-3 w-3 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "In-app alerts only (notifications blocked)" })]
+													}),
+													favTab === "teams" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+														favoriteTeams.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "flex flex-wrap gap-1.5",
+															children: favoriteTeams.map((team) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+																type: "button",
 																onClick: () => onToggleFavoriteTeam(team),
-																className: `flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition ${isFav ? "bg-amber-400/15 text-amber-200" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-white"}`,
-																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																	className: "flex min-w-0 items-center gap-2",
-																	children: [team.logo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+																className: "inline-flex max-w-full items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-400/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 transition hover:bg-amber-400/25",
+																title: `Remove ${team.name}`,
+																children: [
+																	team.logo && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 																		src: team.logo,
 																		alt: "",
 																		referrerPolicy: "no-referrer",
-																		className: "h-4 w-4 shrink-0 object-contain"
-																	}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "h-3.5 w-3.5 shrink-0 opacity-60" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																		className: "min-w-0",
-																		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																			className: "block truncate font-medium",
-																			children: team.name
-																		}), team.league && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																			className: "block truncate text-[10px] opacity-65",
-																			children: team.league
-																		})]
-																	})]
-																}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `h-3.5 w-3.5 shrink-0 ${isFav ? "fill-amber-300 text-amber-300" : "opacity-40"}` })]
-															}, team.name);
-														})
-													})
-												] }),
-												favTab === "leagues" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-													favoriteLeagues.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														className: "flex flex-wrap gap-1.5",
-														children: favoriteLeagues.map((league) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+																		className: "h-3.5 w-3.5 shrink-0 object-contain"
+																	}),
+																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																		className: "truncate",
+																		children: team.name
+																	}),
+																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3 shrink-0 opacity-80" })
+																]
+															}, team.name))
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "relative",
+															children: [
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 left-2.5 h-3 w-3 -translate-y-1/2 text-[var(--sv-muted)]" }),
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+																	type: "text",
+																	value: favTeamSearch,
+																	onChange: (e) => setFavTeamSearch(e.target.value),
+																	placeholder: "Search or add any team…",
+																	"aria-label": "Search favorite teams",
+																	className: "w-full rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] py-1.5 pr-7 pl-7 text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
+																}),
+																favTeamSearch && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+																	type: "button",
+																	onClick: () => setFavTeamSearch(""),
+																	className: "absolute top-1/2 right-2 -translate-y-1/2 text-[var(--sv-muted)] hover:text-white",
+																	"aria-label": "Clear team search",
+																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3" })
+																})
+															]
+														}),
+														favTeamSearch.trim().length >= 2 && !filteredFavoriteOptions.some((t) => t.name.toLowerCase() === favTeamSearch.trim().toLowerCase()) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 															type: "button",
-															onClick: () => onToggleFavoriteLeague(league),
-															className: "inline-flex max-w-full items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-400/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 transition hover:bg-amber-400/25",
-															title: `Remove ${league.name}`,
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															onClick: () => {
+																onToggleFavoriteTeam({ name: favTeamSearch.trim() });
+																setFavTeamSearch("");
+															},
+															className: "flex w-full items-center gap-1.5 rounded-lg border border-dashed border-[#A855F7]/60 bg-[#A855F7]/10 px-2.5 py-1.5 text-left text-xs font-medium text-purple-200 transition hover:bg-[#A855F7]/20",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 																className: "truncate",
-																children: league.name
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3 shrink-0 opacity-80" })]
-														}, league.id))
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "relative",
-														children: [
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 left-2.5 h-3 w-3 -translate-y-1/2 text-[var(--sv-muted)]" }),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																type: "text",
-																value: favLeagueSearch,
-																onChange: (e) => setFavLeagueSearch(e.target.value),
-																placeholder: "Search leagues or cups…",
-																"aria-label": "Search favorite leagues",
-																className: "w-full rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] py-1.5 pr-7 pl-7 text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
-															}),
-															favLeagueSearch && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																type: "button",
-																onClick: () => setFavLeagueSearch(""),
-																className: "absolute top-1/2 right-2 -translate-y-1/2 text-[var(--sv-muted)] hover:text-white",
-																"aria-label": "Clear league search",
-																children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3" })
+																children: [
+																	"Follow “",
+																	favTeamSearch.trim(),
+																	"”"
+																]
+															})]
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "max-h-48 space-y-0.5 overflow-y-auto pr-0.5",
+															children: filteredFavoriteOptions.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+																className: "px-2 py-2 text-[11px] text-[var(--sv-muted)]",
+																children: "No club matched. Type any name above to follow it."
+															}) : filteredFavoriteOptions.map((team) => {
+																const isFav = favoriteNameSet.has(team.name.toLowerCase());
+																return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+																	type: "button",
+																	onClick: () => onToggleFavoriteTeam(team),
+																	className: `flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition ${isFav ? "bg-amber-400/15 text-amber-200" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-white"}`,
+																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+																		className: "flex min-w-0 items-center gap-2",
+																		children: [team.logo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+																			src: team.logo,
+																			alt: "",
+																			referrerPolicy: "no-referrer",
+																			className: "h-4 w-4 shrink-0 object-contain"
+																		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "h-3.5 w-3.5 shrink-0 opacity-60" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+																			className: "min-w-0",
+																			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																				className: "block truncate font-medium",
+																				children: team.name
+																			}), team.league && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																				className: "block truncate text-[10px] opacity-65",
+																				children: team.league
+																			})]
+																		})]
+																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `h-3.5 w-3.5 shrink-0 ${isFav ? "fill-amber-300 text-amber-300" : "opacity-40"}` })]
+																}, team.name);
 															})
-														]
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														className: "max-h-52 space-y-0.5 overflow-y-auto pr-0.5",
-														children: filteredFavoriteLeagues.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-															className: "px-2 py-2 text-[11px] text-[var(--sv-muted)]",
-															children: "No league matched your search."
-														}) : filteredFavoriteLeagues.map((league) => {
-															const isFav = favoriteLeagueIdSet.has(league.id);
-															return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																type: "button",
-																onClick: () => onToggleFavoriteLeague({
-																	id: league.id,
-																	name: league.name
-																}),
-																className: `flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition ${isFav ? "bg-amber-400/15 text-amber-200" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-white"}`,
-																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																	className: "flex min-w-0 items-center gap-2",
-																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "h-3.5 w-3.5 shrink-0 opacity-70" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																		className: "truncate font-medium",
-																		children: league.name
-																	})]
-																}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `h-3.5 w-3.5 shrink-0 ${isFav ? "fill-amber-300 text-amber-300" : "opacity-40"}` })]
-															}, league.id);
 														})
-													})
-												] }),
-												favTab === "players" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-													favoritePlayers.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														className: "flex flex-wrap gap-1.5",
-														children: favoritePlayers.map((player) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-															type: "button",
-															onClick: () => onToggleFavoritePlayer(player),
-															className: "inline-flex max-w-full items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-400/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 transition hover:bg-amber-400/25",
-															title: `Remove ${player.name}`,
-															children: [
-																player.photo && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-																	src: player.photo,
-																	alt: "",
-																	referrerPolicy: "no-referrer",
-																	className: "h-3.5 w-3.5 shrink-0 rounded-full object-cover"
-																}),
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																	className: "truncate",
-																	children: player.name
-																}),
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3 shrink-0 opacity-80" })
-															]
-														}, player.id || player.name))
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "relative",
-														children: [
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 left-2.5 h-3 w-3 -translate-y-1/2 text-[var(--sv-muted)]" }),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																type: "text",
-																value: favPlayerSearch,
-																onChange: (e) => setFavPlayerSearch(e.target.value),
-																placeholder: "Search players (e.g. Messi, Ronaldo)…",
-																"aria-label": "Search favorite players",
-																className: "w-full rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] py-1.5 pr-7 pl-7 text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
-															}),
-															favPlayerSearch && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													] }),
+													favTab === "leagues" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+														favoriteLeagues.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "flex flex-wrap gap-1.5",
+															children: favoriteLeagues.map((league) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 																type: "button",
-																onClick: () => setFavPlayerSearch(""),
-																className: "absolute top-1/2 right-2 -translate-y-1/2 text-[var(--sv-muted)] hover:text-white",
-																"aria-label": "Clear player search",
-																children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3" })
-															})
-														]
-													}),
-													playerSearching && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "flex items-center gap-2 px-2 py-2 text-[11px] text-[var(--sv-muted)]",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Searching players…" })]
-													}),
-													!playerSearching && playerSearchError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-														className: "px-2 py-1 text-[11px] text-amber-200/85",
-														children: playerSearchError
-													}),
-													!playerSearching && favPlayerSearch.trim().length < 2 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-														className: "px-2 py-1 text-[11px] text-[var(--sv-muted)]",
-														children: "Type a player name to follow their club matches in My League."
-													}),
-													!playerSearching && favPlayerSearch.trim().length >= 2 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														className: "max-h-52 space-y-0.5 overflow-y-auto pr-0.5",
-														children: playerResults.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-															className: "px-2 py-2 text-[11px] text-[var(--sv-muted)]",
+																onClick: () => onToggleFavoriteLeague(league),
+																className: "inline-flex max-w-full items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-400/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 transition hover:bg-amber-400/25",
+																title: `Remove ${league.name}`,
+																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	className: "truncate",
+																	children: league.name
+																}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3 shrink-0 opacity-80" })]
+															}, league.id))
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "relative",
 															children: [
-																"No footballers found for “",
-																favPlayerSearch.trim(),
-																"”."
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 left-2.5 h-3 w-3 -translate-y-1/2 text-[var(--sv-muted)]" }),
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+																	type: "text",
+																	value: favLeagueSearch,
+																	onChange: (e) => setFavLeagueSearch(e.target.value),
+																	placeholder: "Search leagues or cups…",
+																	"aria-label": "Search favorite leagues",
+																	className: "w-full rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] py-1.5 pr-7 pl-7 text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
+																}),
+																favLeagueSearch && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+																	type: "button",
+																	onClick: () => setFavLeagueSearch(""),
+																	className: "absolute top-1/2 right-2 -translate-y-1/2 text-[var(--sv-muted)] hover:text-white",
+																	"aria-label": "Clear league search",
+																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3" })
+																})
 															]
-														}) : playerResults.map((player) => {
-															const key = (player.id || player.name).toLowerCase();
-															const isFav = favoritePlayerKeySet.has(key);
-															return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "max-h-52 space-y-0.5 overflow-y-auto pr-0.5",
+															children: filteredFavoriteLeagues.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+																className: "px-2 py-2 text-[11px] text-[var(--sv-muted)]",
+																children: "No league matched your search."
+															}) : filteredFavoriteLeagues.map((league) => {
+																const isFav = favoriteLeagueIdSet.has(league.id);
+																return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+																	type: "button",
+																	onClick: () => onToggleFavoriteLeague({
+																		id: league.id,
+																		name: league.name
+																	}),
+																	className: `flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition ${isFav ? "bg-amber-400/15 text-amber-200" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-white"}`,
+																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+																		className: "flex min-w-0 items-center gap-2",
+																		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "h-3.5 w-3.5 shrink-0 opacity-70" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																			className: "truncate font-medium",
+																			children: league.name
+																		})]
+																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `h-3.5 w-3.5 shrink-0 ${isFav ? "fill-amber-300 text-amber-300" : "opacity-40"}` })]
+																}, league.id);
+															})
+														})
+													] }),
+													favTab === "players" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+														favoritePlayers.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "flex flex-wrap gap-1.5",
+															children: favoritePlayers.map((player) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 																type: "button",
 																onClick: () => onToggleFavoritePlayer(player),
-																className: `flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition ${isFav ? "bg-amber-400/15 text-amber-200" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-white"}`,
-																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																	className: "flex min-w-0 items-center gap-2",
-																	children: [player.photo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+																className: "inline-flex max-w-full items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-400/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 transition hover:bg-amber-400/25",
+																title: `Remove ${player.name}`,
+																children: [
+																	player.photo && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 																		src: player.photo,
 																		alt: "",
 																		referrerPolicy: "no-referrer",
-																		className: "h-6 w-6 shrink-0 rounded-full bg-black/40 object-cover"
-																	}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																		className: "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-purple-500/20 text-purple-200",
-																		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(User, { className: "h-3.5 w-3.5" })
-																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																		className: "min-w-0",
-																		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																			className: "block truncate font-medium",
-																			children: player.name
-																		}), player.clubName && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																			className: "block truncate text-[10px] opacity-65",
-																			children: player.clubName
+																		className: "h-3.5 w-3.5 shrink-0 rounded-full object-cover"
+																	}),
+																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																		className: "truncate",
+																		children: player.name
+																	}),
+																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3 shrink-0 opacity-80" })
+																]
+															}, player.id || player.name))
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "relative",
+															children: [
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 left-2.5 h-3 w-3 -translate-y-1/2 text-[var(--sv-muted)]" }),
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+																	type: "text",
+																	value: favPlayerSearch,
+																	onChange: (e) => setFavPlayerSearch(e.target.value),
+																	placeholder: "Search players (e.g. Messi, Ronaldo)…",
+																	"aria-label": "Search favorite players",
+																	className: "w-full rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] py-1.5 pr-7 pl-7 text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
+																}),
+																favPlayerSearch && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+																	type: "button",
+																	onClick: () => setFavPlayerSearch(""),
+																	className: "absolute top-1/2 right-2 -translate-y-1/2 text-[var(--sv-muted)] hover:text-white",
+																	"aria-label": "Clear player search",
+																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3" })
+																})
+															]
+														}),
+														playerSearching && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "flex items-center gap-2 px-2 py-2 text-[11px] text-[var(--sv-muted)]",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Searching players…" })]
+														}),
+														!playerSearching && playerSearchError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+															className: "px-2 py-1 text-[11px] text-amber-200/85",
+															children: playerSearchError
+														}),
+														!playerSearching && favPlayerSearch.trim().length < 2 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+															className: "px-2 py-1 text-[11px] text-[var(--sv-muted)]",
+															children: "Type a player name to follow their club matches in My League."
+														}),
+														!playerSearching && favPlayerSearch.trim().length >= 2 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "max-h-52 space-y-0.5 overflow-y-auto pr-0.5",
+															children: playerResults.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+																className: "px-2 py-2 text-[11px] text-[var(--sv-muted)]",
+																children: [
+																	"No footballers found for “",
+																	favPlayerSearch.trim(),
+																	"”."
+																]
+															}) : playerResults.map((player) => {
+																const key = (player.id || player.name).toLowerCase();
+																const isFav = favoritePlayerKeySet.has(key);
+																return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+																	type: "button",
+																	onClick: () => onToggleFavoritePlayer(player),
+																	className: `flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition ${isFav ? "bg-amber-400/15 text-amber-200" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-white"}`,
+																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+																		className: "flex min-w-0 items-center gap-2",
+																		children: [player.photo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+																			src: player.photo,
+																			alt: "",
+																			referrerPolicy: "no-referrer",
+																			className: "h-6 w-6 shrink-0 rounded-full bg-black/40 object-cover"
+																		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																			className: "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-purple-500/20 text-purple-200",
+																			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(User, { className: "h-3.5 w-3.5" })
+																		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+																			className: "min-w-0",
+																			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																				className: "block truncate font-medium",
+																				children: player.name
+																			}), player.clubName && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																				className: "block truncate text-[10px] opacity-65",
+																				children: player.clubName
+																			})]
 																		})]
-																	})]
-																}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `h-3.5 w-3.5 shrink-0 ${isFav ? "fill-amber-300 text-amber-300" : "opacity-40"}` })]
-															}, player.id || player.name);
+																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `h-3.5 w-3.5 shrink-0 ${isFav ? "fill-amber-300 text-amber-300" : "opacity-40"}` })]
+																}, player.id || player.name);
+															})
 														})
-													})
-												] })
-											]
+													] })
+												]
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "space-y-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => setOpenAccordion(openAccordion === "leagues" ? null : "leagues"),
+												className: "flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold tracking-wider text-[var(--sv-muted)] transition hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "flex items-center gap-2.5",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "LEAGUES" })]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: `h-3.5 w-3.5 transition-transform ${openAccordion === "leagues" ? "rotate-180" : ""}` })]
+											}), openAccordion === "leagues" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "grid grid-cols-1 gap-1 px-2 pb-2",
+												children: RUST_LEAGUE_CHIPS.map((league) => {
+													const isCurrent = !activeQuery && isFilterEqual(activeFilter, league.filter);
+													return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														onClick: () => applyFilter(league.filter),
+														className: `truncate rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition ${isCurrent ? "bg-[var(--sv-accent-soft)] text-[var(--sv-accent)]" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]"}`,
+														children: league.label
+													}, league.id);
+												})
+											})]
 										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "space-y-1",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => setOpenAccordion(openAccordion === "leagues" ? null : "leagues"),
-											className: "flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold tracking-wider text-[var(--sv-muted)] transition hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "flex items-center gap-2.5",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "LEAGUES" })]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: `h-3.5 w-3.5 transition-transform ${openAccordion === "leagues" ? "rotate-180" : ""}` })]
-										}), openAccordion === "leagues" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "grid grid-cols-1 gap-1 px-2 pb-2",
-											children: RUST_LEAGUE_CHIPS.map((league) => {
-												const isCurrent = !activeQuery && isFilterEqual(activeFilter, league.filter);
-												return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-													type: "button",
-													onClick: () => applyFilter(league.filter),
-													className: `truncate rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition ${isCurrent ? "bg-[var(--sv-accent-soft)] text-[var(--sv-accent)]" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]"}`,
-													children: league.label
-												}, league.id);
-											})
-										})]
-									})]
-								}) : DRAWER_ACCORDIONS.map((group) => {
-									const Icon = group.icon;
-									const expanded = openAccordion === group.id;
-									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "space-y-1",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => setOpenAccordion(expanded ? null : group.id),
-											className: "flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold tracking-wider text-[var(--sv-muted)] transition hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "flex items-center gap-2.5",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: group.title })]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: `h-3.5 w-3.5 transition-transform ${expanded ? "rotate-180" : ""}` })]
-										}), expanded && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "grid grid-cols-2 gap-1 px-2 pb-2",
-											children: group.items.map((item) => {
-												const isCurrent = !activeQuery && isFilterEqual(activeFilter, item.filter);
-												return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-													type: "button",
-													onClick: () => applyFilter(item.filter),
-													className: `truncate rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition ${isCurrent ? "bg-[var(--sv-accent-soft)] text-[var(--sv-accent)]" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]"}`,
-													children: item.label
-												}, item.id);
-											})
-										})]
-									}, group.id);
-								})
-							]
-						})]
-					})
-				}),
-				selectedMatch && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-					className: "overflow-hidden rounded-2xl border border-[#5B36A8]/80 bg-[#140E24]/95 p-4 shadow-xl shadow-purple-950/40 sm:p-5",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mb-3 flex flex-wrap items-start justify-between gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "min-w-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center gap-2 text-xs font-semibold text-purple-300",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Radio, { className: "h-3.5 w-3.5 text-[#A855F7]" }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Rust Live" }),
-										selectedMatch.competition && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											"aria-hidden": "true",
-											children: "·"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-purple-200/80",
-											children: selectedMatch.competition
-										})] }),
-										selectedMatch.status === "live" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-											className: "inline-flex items-center gap-1 rounded-full bg-red-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-red-300 ring-1 ring-red-500/40",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "h-1.5 w-1.5 animate-pulse rounded-full bg-red-400" }), "LIVE"]
-										})
-									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
-									className: "mt-1 truncate font-display text-lg font-bold text-white sm:text-xl",
-									children: [
-										selectedMatch.homeTeam,
-										" vs ",
-										selectedMatch.awayTeam
-									]
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex shrink-0 items-center gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									disabled: rustLiveLoading,
-									onClick: () => void refreshRustLiveFeeds(selectedMatch, true),
-									className: "inline-flex items-center gap-1.5 rounded-lg border border-[#34245C] bg-[#0B0714]/85 px-3 py-1.5 text-xs font-semibold text-purple-100 transition hover:border-[#A855F7] disabled:opacity-60",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3.5 w-3.5 ${rustLiveLoading ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: rustLiveLoading ? "Checking…" : "Check Live Feeds" })]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: closeRustPlayer,
-									className: "rounded-lg border border-[#34245C] bg-[#0B0714]/85 p-1.5 text-purple-200/80 transition hover:border-[#A855F7] hover:text-white",
-									"aria-label": "Close live player",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-4 w-4" })
-								})]
+									}) : DRAWER_ACCORDIONS.map((group) => {
+										const Icon = group.icon;
+										const expanded = openAccordion === group.id;
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "space-y-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => setOpenAccordion(expanded ? null : group.id),
+												className: "flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold tracking-wider text-[var(--sv-muted)] transition hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "flex items-center gap-2.5",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: group.title })]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: `h-3.5 w-3.5 transition-transform ${expanded ? "rotate-180" : ""}` })]
+											}), expanded && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "grid grid-cols-2 gap-1 px-2 pb-2",
+												children: group.items.map((item) => {
+													const isCurrent = !activeQuery && isFilterEqual(activeFilter, item.filter);
+													return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														onClick: () => applyFilter(item.filter),
+														className: `truncate rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition ${isCurrent ? "bg-[var(--sv-accent-soft)] text-[var(--sv-accent)]" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]"}`,
+														children: item.label
+													}, item.id);
+												})
+											})]
+										}, group.id);
+									})
+								]
 							})]
-						}),
-						matchLiveStreams.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mb-3 flex flex-wrap items-center gap-2",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-[11px] font-semibold tracking-wider text-purple-300/80 uppercase",
-									children: "Channels:"
-								}),
-								matchLiveStreams.map((stream) => {
-									const isSelected = activeRustStream?.id === stream.id;
-									return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						})
+					}),
+					selectedMatch && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+						className: "overflow-hidden rounded-2xl border border-[#5B36A8]/80 bg-[#140E24]/95 p-4 shadow-xl shadow-purple-950/40 sm:p-5",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "mb-3 flex flex-wrap items-start justify-between gap-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center gap-2 text-xs font-semibold text-purple-300",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Radio, { className: "h-3.5 w-3.5 text-[#A855F7]" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Rust Live" }),
+											selectedMatch.competition && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												"aria-hidden": "true",
+												children: "·"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-purple-200/80",
+												children: selectedMatch.competition
+											})] }),
+											selectedMatch.status === "live" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "inline-flex items-center gap-1 rounded-full bg-red-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-red-300 ring-1 ring-red-500/40",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "h-1.5 w-1.5 animate-pulse rounded-full bg-red-400" }), "LIVE"]
+											})
+										]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+										className: "mt-1 truncate font-display text-lg font-bold text-white sm:text-xl",
+										children: [
+											selectedMatch.homeTeam,
+											" vs ",
+											selectedMatch.awayTeam
+										]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex shrink-0 items-center gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										disabled: rustLiveLoading,
+										onClick: () => void refreshRustLiveFeeds(selectedMatch, true),
+										className: "inline-flex items-center gap-1.5 rounded-lg border border-[#34245C] bg-[#0B0714]/85 px-3 py-1.5 text-xs font-semibold text-purple-100 transition hover:border-[#A855F7] disabled:opacity-60",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3.5 w-3.5 ${rustLiveLoading ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: rustLiveLoading ? "Checking…" : "Check Live Feeds" })]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: closeRustPlayer,
+										className: "rounded-lg border border-[#34245C] bg-[#0B0714]/85 p-1.5 text-purple-200/80 transition hover:border-[#A855F7] hover:text-white",
+										"aria-label": "Close live player",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-4 w-4" })
+									})]
+								})]
+							}),
+							matchLiveStreams.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "mb-3 flex flex-wrap items-center gap-2",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[11px] font-semibold tracking-wider text-purple-300/80 uppercase",
+										children: "Channels:"
+									}),
+									matchLiveStreams.map((stream) => {
+										const isSelected = activeRustStream?.id === stream.id;
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => {
+												setActiveRustStream(stream);
+												setUseBackupStream(false);
+											},
+											className: `rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${isSelected ? "border-[#A855F7] bg-[#A855F7] text-white shadow-sm" : "border-[#34245C] bg-[#0B0714]/85 text-purple-100 hover:border-[#A855F7]"}`,
+											children: stream.label
+										}, stream.id);
+									}),
+									activeRustStream?.backupUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setUseBackupStream((prev) => !prev),
+										className: `ml-auto rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${useBackupStream ? "border-amber-400/70 bg-amber-500/20 text-amber-200" : "border-[#34245C] bg-[#0B0714]/85 text-purple-200/85 hover:border-[#A855F7]"}`,
+										children: useBackupStream ? "Using Backup" : "Backup Server"
+									})
+								]
+							}),
+							rustLiveError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "mb-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200",
+								children: rustLiveError
+							}),
+							activeRustStream && activeRustStreamUrl ? activeRustDirectVideo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VideoTheater, {
+								video: activeRustDirectVideo,
+								useRelay,
+								theaterGlow,
+								defaultPlaybackRate,
+								onToggleRelay,
+								onRelaySessionBind,
+								onRelaySessionEnd,
+								onOpenCast: (el) => onOpenCast(activeRustDirectVideo, el),
+								onVideoElementReady,
+								onMinimizeToMini: onMinimizeToMini ? (curTime) => {
+									onMinimizeToMini(activeRustDirectVideo, curTime);
+									closeRustPlayer();
+								} : void 0,
+								onOpenWatchParty: onStartWatchParty ? () => onStartWatchParty({
+									title: `${selectedMatch.homeTeam} vs ${selectedMatch.awayTeam}`,
+									streamUrl: activeRustDirectVideo.url,
+									pageUrl: activeRustStreamUrl,
+									posterUrl: selectedMatch.competitionLogo,
+									source: "rust",
+									playbackKind: "video",
+									format: activeRustDirectVideo.format === "mp4" || activeRustDirectVideo.format === "webm" ? activeRustDirectVideo.format : "hls"
+								}) : void 0
+							}, `${activeRustDirectVideo.id}:${activeRustDirectVideo.url}`) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RustEmbedPlayer, {
+									src: activeRustStreamUrl,
+									title: `${selectedMatch.homeTeam} vs ${selectedMatch.awayTeam}`,
+									channelLabel: activeRustStream.label,
+									isLive: selectedMatch.status === "live"
+								}), onStartWatchParty && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex justify-end",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => onStartWatchParty({
+											title: `${selectedMatch.homeTeam} vs ${selectedMatch.awayTeam}`,
+											streamUrl: activeRustStreamUrl,
+											pageUrl: activeRustStreamUrl,
+											posterUrl: selectedMatch.competitionLogo,
+											source: "rust",
+											playbackKind: "embed",
+											format: "embed"
+										}),
+										className: "inline-flex items-center gap-1.5 rounded-xl border border-[#4C3482] bg-[#1D1433]/90 px-3.5 py-2 text-xs font-semibold text-purple-100 transition hover:border-[#A855F7] hover:text-white",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "h-3.5 w-3.5 text-[#C084FC]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Watch Party (Chat & Reactions)" })]
+									})
+								})]
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "rounded-xl border border-[#34245C] bg-[#0B0714]/80 px-5 py-8 text-center",
+								children: rustLiveLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-col items-center gap-2.5 text-sm text-purple-200/85",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-6 w-6 animate-spin text-[#A855F7]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Looking for active language channels…" })]
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Radio, { className: "mx-auto h-7 w-7 text-purple-300/60" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mt-2.5 text-sm font-semibold text-white",
+										children: "No live feed yet"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mx-auto mt-1 max-w-sm text-xs text-purple-200/70",
+										children: "Links usually go live ~15 min before kickoff."
+									}),
+									(rustLiveCheckedAt || rustLiveUpdated) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "mt-2 font-mono text-[10px] text-purple-300/65",
+										children: [
+											rustLiveCheckedAt && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Last checked: ", new Date(rustLiveCheckedAt).toLocaleString()] }),
+											rustLiveCheckedAt && rustLiveUpdated && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												"aria-hidden": "true",
+												children: " · "
+											}),
+											rustLiveUpdated && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Schedule updated: ", new Date(rustLiveUpdated).toLocaleString()] })
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "mt-4 flex flex-wrap items-center justify-center gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => void refreshRustLiveFeeds(selectedMatch, true),
+											className: "inline-flex items-center gap-1.5 rounded-lg bg-[#A855F7] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#C084FC]",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Check Live Feeds" })]
+										}), selectedMatch.watchUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => void loadPlayablePage(selectedMatch.watchUrl, `${selectedMatch.homeTeam} vs ${selectedMatch.awayTeam}`, "rust", selectedMatch.homeLogo || selectedMatch.awayLogo),
+											className: "inline-flex items-center gap-1.5 rounded-lg border border-[#34245C] bg-[#140E24] px-3.5 py-2 text-xs font-semibold text-purple-100 transition hover:border-[#A855F7]",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Try Match Page" })]
+										})]
+									})
+								] })
+							}),
+							otherLiveStreams.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "mt-4 border-t border-[#34245C]/80 pt-3",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "mb-2 text-[11px] font-semibold tracking-wider text-purple-300/80 uppercase",
+									children: "Live Right Now"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex flex-wrap gap-2",
+									children: otherLiveStreams.slice(0, 8).map((stream) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "button",
 										onClick: () => {
+											setMatchLiveStreams(globalLiveStreams.filter((s) => s.title === stream.title));
 											setActiveRustStream(stream);
 											setUseBackupStream(false);
 										},
-										className: `rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${isSelected ? "border-[#A855F7] bg-[#A855F7] text-white shadow-sm" : "border-[#34245C] bg-[#0B0714]/85 text-purple-100 hover:border-[#A855F7]"}`,
-										children: stream.label
-									}, stream.id);
-								}),
-								activeRustStream?.backupUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => setUseBackupStream((prev) => !prev),
-									className: `ml-auto rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${useBackupStream ? "border-amber-400/70 bg-amber-500/20 text-amber-200" : "border-[#34245C] bg-[#0B0714]/85 text-purple-200/85 hover:border-[#A855F7]"}`,
-									children: useBackupStream ? "Using Backup" : "Backup Server"
-								})
-							]
-						}),
-						rustLiveError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "mb-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200",
-							children: rustLiveError
-						}),
-						activeRustStream && activeRustStreamUrl ? activeRustDirectVideo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VideoTheater, {
-							video: activeRustDirectVideo,
-							useRelay,
-							theaterGlow,
-							defaultPlaybackRate,
-							onToggleRelay,
-							onRelaySessionBind,
-							onRelaySessionEnd,
-							onOpenCast: (el) => onOpenCast(activeRustDirectVideo, el),
-							onVideoElementReady
-						}, `${activeRustDirectVideo.id}:${activeRustDirectVideo.url}`) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RustEmbedPlayer, {
-							src: activeRustStreamUrl,
-							title: `${selectedMatch.homeTeam} vs ${selectedMatch.awayTeam}`,
-							channelLabel: activeRustStream.label,
-							isLive: selectedMatch.status === "live"
-						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "rounded-xl border border-[#34245C] bg-[#0B0714]/80 px-5 py-8 text-center",
-							children: rustLiveLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-col items-center gap-2.5 text-sm text-purple-200/85",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-6 w-6 animate-spin text-[#A855F7]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Looking for active language channels…" })]
-							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Radio, { className: "mx-auto h-7 w-7 text-purple-300/60" }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "mt-2.5 text-sm font-semibold text-white",
-									children: "No live feed is broadcasting for this match right now."
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "mx-auto mt-1 max-w-md text-xs leading-relaxed text-purple-200/75",
-									children: "Language & channel links usually appear about 15 minutes before kickoff and close shortly after full time."
-								}),
-								(rustLiveCheckedAt || rustLiveUpdated) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									className: "mt-2 font-mono text-[10px] text-purple-300/65",
-									children: [
-										rustLiveCheckedAt && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Last checked: ", new Date(rustLiveCheckedAt).toLocaleString()] }),
-										rustLiveCheckedAt && rustLiveUpdated && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											"aria-hidden": "true",
-											children: " · "
-										}),
-										rustLiveUpdated && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Schedule updated: ", new Date(rustLiveUpdated).toLocaleString()] })
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "mt-4 flex flex-wrap items-center justify-center gap-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => void refreshRustLiveFeeds(selectedMatch, true),
-										className: "inline-flex items-center gap-1.5 rounded-lg bg-[#A855F7] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#C084FC]",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Check Live Feeds" })]
-									}), selectedMatch.watchUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => void loadPlayablePage(selectedMatch.watchUrl, `${selectedMatch.homeTeam} vs ${selectedMatch.awayTeam}`, "rust", selectedMatch.homeLogo || selectedMatch.awayLogo),
-										className: "inline-flex items-center gap-1.5 rounded-lg border border-[#34245C] bg-[#140E24] px-3.5 py-2 text-xs font-semibold text-purple-100 transition hover:border-[#A855F7]",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Try Match Page" })]
-									})]
-								})
-							] })
-						}),
-						otherLiveStreams.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mt-4 border-t border-[#34245C]/80 pt-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "mb-2 text-[11px] font-semibold tracking-wider text-purple-300/80 uppercase",
-								children: "Live Right Now"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "flex flex-wrap gap-2",
-								children: otherLiveStreams.slice(0, 8).map((stream) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => {
-										setMatchLiveStreams(globalLiveStreams.filter((s) => s.title === stream.title));
-										setActiveRustStream(stream);
-										setUseBackupStream(false);
-									},
-									className: "inline-flex items-center gap-1.5 rounded-lg border border-[#34245C] bg-[#0B0714]/85 px-2.5 py-1.5 text-xs font-medium text-purple-100 transition hover:border-[#A855F7]",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "h-1.5 w-1.5 rounded-full bg-red-400" }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "max-w-[180px] truncate",
-											children: stream.title
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "rounded bg-purple-500/25 px-1.5 py-0.5 font-mono text-[10px] text-purple-200",
-											children: stream.label
-										})
-									]
-								}, stream.id))
-							})]
-						})
-					]
-				}),
-				(inspectLoading || inspectData || inspectError) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-					className: "rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-4 sm:p-5",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "mb-3 flex flex-wrap items-center justify-between gap-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "min-w-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-2 text-xs font-medium text-[var(--sv-accent)]",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Flame, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [SOURCE_LABELS[selectedSource], " Stream"] })]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-								className: "mt-0.5 truncate font-display text-lg font-bold text-[var(--sv-text)]",
-								children: selectedTitle || inspectData?.pageTitle
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-wrap items-center gap-2",
-							children: [
-								inspectData && onShareMovieToChat && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => onShareMovieToChat(inspectData.pageTitle || selectedTitle || "Movie", inspectData.finalUrl),
-									className: "inline-flex items-center gap-1.5 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3 py-1.5 text-xs font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Send, { className: "h-3.5 w-3.5 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Send to Friend" })]
-								}),
-								inspectData && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => onOpenInExtractor(inspectData.finalUrl),
-									className: "inline-flex items-center gap-1.5 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3 py-1.5 text-xs font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "h-3.5 w-3.5 text-[var(--sv-muted)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Extractor View" })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: closeMoviePlayer,
-									className: "rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] p-1.5 text-[var(--sv-muted)] hover:text-[var(--sv-text)]",
-									"aria-label": "Close player",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-4 w-4" })
-								})
-							]
-						})]
-					}), inspectLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex aspect-video flex-col items-center justify-center gap-3 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] text-sm text-[var(--sv-muted)]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-6 w-6 animate-spin text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-							"Fetching ad-free stream from ",
-							SOURCE_LABELS[selectedSource],
-							"…"
-						] })]
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-						inspectError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-300",
-							children: inspectError
-						}),
-						activeVideo && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VideoTheater, {
-							video: activeVideo,
-							useRelay,
-							theaterGlow,
-							defaultPlaybackRate,
-							onToggleRelay,
-							onRelaySessionBind,
-							onRelaySessionEnd,
-							onOpenCast: (el) => onOpenCast(activeVideo, el),
-							onVideoElementReady
-						}, `${activeVideo.id}:${activeVideo.url}`),
-						inspectData && inspectData.videos.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mt-3 flex flex-wrap items-center gap-2",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-xs text-[var(--sv-muted)]",
-									children: "Sources:"
-								}),
-								inspectData.videos.map((v, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => setActiveVideo(v),
-									className: `rounded-lg border px-2.5 py-1 text-xs font-medium transition ${activeVideo?.id === v.id ? "border-[var(--sv-accent)] bg-[var(--sv-accent-soft)] text-[var(--sv-accent)]" : "border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-text)] hover:border-[var(--sv-accent)]"}`,
-									children: [
-										v.qualityLabel || `Stream ${idx + 1}`,
-										" (",
-										v.format.toUpperCase(),
-										")"
-									]
-								}, v.id)),
-								activeVideo && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => onOpenCast(activeVideo),
-									className: "ml-auto inline-flex items-center gap-1.5 rounded-lg bg-[var(--sv-accent)] px-3 py-1.5 text-xs font-semibold text-[var(--sv-accent-fg)]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tv, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Cast" })]
-								})
-							]
-						}),
-						inspectData && (inspectData.seasons?.length || inspectData.episodes?.length) ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mt-4 space-y-3 border-t border-[var(--sv-border)] pt-4",
-							children: [inspectData.seasons && inspectData.seasons.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-wrap items-center gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-xs font-semibold text-[var(--sv-muted)]",
-									children: "Seasons:"
-								}), inspectData.seasons.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => void loadPlayablePage(s.url, `${selectedTitle} · ${s.label}`, selectedSource),
-									className: `rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${s.active ? "border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-text)] hover:border-[var(--sv-accent)]"}`,
-									children: s.label
-								}, s.url))]
-							}), inspectData.episodes && inspectData.episodes.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "mb-2 text-xs font-semibold text-[var(--sv-muted)]",
-								children: [
-									"Episodes (",
-									inspectData.episodes.length,
-									")"
-								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "grid max-h-60 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3",
-								children: inspectData.episodes.map((ep) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => void loadPlayablePage(ep.url, `${ep.number} · ${ep.title}`, selectedSource),
-									className: `flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs transition ${ep.active ? "border-[var(--sv-accent)] bg-[var(--sv-accent-soft)] text-[var(--sv-text)]" : "border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-text)] hover:border-[var(--sv-accent)]"}`,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0 flex-1",
+										className: "inline-flex items-center gap-1.5 rounded-lg border border-[#34245C] bg-[#0B0714]/85 px-2.5 py-1.5 text-xs font-medium text-purple-100 transition hover:border-[#A855F7]",
 										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "font-mono font-semibold text-[var(--sv-accent)]",
-												children: ["E", ep.number]
-											}),
-											" ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "h-1.5 w-1.5 rounded-full bg-red-400" }),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "truncate",
-												children: ep.title
+												className: "max-w-[180px] truncate",
+												children: stream.title
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "rounded bg-purple-500/25 px-1.5 py-0.5 font-mono text-[10px] text-purple-200",
+												children: stream.label
 											})
 										]
-									}), ep.duration && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "shrink-0 font-mono text-[11px] text-[var(--sv-muted)] tabular-nums",
-										children: ep.duration
-									})]
-								}, ep.url))
-							})] })]
-						}) : null
-					] })]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-					className: `relative overflow-hidden rounded-2xl border border-[var(--sv-border)] p-4 sm:p-5 ${isRust ? "bg-gradient-to-br from-[#190D33]/92 via-[#2E1065]/78 to-[#140E24]/92 backdrop-blur-md" : "bg-[var(--sv-surface)]"}`,
-					children: [isRust && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-						src: "/assets/aistudio/1d9737dfa75f8e6dfb4ca328951cc6a8_d9ee81b9.jpg",
-						alt: "",
-						"aria-hidden": "true",
-						className: "pointer-events-none absolute inset-y-0 right-0 h-full w-full object-cover object-[center_18%] opacity-45 mix-blend-multiply sm:w-3/4"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"aria-hidden": "true",
-						className: "pointer-events-none absolute inset-0",
-						style: { background: "linear-gradient(90deg, rgba(20, 14, 36, 0.92) 0%, rgba(20, 14, 36, 0.65) 48%, rgba(46, 16, 101, 0.25) 100%)" }
-					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "relative z-10",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-wrap items-center justify-between gap-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center gap-3",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => setDrawerOpen(true),
-										className: "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/85 text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)]",
-										"aria-label": "Open browse categories menu",
-										title: isRust ? "Matches, Leagues & News" : "Categories, Platforms, Languages & Genres",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Menu, { className: "h-4.5 w-4.5" })
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => applyFilter(DEFAULT_FILTER),
-										className: "group flex items-center gap-2 text-left",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-											className: "relative inline-flex items-center border-y border-l border-[var(--sv-accent)]/70 px-2 py-0.5 font-display text-lg font-extrabold tracking-tight uppercase sm:text-xl",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-[var(--sv-accent)]",
-												children: isRust ? activeSourceName.slice(0, 2) : activeSourceName.slice(0, 3)
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "text-[var(--sv-text)]",
-												children: isRust ? activeSourceName.slice(2) : activeSourceName.slice(3)
-											})]
-										})
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									role: "tablist",
-									"aria-label": "Catalog source",
-									className: "grid grid-cols-2 gap-1 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/90 p-1",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										role: "tab",
-										"aria-selected": source === "horizon",
-										onClick: () => switchSource("horizon"),
-										className: `rounded-lg px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition sm:px-4 ${source === "horizon" ? "bg-[#EF4444] text-white shadow-sm" : "text-[var(--sv-muted)] hover:text-[var(--sv-text)]"}`,
-										children: "Horizon"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										role: "tab",
-										"aria-selected": source === "sodium",
-										onClick: () => switchSource("sodium"),
-										className: `rounded-lg px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition sm:px-4 ${source === "sodium" ? "bg-[#3B82F6] text-white shadow-sm" : "text-[var(--sv-muted)] hover:text-[var(--sv-text)]"}`,
-										children: "Sodium"
-									})]
+									}, stream.id))
 								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								role: "tab",
-								"aria-selected": isRust,
-								onClick: () => switchSource("rust"),
-								className: `group relative mt-2.5 flex w-full items-center justify-between gap-3 overflow-hidden rounded-xl border px-3.5 py-2 text-left transition ${isRust ? "border-[#A855F7] bg-[#A855F7]/24 text-white shadow-sm shadow-purple-950/50" : "border-[#34245C]/80 bg-[#130C24]/75 text-purple-100 hover:border-[#A855F7]/80 hover:bg-[#1B1133]/85"}`,
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-										src: RUST_BG_IMAGE,
-										alt: "",
-										"aria-hidden": "true",
-										className: "pointer-events-none absolute inset-y-0 right-0 h-full w-1/2 object-cover object-[center_20%] opacity-25 transition duration-300 group-hover:opacity-40 sm:w-2/5"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										"aria-hidden": "true",
-										className: "pointer-events-none absolute inset-0",
-										style: { background: "linear-gradient(90deg, rgba(19, 12, 36, 0.96) 0%, rgba(19, 12, 36, 0.85) 55%, rgba(88, 28, 135, 0.25) 100%)" }
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "relative z-10 flex min-w-0 items-center gap-2.5",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: `inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${isRust ? "bg-[#A855F7] text-white" : "bg-[#A855F7]/20 text-purple-300"}`,
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "h-3.5 w-3.5" })
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "truncate text-xs font-bold tracking-wide text-white",
-												children: "Rust"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "hidden truncate text-[11px] text-purple-200/75 sm:inline",
-												children: "Live Football, Cricket & Scores"
-											})
-										]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: `relative z-10 shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase ${isRust ? "bg-[#A855F7] text-white" : "border border-[#A855F7]/40 bg-[#A855F7]/15 text-purple-200"}`,
-										children: isRust ? "Active" : "Sports"
-									})
-								]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-								onSubmit: handleSearchSubmit,
-								className: "mt-4 flex gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "relative flex-1",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[var(--sv-muted)]" }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "text",
-											value: searchInput,
-											onChange: (e) => setSearchInput(e.target.value),
-											placeholder: isRust ? "Search teams, leagues, or matches on Rust…" : `Title, year, IMDb, genre, lang on ${activeSourceName}…`,
-											"aria-label": `Search ${activeSourceName}`,
-											className: "w-full rounded-full border border-[var(--sv-border)] bg-[var(--sv-bg)]/90 py-2.5 pr-10 pl-10 text-sm text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
-										}),
-										(searchInput || activeQuery) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => {
-												setSearchInput("");
-												setActiveQuery("");
-												setPage(1);
-											},
-											className: "absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1 text-[var(--sv-muted)] hover:text-[var(--sv-text)]",
-											"aria-label": "Clear search",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3.5 w-3.5" })
-										})
-									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "submit",
-									disabled: catalogLoading,
-									className: "inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--sv-accent)] px-5 py-2.5 text-xs font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] disabled:opacity-60",
-									children: "Search"
-								})]
-							}),
-							isRust ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "mt-3.5 flex items-center gap-2 overflow-x-auto pb-1",
-								children: [
-									RUST_QUICK_CATEGORIES.map((cat) => {
-										const active = !activeQuery && isFilterEqual(activeFilter, cat.filter);
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => applyFilter(cat.filter),
-											className: `shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${active ? "border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "border-[var(--sv-border)] bg-[var(--sv-bg)]/85 text-[var(--sv-text)] hover:border-[var(--sv-accent)]"}`,
-											children: cat.label
-										}, cat.id);
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "h-4 w-px shrink-0 bg-[var(--sv-border)]",
-										"aria-hidden": "true"
-									}),
-									RUST_LEAGUE_CHIPS.map((league) => {
-										const active = !activeQuery && isFilterEqual(activeFilter, league.filter);
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => applyFilter(league.filter),
-											className: `shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition ${active ? "border-[var(--sv-accent)] bg-[var(--sv-accent-soft)] text-white" : "border-[var(--sv-border)] bg-[var(--sv-bg)]/80 text-[var(--sv-muted)] hover:border-[var(--sv-accent)] hover:text-white"}`,
-											children: league.label
-										}, league.id);
-									})
-								]
-							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "mt-3.5 flex items-center gap-2 overflow-x-auto pb-1",
-								children: [
-									QUICK_CATEGORIES.slice(0, 4).map((cat) => {
-										const active = !activeQuery && isFilterEqual(activeFilter, cat.filter);
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => applyFilter(cat.filter),
-											className: `shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${active ? "border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-text)] hover:border-[var(--sv-accent)]"}`,
-											children: cat.label
-										}, cat.id);
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "h-4 w-px shrink-0 bg-[var(--sv-border)]",
-										"aria-hidden": "true"
-									}),
-									QUICK_PLATFORMS.map((plat) => {
-										const active = !activeQuery && isFilterEqual(activeFilter, plat.filter);
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => applyFilter(plat.filter),
-											title: plat.label,
-											className: `inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold whitespace-nowrap transition ${active ? "border-[var(--sv-accent)] bg-[var(--sv-accent-soft)] text-[var(--sv-text)]" : "border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-muted)] hover:border-[var(--sv-accent)] hover:text-[var(--sv-text)]"}`,
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: active ? "text-[var(--sv-accent)]" : plat.badgeColor,
-												children: plat.shortCode
-											})
-										}, plat.id);
-									}),
-									QUICK_CATEGORIES.slice(4).map((cat) => {
-										const active = !activeQuery && isFilterEqual(activeFilter, cat.filter);
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => applyFilter(cat.filter),
-											className: `shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition ${active ? "border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-muted)] hover:border-[var(--sv-accent)] hover:text-[var(--sv-text)]"}`,
-											children: cat.label
-										}, cat.id);
-									})
-								]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "mt-2.5 text-xs text-[var(--sv-muted)]",
-								children: isRust ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-									"Live & upcoming matches and tables for top pro leagues on",
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-semibold text-[var(--sv-text)]",
-										children: "Rust"
-									}),
-									"."
-								] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-									"Live movies & series fetched cleanly from",
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-semibold text-[var(--sv-text)]",
-										children: activeSourceName
-									}),
-									" ",
-									"without popups or ads."
-								] })
 							})
 						]
-					})]
-				}),
-				isRust ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RustSportsView, {
-					category: activeFilter.category,
-					tag: activeFilter.tag,
-					query: activeQuery,
-					matches: catalog?.sportsMatches || [],
-					articles: catalog?.sportsArticles || [],
-					standings: catalog?.sportsStandings || [],
-					loading: catalogLoading,
-					error: catalogError,
-					favoriteTeams,
-					favoriteLeagues,
-					favoritePlayers,
-					preferences: rustPreferences,
-					onOpenPreferences: () => setPrefsOpen(true),
-					onOpenFavorites: openFavoritesDrawer,
-					onToggleFavoriteTeam,
-					onRetry: () => void fetchCatalog(source, activeFilter, activeQuery, page),
-					onResetFilter: () => applyFilter(DEFAULT_FILTER),
-					onPlayMatch: handlePlayRustMatch,
-					onOpenArticle: (article) => {
-						onOpenInExtractor(article.url);
-					}
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RustPreferencesDrawer, {
-					open: prefsOpen,
-					preferences: rustPreferences,
-					browserPermission,
-					onRequestBrowserPermission,
-					onSendTestNotification,
-					onUpdate: onUpdateRustPreferences,
-					onClose: () => setPrefsOpen(false)
-				})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-					catalogError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-						className: "rounded-xl border border-red-500/40 bg-red-500/10 p-5 text-center",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-sm font-medium text-red-400",
-							children: catalogError
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => void fetchCatalog(source, activeFilter, activeQuery, page),
-							className: "mt-3 inline-flex items-center gap-1.5 rounded-lg border border-red-500/40 bg-[var(--sv-bg)] px-3.5 py-2 text-xs font-semibold text-[var(--sv-text)] hover:border-[var(--sv-accent)]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Retry" })]
-						})]
 					}),
-					catalogLoading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6",
-						children: Array.from({ length: 12 }).map((_, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "overflow-hidden rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "aspect-[2/3] animate-pulse bg-[var(--sv-surface-2)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "space-y-1.5 p-2.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-3 w-4/5 animate-pulse rounded bg-[var(--sv-surface-2)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-2.5 w-1/2 animate-pulse rounded bg-[var(--sv-surface-2)]" })]
-							})]
-						}, idx))
-					}),
-					!catalogLoading && !catalogError && catalog && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "space-y-6",
-						children: [
-							showSpotlight && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-								className: "space-y-3",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "flex items-center justify-between gap-2",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-										className: "font-display text-base font-bold tracking-tight text-[var(--sv-text)] sm:text-lg",
-										children: "New Releases HDCam"
-									})
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3",
-									children: spotlightItems.map((spot) => {
-										const showSpotImg = spot.posterUrl && !brokenPosters[spot.id];
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => handleSelectItem(spot),
-											className: "group text-left",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "relative aspect-video w-full overflow-hidden rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] transition group-hover:border-[var(--sv-accent)]",
-												children: [
-													showSpotImg ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-														src: spot.posterUrl,
-														alt: spot.title,
-														referrerPolicy: "no-referrer",
-														onError: () => setBrokenPosters((prev) => ({
-															...prev,
-															[spot.id]: true
-														})),
-														className: "h-full w-full object-cover transition duration-300 group-hover:scale-105"
-													}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														className: "flex h-full w-full items-center justify-center bg-[var(--sv-surface-2)] text-[var(--sv-muted)]",
-														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clapperboard, { className: "h-8 w-8 opacity-60" })
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" }),
-													spot.languages.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														className: "absolute bottom-2.5 left-2.5 flex items-center gap-1.5",
-														children: spot.languages.slice(0, 3).map((lang) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "rounded bg-black/75 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-white",
-															children: lang
-														}, lang))
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "absolute right-3 bottom-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-md transition group-hover:scale-105",
-														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "ml-0.5 h-3.5 w-3.5 fill-current" })
-													})
-												]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "mt-2 truncate text-sm font-semibold text-[var(--sv-text)] group-hover:text-[var(--sv-accent)]",
-												children: spot.title
-											})]
-										}, spot.pageUrl);
-									})
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-								className: "space-y-3",
+					(inspectLoading || inspectData || inspectError) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+						className: "rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-4 sm:p-5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "mb-3 flex flex-wrap items-center justify-between gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "min-w-0",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between gap-3",
+									className: "flex items-center gap-2 text-xs font-medium text-[var(--sv-accent)]",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Flame, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [SOURCE_LABELS[selectedSource], " Stream"] })]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+									className: "mt-0.5 truncate font-display text-lg font-bold text-[var(--sv-text)]",
+									children: selectedTitle || inspectData?.pageTitle
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center gap-2",
+								children: [
+									inspectData && onShareMovieToChat && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => onShareMovieToChat(inspectData.pageTitle || selectedTitle || "Movie", inspectData.finalUrl),
+										className: "inline-flex items-center gap-1.5 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3 py-1.5 text-xs font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Send, { className: "h-3.5 w-3.5 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Send to Friend" })]
+									}),
+									inspectData && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => onOpenInExtractor(inspectData.finalUrl),
+										className: "inline-flex items-center gap-1.5 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3 py-1.5 text-xs font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ExternalLink, { className: "h-3.5 w-3.5 text-[var(--sv-muted)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Extractor View" })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: closeMoviePlayer,
+										className: "rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] p-1.5 text-[var(--sv-muted)] hover:text-[var(--sv-text)]",
+										"aria-label": "Close player",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-4 w-4" })
+									})
+								]
+							})]
+						}), inspectLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex aspect-video flex-col items-center justify-center gap-3 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] text-sm text-[var(--sv-muted)]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-6 w-6 animate-spin text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+								"Fetching ad-free stream from ",
+								SOURCE_LABELS[selectedSource],
+								"…"
+							] })]
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+							inspectError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-300",
+								children: inspectError
+							}),
+							activeVideo && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VideoTheater, {
+								video: activeVideo,
+								useRelay,
+								theaterGlow,
+								defaultPlaybackRate,
+								initialTime: activeResumeTime,
+								onToggleRelay,
+								onRelaySessionBind,
+								onRelaySessionEnd,
+								onOpenCast: (el) => onOpenCast(activeVideo, el),
+								onVideoElementReady,
+								onMinimizeToMini: onMinimizeToMini ? (curTime) => {
+									onMinimizeToMini(activeVideo, curTime);
+									closeMoviePlayer();
+								} : void 0,
+								onProgressUpdate: onProgressUpdate && inspectData ? (currentTime, duration) => onProgressUpdate({
+									key: inspectData.finalUrl,
+									title: inspectData.pageTitle || selectedTitle || activeVideo.title,
+									pageUrl: inspectData.finalUrl,
+									streamUrl: activeVideo.url,
+									posterUrl: activeVideo.posterUrl || inspectData.images?.[0]?.url,
+									source: selectedSource,
+									currentTime,
+									duration
+								}) : void 0,
+								onOpenWatchParty: onStartWatchParty ? () => onStartWatchParty({
+									title: activeVideo.title || selectedTitle || "Watch Party",
+									streamUrl: activeVideo.url,
+									pageUrl: inspectData?.finalUrl || void 0,
+									posterUrl: activeVideo.posterUrl,
+									source: selectedSource,
+									playbackKind: "video",
+									format: activeVideo.format === "mp4" || activeVideo.format === "webm" ? activeVideo.format : "hls"
+								}) : void 0
+							}, `${activeVideo.id}:${activeVideo.url}`),
+							inspectData && inspectData.videos.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "mt-3 flex flex-wrap items-center gap-2",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs text-[var(--sv-muted)]",
+										children: "Sources:"
+									}),
+									inspectData.videos.map((v, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => setActiveVideo(v),
+										className: `rounded-lg border px-2.5 py-1 text-xs font-medium transition ${activeVideo?.id === v.id ? "border-[var(--sv-accent)] bg-[var(--sv-accent-soft)] text-[var(--sv-accent)]" : "border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-text)] hover:border-[var(--sv-accent)]"}`,
+										children: [
+											v.qualityLabel || `Stream ${idx + 1}`,
+											" (",
+											v.format.toUpperCase(),
+											")"
+										]
+									}, v.id)),
+									activeVideo && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => onOpenCast(activeVideo),
+										className: "ml-auto inline-flex items-center gap-1.5 rounded-lg bg-[var(--sv-accent)] px-3 py-1.5 text-xs font-semibold text-[var(--sv-accent-fg)]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tv, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Cast" })]
+									})
+								]
+							}),
+							inspectData && (inspectData.seasons?.length || inspectData.episodes?.length) ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "mt-4 space-y-3 border-t border-[var(--sv-border)] pt-4",
+								children: [inspectData.seasons && inspectData.seasons.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs font-semibold text-[var(--sv-muted)]",
+										children: "Seasons:"
+									}), inspectData.seasons.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => void loadPlayablePage(s.url, `${selectedTitle} · ${s.label}`, selectedSource),
+										className: `rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${s.active ? "border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-text)] hover:border-[var(--sv-accent)]"}`,
+										children: s.label
+									}, s.url))]
+								}), inspectData.episodes && inspectData.episodes.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "mb-2 text-xs font-semibold text-[var(--sv-muted)]",
+									children: [
+										"Episodes (",
+										inspectData.episodes.length,
+										")"
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "grid max-h-60 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3",
+									children: inspectData.episodes.map((ep) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => void loadPlayablePage(ep.url, `${ep.number} · ${ep.title}`, selectedSource),
+										className: `flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs transition ${ep.active ? "border-[var(--sv-accent)] bg-[var(--sv-accent-soft)] text-[var(--sv-text)]" : "border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-text)] hover:border-[var(--sv-accent)]"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "min-w-0 flex-1",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "font-mono font-semibold text-[var(--sv-accent)]",
+													children: ["E", ep.number]
+												}),
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "truncate",
+													children: ep.title
+												})
+											]
+										}), ep.duration && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "shrink-0 font-mono text-[11px] text-[var(--sv-muted)] tabular-nums",
+											children: ep.duration
+										})]
+									}, ep.url))
+								})] })]
+							}) : null
+						] })]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+						className: `relative overflow-hidden rounded-2xl border border-[var(--sv-border)] p-4 sm:p-5 ${isRust ? "bg-gradient-to-br from-[#190D33]/92 via-[#2E1065]/78 to-[#140E24]/92 backdrop-blur-md" : "sv-glass"}`,
+						children: [isRust && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+							src: "/assets/aistudio/1d9737dfa75f8e6dfb4ca328951cc6a8_d9ee81b9.jpg",
+							alt: "",
+							"aria-hidden": "true",
+							className: "pointer-events-none absolute inset-y-0 right-0 h-full w-full object-cover object-[center_18%] opacity-45 mix-blend-multiply sm:w-3/4"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							"aria-hidden": "true",
+							className: "pointer-events-none absolute inset-0",
+							style: { background: "linear-gradient(90deg, rgba(20, 14, 36, 0.92) 0%, rgba(20, 14, 36, 0.65) 48%, rgba(46, 16, 101, 0.25) 100%)" }
+						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "relative z-10",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center justify-between gap-3",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-2.5",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-											className: "font-display text-lg font-bold tracking-tight text-[var(--sv-text)] sm:text-xl",
-											children: activeQuery ? `Results for "${activeQuery}"` : activeFilter.label
-										}), (!isFilterEqual(activeFilter, DEFAULT_FILTER) || activeQuery) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										className: "flex items-center gap-3",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => setDrawerOpen(true),
+											className: "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/85 text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)]",
+											"aria-label": "Open browse categories menu",
+											title: isRust ? "Matches, Leagues & News" : "Categories, Platforms, Languages & Genres",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Menu, { className: "h-4.5 w-4.5" })
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 											type: "button",
 											onClick: () => applyFilter(DEFAULT_FILTER),
-											className: "rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--sv-muted)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-text)]",
-											children: "Reset"
+											className: "group flex items-center gap-2 text-left",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "relative inline-flex items-center border-y border-l border-[var(--sv-accent)]/70 px-2 py-0.5 font-display text-lg font-extrabold tracking-tight uppercase sm:text-xl",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-[var(--sv-accent)]",
+													children: isRust ? activeSourceName.slice(0, 2) : activeSourceName.slice(0, 3)
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-[var(--sv-text)]",
+													children: isRust ? activeSourceName.slice(2) : activeSourceName.slice(3)
+												})]
+											})
 										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-mono text-xs text-[var(--sv-muted)] tabular-nums",
-										children: catalog.countLabel || `Page ${catalog.page} of ${catalog.totalPages}`
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										role: "tablist",
+										"aria-label": "Catalog source",
+										className: "grid grid-cols-2 gap-1 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/90 p-1",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											role: "tab",
+											"aria-selected": source === "horizon",
+											onClick: () => switchSource("horizon"),
+											className: `rounded-lg px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition sm:px-4 ${source === "horizon" ? "bg-[#EF4444] text-white shadow-sm" : "text-[var(--sv-muted)] hover:text-[var(--sv-text)]"}`,
+											children: "Horizon"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											role: "tab",
+											"aria-selected": source === "sodium",
+											onClick: () => switchSource("sodium"),
+											className: `rounded-lg px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition sm:px-4 ${source === "sodium" ? "bg-[#3B82F6] text-white shadow-sm" : "text-[var(--sv-muted)] hover:text-[var(--sv-text)]"}`,
+											children: "Sodium"
+										})]
 									})]
-								}), catalog.items.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] px-6 py-12 text-center",
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									role: "tab",
+									"aria-selected": isRust,
+									onClick: () => switchSource("rust"),
+									className: `group relative mt-2.5 flex w-full items-center justify-between gap-3 overflow-hidden rounded-xl border px-3.5 py-2 text-left transition ${isRust ? "border-[#A855F7] bg-[#A855F7]/24 text-white shadow-sm shadow-purple-950/50" : "border-[#34245C]/80 bg-[#130C24]/75 text-purple-100 hover:border-[#A855F7]/80 hover:bg-[#1B1133]/85"}`,
 									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Film, { className: "mx-auto h-8 w-8 text-[var(--sv-muted)]" }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-											className: "mt-3 text-sm font-semibold text-[var(--sv-text)]",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+											src: RUST_BG_IMAGE,
+											alt: "",
+											"aria-hidden": "true",
+											className: "pointer-events-none absolute inset-y-0 right-0 h-full w-1/2 object-cover object-[center_20%] opacity-25 transition duration-300 group-hover:opacity-40 sm:w-2/5"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											"aria-hidden": "true",
+											className: "pointer-events-none absolute inset-0",
+											style: { background: "linear-gradient(90deg, rgba(19, 12, 36, 0.96) 0%, rgba(19, 12, 36, 0.85) 55%, rgba(88, 28, 135, 0.25) 100%)" }
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "relative z-10 flex min-w-0 items-center gap-2.5",
 											children: [
-												"No titles matched ",
-												activeQuery ? `"${activeQuery}"` : "this filter",
-												" on",
-												" ",
-												activeSourceName,
-												"."
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: `inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${isRust ? "bg-[#A855F7] text-white" : "bg-[#A855F7]/20 text-purple-300"}`,
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "h-3.5 w-3.5" })
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "truncate text-xs font-bold tracking-wide text-white",
+													children: "Rust"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "hidden truncate text-[11px] text-purple-200/75 sm:inline",
+													children: "Live Football, Cricket & Scores"
+												})
+											]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: `relative z-10 shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase ${isRust ? "bg-[#A855F7] text-white" : "border border-[#A855F7]/40 bg-[#A855F7]/15 text-purple-200"}`,
+											children: isRust ? "Active" : "Sports"
+										})
+									]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+									onSubmit: handleSearchSubmit,
+									className: "mt-4 flex gap-2",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "relative flex-1",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[var(--sv-muted)]" }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+													type: "text",
+													value: searchInput,
+													onChange: (e) => setSearchInput(e.target.value),
+													placeholder: isRust ? "Search teams, leagues, or matches on Rust…" : `Title, year, IMDb, genre, lang on ${activeSourceName}…`,
+													"aria-label": `Search ${activeSourceName}`,
+													className: "w-full rounded-full border border-[var(--sv-border)] bg-[var(--sv-bg)]/90 py-2.5 pr-10 pl-10 text-sm text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
+												}),
+												(searchInput || activeQuery) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													onClick: () => {
+														setSearchInput("");
+														setActiveQuery("");
+														setPage(1);
+													},
+													className: "absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1 text-[var(--sv-muted)] hover:text-[var(--sv-text)]",
+													"aria-label": "Clear search",
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3.5 w-3.5" })
+												})
 											]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "submit",
+											disabled: catalogLoading,
+											className: "inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--sv-accent)] px-5 py-2.5 text-xs font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] disabled:opacity-60",
+											children: "Search"
+										}),
+										!isRust && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 											type: "button",
-											onClick: () => applyFilter(DEFAULT_FILTER),
-											className: "mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[var(--sv-accent)] px-4 py-2 text-xs font-semibold text-[var(--sv-accent-fg)]",
-											children: "Back to Home"
+											onClick: () => setSpinOpen(true),
+											title: "Mystery Spin — pick something for me",
+											"aria-label": "Open Mystery Spin picker",
+											className: "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--sv-border)] bg-[var(--sv-bg)]/90 text-[var(--sv-accent)] transition hover:border-[var(--sv-accent)] hover:bg-[var(--sv-accent-soft)] active:scale-95",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dices, { className: "h-4.5 w-4.5" })
 										})
 									]
-								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3.5 md:grid-cols-5 lg:grid-cols-6",
-									children: catalog.items.map((item) => {
-										const showImg = item.posterUrl && !brokenPosters[item.id];
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => handleSelectItem(item),
-											className: "group flex flex-col text-left",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] transition group-hover:border-[var(--sv-accent)]",
-												children: [
-													showImg ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-														src: item.posterUrl,
-														alt: item.title,
-														referrerPolicy: "no-referrer",
-														loading: "lazy",
-														onError: () => setBrokenPosters((prev) => ({
-															...prev,
-															[item.id]: true
-														})),
-														className: "h-full w-full object-cover transition duration-300 group-hover:scale-105"
-													}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "flex h-full w-full flex-col items-center justify-center gap-2 bg-[var(--sv-surface-2)] p-3 text-center text-[var(--sv-muted)]",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clapperboard, { className: "h-6 w-6 opacity-60" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "line-clamp-2 text-[11px] font-semibold",
-															children: item.title
-														})]
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/85 via-black/35 to-transparent" }),
-													item.qualityBadge && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "absolute top-1.5 left-1.5 rounded bg-black/80 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider uppercase text-white",
-														children: item.qualityBadge
-													}),
-													item.ageRating && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "absolute top-1.5 right-1.5 rounded bg-amber-400/95 px-1.5 py-0.5 font-mono text-[9px] font-bold text-slate-950",
-														children: item.ageRating
-													}),
-													(item.seasonBadge || item.languages.length > 0) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "absolute right-1.5 bottom-1.5 left-1.5 flex flex-wrap items-center gap-1",
-														children: [item.seasonBadge && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "rounded bg-[var(--sv-accent)] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[var(--sv-accent-fg)]",
-															children: item.seasonBadge
-														}), item.languages.slice(0, 4).map((lang) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "rounded bg-black/75 px-1 py-0.5 font-mono text-[9px] font-semibold uppercase text-white/95",
-															children: lang
-														}, lang))]
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														className: "pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition group-hover:bg-black/40 group-hover:opacity-100",
-														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-lg",
-															children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "ml-0.5 h-4.5 w-4.5 fill-current" })
-														})
-													})
-												]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "mt-1.5 space-y-0.5 px-0.5",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "line-clamp-1 text-xs font-semibold text-[var(--sv-text)] transition group-hover:text-[var(--sv-accent)] sm:text-[13px]",
-													children: item.title
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "truncate font-mono text-[11px] text-[var(--sv-muted)] tabular-nums",
-													children: item.subtitle || (item.kind === "series" ? "Series" : "Movie")
-												})]
-											})]
-										}, item.pageUrl);
-									})
-								})]
-							}),
-							catalog.totalPages > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] px-4 py-3",
+								}),
+								isRust ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "mt-3.5 flex items-center gap-2 overflow-x-auto pb-1",
+									children: [
+										RUST_QUICK_CATEGORIES.map((cat) => {
+											const active = !activeQuery && isFilterEqual(activeFilter, cat.filter);
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => applyFilter(cat.filter),
+												className: `shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${active ? "border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "border-[var(--sv-border)] bg-[var(--sv-bg)]/85 text-[var(--sv-text)] hover:border-[var(--sv-accent)]"}`,
+												children: cat.label
+											}, cat.id);
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "h-4 w-px shrink-0 bg-[var(--sv-border)]",
+											"aria-hidden": "true"
+										}),
+										RUST_LEAGUE_CHIPS.map((league) => {
+											const active = !activeQuery && isFilterEqual(activeFilter, league.filter);
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => applyFilter(league.filter),
+												className: `shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition ${active ? "border-[var(--sv-accent)] bg-[var(--sv-accent-soft)] text-white" : "border-[var(--sv-border)] bg-[var(--sv-bg)]/80 text-[var(--sv-muted)] hover:border-[var(--sv-accent)] hover:text-white"}`,
+												children: league.label
+											}, league.id);
+										})
+									]
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "mt-3.5 flex items-center gap-2 overflow-x-auto pb-1",
+									children: [
+										QUICK_CATEGORIES.slice(0, 4).map((cat) => {
+											const active = !activeQuery && isFilterEqual(activeFilter, cat.filter);
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => applyFilter(cat.filter),
+												className: `shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${active ? "border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-text)] hover:border-[var(--sv-accent)]"}`,
+												children: cat.label
+											}, cat.id);
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "h-4 w-px shrink-0 bg-[var(--sv-border)]",
+											"aria-hidden": "true"
+										}),
+										QUICK_PLATFORMS.map((plat) => {
+											const active = !activeQuery && isFilterEqual(activeFilter, plat.filter);
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => applyFilter(plat.filter),
+												title: plat.label,
+												className: `inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold whitespace-nowrap transition ${active ? "border-[var(--sv-accent)] bg-[var(--sv-accent-soft)] text-[var(--sv-text)]" : "border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-muted)] hover:border-[var(--sv-accent)] hover:text-[var(--sv-text)]"}`,
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: active ? "text-[var(--sv-accent)]" : plat.badgeColor,
+													children: plat.shortCode
+												})
+											}, plat.id);
+										}),
+										QUICK_CATEGORIES.slice(4).map((cat) => {
+											const active = !activeQuery && isFilterEqual(activeFilter, cat.filter);
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => applyFilter(cat.filter),
+												className: `shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition ${active ? "border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-muted)] hover:border-[var(--sv-accent)] hover:text-[var(--sv-text)]"}`,
+												children: cat.label
+											}, cat.id);
+										})
+									]
+								})
+							]
+						})]
+					}),
+					isRust && hypeBanner && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						role: "status",
+						className: "sv-hype-flash sv-sheet-up flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/75 bg-gradient-to-r from-[#2E1065]/95 via-[#581C87]/95 to-[#1E1B4B]/95 px-5 py-3.5 text-white shadow-2xl",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-400 text-lg font-black text-black",
+								children: "⚽"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "font-mono text-[10px] font-bold tracking-widest text-amber-300 uppercase",
+								children: ["GOAL! · ", hypeBanner.competition]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "font-display text-base font-extrabold tracking-tight",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										disabled: page <= 1 || catalogLoading,
-										onClick: () => setPage((p) => Math.max(1, p - 1)),
-										className: "inline-flex items-center gap-1 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3 py-1.5 text-xs font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] disabled:opacity-40",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronLeft, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Previous" })]
-									}),
+									hypeBanner.homeTeam,
+									" ",
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "font-mono text-xs text-[var(--sv-muted)] tabular-nums",
+										className: "mx-1 rounded bg-black/45 px-2 py-0.5 font-mono text-amber-300 tabular-nums",
 										children: [
-											"Page ",
-											catalog.page,
-											" of ",
-											catalog.totalPages
+											hypeBanner.homeScore,
+											"–",
+											hypeBanner.awayScore
 										]
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										disabled: page >= catalog.totalPages || catalogLoading,
-										onClick: () => setPage((p) => Math.min(catalog.totalPages, p + 1)),
-										className: "inline-flex items-center gap-1 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3 py-1.5 text-xs font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] disabled:opacity-40",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Next" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "h-3.5 w-3.5" })]
-									})
+									" ",
+									hypeBanner.awayTeam
 								]
+							})] })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setHypeBanner(null),
+							className: "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 text-white/85 transition hover:bg-white/10 hover:text-white",
+							"aria-label": "Dismiss goal alert",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-4 w-4" })
+						})]
+					}),
+					!isRust && resumeItems.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+						className: "space-y-2.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+								className: "flex items-center gap-2 font-display text-sm font-bold tracking-tight text-[var(--sv-text)] sm:text-base",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clock, { className: "h-4 w-4 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Resume Watching" })]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "font-mono text-[10px] text-[var(--sv-muted)] tabular-nums",
+								children: [resumeItems.length, " in progress"]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "flex gap-3 overflow-x-auto pb-1.5",
+							children: resumeItems.map((item) => {
+								const pct = item.duration > 0 ? Math.min(98, Math.max(4, Math.round(item.currentTime / item.duration * 100))) : 18;
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "sv-glass group relative flex w-56 shrink-0 flex-col overflow-hidden rounded-2xl border border-[var(--sv-border)] transition hover:border-[var(--sv-accent)]/60",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => onResumeItem?.(item),
+											className: "flex flex-1 items-center gap-3 p-2.5 text-left",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "relative h-14 w-11 shrink-0 overflow-hidden rounded-lg bg-[var(--sv-surface-2)]",
+												children: [item.posterUrl ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+													src: item.posterUrl,
+													alt: item.title,
+													referrerPolicy: "no-referrer",
+													className: "h-full w-full object-cover"
+												}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "flex h-full w-full items-center justify-center text-[var(--sv-muted)]",
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clapperboard, { className: "h-4 w-4" })
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition group-hover:opacity-100",
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-4 w-4 fill-white text-white" })
+												})]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "min-w-0 flex-1 pr-4",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "truncate text-xs font-semibold text-[var(--sv-text)]",
+													children: item.title
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "mt-0.5 font-mono text-[10px] text-[var(--sv-muted)] tabular-nums",
+													children: [formatPartyTimestamp(item.currentTime), item.duration > 0 ? ` / ${formatPartyTimestamp(item.duration)}` : ""]
+												})]
+											})]
+										}),
+										onDismissResume && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: (e) => {
+												e.stopPropagation();
+												onDismissResume(item.key);
+											},
+											title: "Remove from Resume",
+											"aria-label": `Remove ${item.title} from Resume Watching`,
+											className: "absolute top-1.5 right-1.5 rounded-full p-1 text-[var(--sv-muted)] hover:bg-black/50 hover:text-white",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3" })
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "h-1 w-full bg-[var(--sv-border)]/70",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "h-full bg-[var(--sv-accent)]",
+												style: { width: `${pct}%` }
+											})
+										})
+									]
+								}, item.key);
 							})
-						]
-					})
-				] })
-			]
-		})]
+						})]
+					}),
+					isRust ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RustSportsView, {
+						category: activeFilter.category,
+						tag: activeFilter.tag,
+						query: activeQuery,
+						matches: catalog?.sportsMatches || [],
+						articles: catalog?.sportsArticles || [],
+						standings: catalog?.sportsStandings || [],
+						loading: catalogLoading,
+						error: catalogError,
+						favoriteTeams,
+						favoriteLeagues,
+						favoritePlayers,
+						preferences: rustPreferences,
+						onOpenPreferences: () => setPrefsOpen(true),
+						onOpenFavorites: openFavoritesDrawer,
+						onToggleFavoriteTeam,
+						onRetry: () => void fetchCatalog(source, activeFilter, activeQuery, page),
+						onResetFilter: () => applyFilter(DEFAULT_FILTER),
+						onPlayMatch: handlePlayRustMatch,
+						onOpenArticle: (article) => {
+							onOpenInExtractor(article.url);
+						},
+						predictions,
+						friendPredictions,
+						onSavePrediction
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RustPreferencesDrawer, {
+						open: prefsOpen,
+						preferences: rustPreferences,
+						browserPermission,
+						onRequestBrowserPermission,
+						onSendTestNotification,
+						onUpdate: onUpdateRustPreferences,
+						onClose: () => setPrefsOpen(false)
+					})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+						catalogError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+							className: "sv-glass rounded-2xl border border-red-500/40 bg-red-500/10 p-5 text-center",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-sm font-medium text-red-400",
+								children: catalogError
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => void fetchCatalog(source, activeFilter, activeQuery, page),
+								className: "mt-3 inline-flex items-center gap-1.5 rounded-xl border border-red-500/40 bg-[var(--sv-bg)] px-3.5 py-2 text-xs font-semibold text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Retry" })]
+							})]
+						}),
+						catalogLoading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6",
+							children: Array.from({ length: 12 }).map((_, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "overflow-hidden rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/80",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "aspect-[2/3] animate-pulse bg-[var(--sv-surface-2)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-1.5 p-2.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-3 w-4/5 animate-pulse rounded bg-[var(--sv-surface-2)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-2.5 w-1/2 animate-pulse rounded bg-[var(--sv-surface-2)]" })]
+								})]
+							}, idx))
+						}),
+						!catalogLoading && !catalogError && catalog && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-6",
+							children: [
+								showSpotlight && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+									className: "space-y-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "flex items-center justify-between gap-2",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+											className: "font-display text-base font-bold tracking-tight text-[var(--sv-text)] sm:text-lg",
+											children: "New Releases HDCam"
+										})
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3",
+										children: spotlightItems.map((spot) => {
+											const showSpotImg = spot.posterUrl && !brokenPosters[spot.id];
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => handleSelectItem(spot),
+												className: "group text-left active:scale-[0.98]",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "sv-poster-card relative aspect-video w-full overflow-hidden rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]",
+													children: [
+														showSpotImg ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+															src: spot.posterUrl,
+															alt: spot.title,
+															referrerPolicy: "no-referrer",
+															onError: () => setBrokenPosters((prev) => ({
+																...prev,
+																[spot.id]: true
+															})),
+															className: "h-full w-full object-cover transition duration-300 group-hover:scale-105"
+														}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "flex h-full w-full items-center justify-center bg-[var(--sv-surface-2)] text-[var(--sv-muted)]",
+															children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clapperboard, { className: "h-8 w-8 opacity-60" })
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" }),
+														spot.languages.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "absolute bottom-2.5 left-2.5 flex items-center gap-1.5",
+															children: spot.languages.slice(0, 3).map((lang) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																className: "rounded bg-black/75 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-white",
+																children: lang
+															}, lang))
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "absolute right-3 bottom-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-md transition group-hover:scale-105",
+															children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "ml-0.5 h-3.5 w-3.5 fill-current" })
+														})
+													]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "mt-2 truncate text-sm font-semibold text-[var(--sv-text)] group-hover:text-[var(--sv-accent)]",
+													children: spot.title
+												})]
+											}, spot.pageUrl);
+										})
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+									className: "space-y-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between gap-3",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center gap-2.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+												className: "font-display text-lg font-bold tracking-tight text-[var(--sv-text)] sm:text-xl",
+												children: activeQuery ? `Results for "${activeQuery}"` : activeFilter.label
+											}), (!isFilterEqual(activeFilter, DEFAULT_FILTER) || activeQuery) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => applyFilter(DEFAULT_FILTER),
+												className: "rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--sv-muted)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-text)]",
+												children: "Reset"
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-mono text-xs text-[var(--sv-muted)] tabular-nums",
+											children: catalog.countLabel || `Page ${catalog.page} of ${catalog.totalPages}`
+										})]
+									}), catalog.items.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "sv-glass rounded-2xl border border-[var(--sv-border)] px-6 py-12 text-center",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Film, { className: "mx-auto h-8 w-8 text-[var(--sv-muted)]" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+												className: "mt-3 text-sm font-semibold text-[var(--sv-text)]",
+												children: [
+													"No titles matched ",
+													activeQuery ? `"${activeQuery}"` : "this filter",
+													" on",
+													" ",
+													activeSourceName,
+													"."
+												]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => applyFilter(DEFAULT_FILTER),
+												className: "mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[var(--sv-accent)] px-4 py-2 text-xs font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]",
+												children: "Back to Home"
+											})
+										]
+									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3.5 md:grid-cols-5 lg:grid-cols-6",
+										children: catalog.items.map((item) => {
+											const showImg = item.posterUrl && !brokenPosters[item.id];
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => handleSelectItem(item),
+												className: "group flex flex-col text-left active:scale-[0.97]",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "sv-poster-card relative aspect-[2/3] w-full overflow-hidden rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]",
+													children: [
+														showImg ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+															src: item.posterUrl,
+															alt: item.title,
+															referrerPolicy: "no-referrer",
+															loading: "lazy",
+															onError: () => setBrokenPosters((prev) => ({
+																...prev,
+																[item.id]: true
+															})),
+															className: "h-full w-full object-cover transition duration-300 group-hover:scale-105"
+														}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "flex h-full w-full flex-col items-center justify-center gap-2 bg-[var(--sv-surface-2)] p-3 text-center text-[var(--sv-muted)]",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clapperboard, { className: "h-6 w-6 opacity-60" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																className: "line-clamp-2 text-[11px] font-semibold",
+																children: item.title
+															})]
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/85 via-black/35 to-transparent" }),
+														item.qualityBadge && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "absolute top-1.5 left-1.5 rounded bg-black/80 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider uppercase text-white",
+															children: item.qualityBadge
+														}),
+														item.ageRating && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "absolute top-1.5 right-1.5 rounded bg-amber-400/95 px-1.5 py-0.5 font-mono text-[9px] font-bold text-slate-950",
+															children: item.ageRating
+														}),
+														onToggleWatchLater && (() => {
+															const saved = Boolean(watchLaterUrls?.has(item.pageUrl));
+															return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																role: "button",
+																tabIndex: 0,
+																onClick: (e) => {
+																	e.stopPropagation();
+																	onToggleWatchLater(item);
+																},
+																onKeyDown: (e) => {
+																	if (e.key === "Enter" || e.key === " ") {
+																		e.preventDefault();
+																		e.stopPropagation();
+																		onToggleWatchLater(item);
+																	}
+																},
+																title: saved ? "Remove from Watch Later" : "Save to Watch Later",
+																"aria-label": saved ? `Remove ${item.title} from Watch Later` : `Save ${item.title} to Watch Later`,
+																className: `absolute ${item.ageRating ? "top-7" : "top-1.5"} right-1.5 z-10 inline-flex h-6 w-6 items-center justify-center rounded-full border backdrop-blur-sm transition ${saved ? "border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "border-white/20 bg-black/65 text-white/85 opacity-80 hover:opacity-100 hover:border-[var(--sv-accent)]"}`,
+																children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bookmark, { className: `h-3 w-3 ${saved ? "fill-current" : ""}` })
+															});
+														})(),
+														(item.seasonBadge || item.languages.length > 0) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "absolute right-1.5 bottom-1.5 left-1.5 flex flex-wrap items-center gap-1",
+															children: [item.seasonBadge && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																className: "rounded bg-[var(--sv-accent)] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[var(--sv-accent-fg)]",
+																children: item.seasonBadge
+															}), item.languages.slice(0, 4).map((lang) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																className: "rounded bg-black/75 px-1 py-0.5 font-mono text-[9px] font-semibold uppercase text-white/95",
+																children: lang
+															}, lang))]
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition group-hover:bg-black/40 group-hover:opacity-100",
+															children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																className: "inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-lg",
+																children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "ml-0.5 h-4.5 w-4.5 fill-current" })
+															})
+														})
+													]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "mt-1.5 space-y-0.5 px-0.5",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "line-clamp-1 text-xs font-semibold text-[var(--sv-text)] transition group-hover:text-[var(--sv-accent)] sm:text-[13px]",
+														children: item.title
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "truncate font-mono text-[11px] text-[var(--sv-muted)] tabular-nums",
+														children: item.subtitle || (item.kind === "series" ? "Series" : "Movie")
+													})]
+												})]
+											}, item.pageUrl);
+										})
+									})]
+								}),
+								catalog.totalPages > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "sv-glass flex items-center justify-between rounded-2xl border border-[var(--sv-border)] px-4 py-3",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											disabled: page <= 1 || catalogLoading,
+											onClick: () => setPage((p) => Math.max(1, p - 1)),
+											className: "inline-flex items-center gap-1 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 px-3.5 py-1.5 text-xs font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97] disabled:opacity-40",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronLeft, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Previous" })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "font-mono text-xs text-[var(--sv-muted)] tabular-nums",
+											children: [
+												"Page ",
+												catalog.page,
+												" of ",
+												catalog.totalPages
+											]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											disabled: page >= catalog.totalPages || catalogLoading,
+											onClick: () => setPage((p) => Math.min(catalog.totalPages, p + 1)),
+											className: "inline-flex items-center gap-1 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 px-3.5 py-1.5 text-xs font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97] disabled:opacity-40",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Next" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "h-3.5 w-3.5" })]
+										})
+									]
+								})
+							]
+						})
+					] })
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MysterySpinModal, {
+				isOpen: spinOpen,
+				initialSource: source,
+				seedItems: catalog?.items || [],
+				history,
+				watchLaterTitles,
+				onClose: () => setSpinOpen(false),
+				onWatch: (item) => handleSelectItem(item),
+				onToggleWatchLater: (item) => onToggleWatchLater?.(item),
+				watchLaterUrls: watchLaterUrls || /* @__PURE__ */ new Set()
+			})
+		]
 	});
 }
 // src/components/CastModal.tsx
@@ -102529,12 +105002,344 @@ function AvatarUploader({ uid, displayName, currentAvatar, onAvatarUpdated, comp
 		]
 	});
 }
+// src/components/CreateWatchPartyModal.tsx
+function CreateWatchPartyModal({ isOpen, onClose, profile, seed, acceptedFriendships, onRoomCreated }) {
+	const [privacy, setPrivacy] = (0, import_react.useState)("invite");
+	const [controlMode, setControlMode] = (0, import_react.useState)("host");
+	const [selectedUids, setSelectedUids] = (0, import_react.useState)([]);
+	const [search, setSearch] = (0, import_react.useState)("");
+	const [creating, setCreating] = (0, import_react.useState)(false);
+	const [error, setError] = (0, import_react.useState)(null);
+	const [avatars, setAvatars] = (0, import_react.useState)({});
+	const friends = (0, import_react.useMemo)(() => acceptedFriendships.map((f) => f.userA === profile.uid ? {
+		uid: f.userB,
+		username: f.userBUsername,
+		displayName: f.userBDisplayName
+	} : {
+		uid: f.userA,
+		username: f.userAUsername,
+		displayName: f.userADisplayName
+	}), [acceptedFriendships, profile.uid]);
+	(0, import_react.useEffect)(() => {
+		if (!isOpen || friends.length === 0) return;
+		let active = true;
+		Promise.all(friends.slice(0, 30).map(async (fr) => {
+			try {
+				const snap = await getDoc(Ye(db, "avatars", fr.uid));
+				if (!snap.exists()) return [fr.uid, void 0];
+				const d = snap.data();
+				return [fr.uid, typeof d.avatarData === "string" ? d.avatarData : void 0];
+			} catch {
+				return [fr.uid, void 0];
+			}
+		})).then((rows) => {
+			if (!active) return;
+			const map = {};
+			for (const [uid, url] of rows) if (url) map[uid] = url;
+			setAvatars(map);
+		});
+		return () => {
+			active = false;
+		};
+	}, [isOpen, friends]);
+	const filteredFriends = (0, import_react.useMemo)(() => {
+		const q = search.trim().toLowerCase();
+		if (!q) return friends;
+		return friends.filter((f) => f.displayName.toLowerCase().includes(q) || f.username.toLowerCase().includes(q));
+	}, [friends, search]);
+	(0, import_react.useEffect)(() => {
+		if (!isOpen) return;
+		const onKey = (e) => {
+			if (e.key === "Escape") onClose();
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, [isOpen, onClose]);
+	if (!isOpen || !seed) return null;
+	const toggleUid = (uid) => {
+		setSelectedUids((prev) => prev.includes(uid) ? prev.filter((id) => id !== uid) : [...prev, uid]);
+	};
+	const handleLaunch = async () => {
+		if (creating) return;
+		setCreating(true);
+		setError(null);
+		try {
+			onRoomCreated(await createWatchRoom({
+				profile,
+				seed,
+				privacy,
+				controlMode,
+				invitedUids: selectedUids
+			}));
+			onClose();
+		} catch (err) {
+			setError(err instanceof Error ? err.message : "Could not start Watch Party right now.");
+		} finally {
+			setCreating(false);
+		}
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm",
+		onClick: onClose,
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-labelledby": "create-watch-party-title",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			onClick: (e) => e.stopPropagation(),
+			className: "flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)] text-[var(--sv-text)] shadow-2xl",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "relative overflow-hidden border-b border-[var(--sv-border)] px-5 py-4",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						"aria-hidden": "true",
+						className: "pointer-events-none absolute -top-16 -right-12 h-36 w-36 rounded-full bg-[var(--sv-accent)]/15 blur-2xl"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "relative flex items-start justify-between gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "min-w-0",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-wider text-[var(--sv-accent)] uppercase",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Watch Together" })]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+									id: "create-watch-party-title",
+									className: "mt-1 truncate font-display text-lg font-bold text-[var(--sv-text)]",
+									children: seed.title
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "mt-0.5 text-xs text-[var(--sv-muted)]",
+									children: seed.playbackKind === "embed" ? "Live sports room — same channel, group chat, reactions & polls." : "Direct device sync — zero site bandwidth, live chat & reactions."
+								})
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: onClose,
+							"aria-label": "Close",
+							className: "rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] p-2 text-[var(--sv-muted)] transition hover:text-[var(--sv-text)]",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-4 w-4" })
+						})]
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex-1 space-y-5 overflow-y-auto p-5",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-2 gap-2.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => setPrivacy("invite"),
+								className: `rounded-xl border p-3 text-left transition ${privacy === "invite" ? "border-[var(--sv-accent)] bg-[var(--sv-accent-soft)]" : "border-[var(--sv-border)] bg-[var(--sv-bg)] hover:border-[var(--sv-muted)]"}`,
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "h-4 w-4 text-[var(--sv-accent)]" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "mt-1.5 text-xs font-semibold text-[var(--sv-text)]",
+										children: "Friends Only"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-[11px] text-[var(--sv-muted)]",
+										children: "Invited friends join"
+									})
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => setPrivacy("code"),
+								className: `rounded-xl border p-3 text-left transition ${privacy === "code" ? "border-[var(--sv-accent)] bg-[var(--sv-accent-soft)]" : "border-[var(--sv-border)] bg-[var(--sv-bg)] hover:border-[var(--sv-muted)]"}`,
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Earth, { className: "h-4 w-4 text-[var(--sv-accent)]" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "mt-1.5 text-xs font-semibold text-[var(--sv-text)]",
+										children: "Room Code"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-[11px] text-[var(--sv-muted)]",
+										children: "Anyone with code"
+									})
+								]
+							})]
+						}),
+						seed.playbackKind === "video" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-3 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] p-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-2.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Crown, { className: "h-4 w-4 shrink-0 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "text-xs font-semibold text-[var(--sv-text)]",
+									children: "Playback Control"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "text-[11px] text-[var(--sv-muted)]",
+									children: controlMode === "host" ? "Only you & co-hosts pause or seek" : "Everyone can pause or seek"
+								})] })]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "inline-flex shrink-0 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] p-0.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setControlMode("host"),
+									className: `rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${controlMode === "host" ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "text-[var(--sv-muted)]"}`,
+									children: "Host"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setControlMode("everyone"),
+									className: `rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${controlMode === "everyone" ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "text-[var(--sv-muted)]"}`,
+									children: "All"
+								})]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "mb-2 flex items-center justify-between",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "flex items-center gap-1.5 text-xs font-semibold text-[var(--sv-text)]",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserPlus, { className: "h-3.5 w-3.5 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Invite Friends" })]
+								}), friends.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setSelectedUids(selectedUids.length === friends.length ? [] : friends.map((f) => f.uid)),
+									className: "text-[11px] font-medium text-[var(--sv-accent)] hover:underline",
+									children: selectedUids.length === friends.length ? "Clear all" : "Select all"
+								})]
+							}),
+							friends.length > 3 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "relative mb-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--sv-muted)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "text",
+									value: search,
+									onChange: (e) => setSearch(e.target.value),
+									placeholder: "Search friends…",
+									className: "w-full rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] py-2 pr-3 pl-9 text-xs text-[var(--sv-text)] focus:border-[var(--sv-accent)] focus:outline-none"
+								})]
+							}),
+							friends.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "rounded-xl border border-dashed border-[var(--sv-border)] bg-[var(--sv-bg)] p-4 text-center text-xs text-[var(--sv-muted)]",
+								children: "No friends in your circle yet — you can still launch with a Room Code and share it."
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "max-h-48 space-y-1.5 overflow-y-auto pr-0.5",
+								children: filteredFriends.map((fr) => {
+									const checked = selectedUids.includes(fr.uid);
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => toggleUid(fr.uid),
+										className: `flex w-full items-center justify-between gap-2.5 rounded-xl border px-3 py-2 text-left transition ${checked ? "border-[var(--sv-accent)] bg-[var(--sv-accent-soft)]" : "border-[var(--sv-border)] bg-[var(--sv-bg)] hover:border-[var(--sv-muted)]"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex min-w-0 items-center gap-2.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserAvatar, {
+												src: avatars[fr.uid],
+												name: fr.displayName,
+												size: "sm"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "min-w-0",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "truncate text-xs font-semibold text-[var(--sv-text)]",
+													children: fr.displayName
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "font-mono text-[10px] text-[var(--sv-muted)]",
+													children: ["@", fr.username]
+												})]
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: `inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${checked ? "border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "border-[var(--sv-border)]"}`,
+											children: checked && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3 w-3" })
+										})]
+									}, fr.uid);
+								})
+							})
+						] }),
+						error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300",
+							children: error
+						})
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center justify-between gap-3 border-t border-[var(--sv-border)] bg-[var(--sv-bg)]/50 px-5 py-3.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "flex items-center gap-1.5 font-mono text-xs text-[var(--sv-muted)] tabular-nums",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [selectedUids.length, " invited"] })]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						disabled: creating,
+						onClick: () => void handleLaunch(),
+						className: "inline-flex items-center gap-2 rounded-xl bg-[var(--sv-accent)] px-5 py-2.5 text-xs font-bold text-[var(--sv-accent-fg)] shadow-sm transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.98] disabled:opacity-60",
+						children: [creating ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-4 w-4 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: creating ? "Creating Room…" : "Launch Party" })]
+					})]
+				})
+			]
+		})
+	});
+}
+// src/types.ts
+var WATCH_PARTY_EMOJIS = [
+	"🔥",
+	"😂",
+	"😱",
+	"❤️",
+	"👏",
+	"⚽"
+];
+function isZecarxusOwnerUsername(username) {
+	if (!username) return false;
+	const clean = username.trim().toLowerCase();
+	return clean === "zecarxus" || clean === "zecarxusxd";
+}
+// src/components/SpoilerText.tsx
+/**
+* Renders chat text with inline `||spoiler||` segments blurred until tapped.
+*/
+function SpoilerText({ text }) {
+	const [revealedMap, setRevealedMap] = (0, import_react.useState)({});
+	const parts = text.split(/(\|\|[^|]+?\|\|)/g);
+	if (parts.length === 1) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+		className: "whitespace-pre-wrap leading-relaxed",
+		children: text
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+		className: "whitespace-pre-wrap leading-relaxed",
+		children: parts.map((part, idx) => {
+			if (part.startsWith("||") && part.endsWith("||") && part.length > 4) {
+				const inner = part.slice(2, -2);
+				const revealed = Boolean(revealedMap[idx]);
+				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: (e) => {
+						e.stopPropagation();
+						setRevealedMap((prev) => ({
+							...prev,
+							[idx]: !prev[idx]
+						}));
+					},
+					title: revealed ? "Tap to hide spoiler" : "Tap to reveal spoiler",
+					className: `inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 align-baseline text-left transition ${revealed ? "bg-white/10 text-inherit" : "bg-zinc-800/95 text-transparent select-none ring-1 ring-white/15 hover:ring-[var(--sv-accent)]"}`,
+					children: [!revealed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EyeOff, {
+						className: "h-3 w-3 shrink-0 text-zinc-300",
+						"aria-hidden": "true"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: revealed ? "" : "blur-[5px]",
+						children: inner
+					})]
+				}, idx);
+			}
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: part }, idx);
+		})
+	});
+}
 // src/components/FriendsSection.tsx
 function formatMessageTime(ms) {
 	if (!Number.isFinite(ms) || ms <= 0) return "";
 	return new Date(ms).toLocaleTimeString([], {
 		hour: "2-digit",
 		minute: "2-digit"
+	});
+}
+function formatMessageDayLabel(ms) {
+	if (!Number.isFinite(ms) || ms <= 0) return "";
+	const target = new Date(ms);
+	const now = /* @__PURE__ */ new Date();
+	const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+	const diffDays = Math.round((startOfDay(now) - startOfDay(target)) / 864e5);
+	if (diffDays === 0) return "Today";
+	if (diffDays === 1) return "Yesterday";
+	return target.toLocaleDateString([], {
+		month: "short",
+		day: "numeric",
+		year: target.getFullYear() !== now.getFullYear() ? "numeric" : void 0
 	});
 }
 function formatRelativeActivityTime(ms) {
@@ -102555,7 +105360,9 @@ var CHAT_STARTERS = [
 	"Any movie recommendations for tonight?",
 	"Want to watch a series together?"
 ];
-function FriendsSection({ firebaseUser, authReady, profile, needsUsernameSetup, onProfileChange, onWatchSharedMovie, pendingShareMovie, onClearPendingShareMovie, initialFriendshipId, onClearInitialFriendshipId, onActiveFriendshipChange }) {
+function FriendsSection({ firebaseUser, authReady, profile, needsUsernameSetup, onProfileChange, onWatchSharedMovie, pendingShareMovie, onClearPendingShareMovie, initialFriendshipId, onClearInitialFriendshipId, onActiveFriendshipChange, invitedRooms = [], onJoinWatchParty, history = [], favoriteTeamsCount = 0, watchLaterItems = [], onRemoveWatchLater, onShareWatchLater, myPredictions = {}, onPreviewReviewPrank }) {
+	const [partyCodeInput, setPartyCodeInput] = (0, import_react.useState)("");
+	const [partyJoinError, setPartyJoinError] = (0, import_react.useState)(null);
 	const [friendUsernameInput, setFriendUsernameInput] = (0, import_react.useState)("");
 	const [addingFriend, setAddingFriend] = (0, import_react.useState)(false);
 	const [friendActionMsg, setFriendActionMsg] = (0, import_react.useState)(null);
@@ -102577,11 +105384,80 @@ function FriendsSection({ firebaseUser, authReady, profile, needsUsernameSetup, 
 	const [messages, setMessages] = (0, import_react.useState)([]);
 	const [chatInput, setChatInput] = (0, import_react.useState)("");
 	const [sendingChat, setSendingChat] = (0, import_react.useState)(false);
+	const [holdMenuMsg, setHoldMenuMsg] = (0, import_react.useState)(null);
+	const [pressingMsgId, setPressingMsgId] = (0, import_react.useState)(null);
+	const [deletingMsgId, setDeletingMsgId] = (0, import_react.useState)(null);
 	const [sharingToggleBusy, setSharingToggleBusy] = (0, import_react.useState)(false);
 	const [activityFeed, setActivityFeed] = (0, import_react.useState)([]);
 	const [activityLoading, setActivityLoading] = (0, import_react.useState)(false);
+	const [friendPresence, setFriendPresence] = (0, import_react.useState)({});
+	const [friendPredictions, setFriendPredictions] = (0, import_react.useState)([]);
+	const [prankModalTarget, setPrankModalTarget] = (0, import_react.useState)(null);
+	const [prankPrompt, setPrankPrompt] = (0, import_react.useState)("How's StreamVault looking?");
+	const [sendingPrank, setSendingPrank] = (0, import_react.useState)(false);
+	const [prankNotice, setPrankNotice] = (0, import_react.useState)(null);
 	const chatEndRef = (0, import_react.useRef)(null);
 	const chatInputRef = (0, import_react.useRef)(null);
+	const holdTimerRef = (0, import_react.useRef)(null);
+	const holdStartPosRef = (0, import_react.useRef)(null);
+	(0, import_react.useEffect)(() => {
+		return () => {
+			if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current);
+		};
+	}, []);
+	const cancelHoldTimer = (0, import_react.useCallback)(() => {
+		if (holdTimerRef.current !== null) {
+			window.clearTimeout(holdTimerRef.current);
+			holdTimerRef.current = null;
+		}
+		holdStartPosRef.current = null;
+		setPressingMsgId(null);
+	}, []);
+	const startHoldOnMsg = (0, import_react.useCallback)((msg, x, y) => {
+		cancelHoldTimer();
+		holdStartPosRef.current = {
+			x,
+			y
+		};
+		setPressingMsgId(msg.id);
+		holdTimerRef.current = window.setTimeout(() => {
+			setHoldMenuMsg(msg);
+			setPressingMsgId(null);
+			holdTimerRef.current = null;
+			try {
+				navigator.vibrate?.(18);
+			} catch {}
+		}, 460);
+	}, [cancelHoldTimer]);
+	const moveHoldOnMsg = (0, import_react.useCallback)((x, y) => {
+		const start = holdStartPosRef.current;
+		if (!start) return;
+		if (Math.hypot(x - start.x, y - start.y) > 10) cancelHoldTimer();
+	}, [cancelHoldTimer]);
+	const handleCopyFriendMsg = (0, import_react.useCallback)(async (text) => {
+		setHoldMenuMsg(null);
+		try {
+			await navigator.clipboard.writeText(text);
+		} catch {}
+	}, []);
+	const handleDeleteFriendMsg = (0, import_react.useCallback)(async (msg) => {
+		if (!firebaseUser || msg.senderId !== firebaseUser.uid) return;
+		setDeletingMsgId(msg.id);
+		setHoldMenuMsg(null);
+		const path = `friendships/${msg.friendshipId}/messages/${msg.id}`;
+		try {
+			await deleteDoc(Ye(db, "friendships", msg.friendshipId, "messages", msg.id));
+			setMessages((prev) => prev.filter((item) => item.id !== msg.id));
+		} catch (err) {
+			try {
+				handleFirestoreError(err, OperationType.DELETE, path);
+			} catch {
+				setSectionError("Could not delete that message right now.");
+			}
+		} finally {
+			setDeletingMsgId(null);
+		}
+	}, [firebaseUser]);
 	(0, import_react.useEffect)(() => {
 		if (!authReady || !firebaseUser || !profile) {
 			setFriendshipsA([]);
@@ -102780,6 +105656,65 @@ function FriendsSection({ firebaseUser, authReady, profile, needsUsernameSetup, 
 			allItems.sort((a, b) => b.watchedAtMs - a.watchedAtMs);
 			setActivityFeed(allItems.slice(0, 24));
 			setBrokenPosters({});
+			const presenceEntries = await Promise.all(targetFriends.map(async (f) => {
+				const friend = getFriendMeta(f);
+				try {
+					const pSnap = await getDoc(Ye(db, "users", friend.uid, "presence", "now"));
+					if (!pSnap.exists()) return null;
+					const d = pSnap.data();
+					const ts = d.updatedAt;
+					const entry = {
+						ownerId: friend.uid,
+						title: String(d.title || "Watching"),
+						source: d.source === "horizon" || d.source === "sodium" || d.source === "rust" ? d.source : "extractor",
+						pageUrl: String(d.pageUrl || ""),
+						posterUrl: typeof d.posterUrl === "string" ? d.posterUrl : void 0,
+						isPlaying: Boolean(d.isPlaying),
+						updatedAtMs: ts?.toMillis ? ts.toMillis() : 0
+					};
+					return [friend.uid, entry];
+				} catch {
+					return null;
+				}
+			}));
+			const nextPresence = {};
+			for (const pair of presenceEntries) if (pair) nextPresence[pair[0]] = pair[1];
+			setFriendPresence(nextPresence);
+			const collectedPreds = [];
+			await Promise.all(targetFriends.map(async (f) => {
+				const friend = getFriendMeta(f);
+				try {
+					const snap = await getDocs(query(collection(db, "users", friend.uid, "predictions"), where("ownerId", "==", friend.uid), limit(20)));
+					for (const d of snap.docs) {
+						const data = d.data();
+						const ts = data.updatedAt;
+						const homeScore = Number(data.homeScore || 0);
+						const awayScore = Number(data.awayScore || 0);
+						const actualHome = typeof data.actualHomeScore === "number" ? data.actualHomeScore : void 0;
+						const actualAway = typeof data.actualAwayScore === "number" ? data.actualAwayScore : void 0;
+						const scorers = sanitizeGoalScorers(data.goalScorers);
+						const resolvedHit = typeof data.isHit === "boolean" ? data.isHit : typeof actualHome === "number" && typeof actualAway === "number" ? homeScore === actualHome && awayScore === actualAway : void 0;
+						collectedPreds.push({
+							matchId: String(data.matchId || d.id),
+							rawMatchId: typeof data.rawMatchId === "string" ? data.rawMatchId : void 0,
+							ownerId: friend.uid,
+							ownerUsername: String(data.ownerUsername || friend.username),
+							homeTeam: String(data.homeTeam || ""),
+							awayTeam: String(data.awayTeam || ""),
+							competition: typeof data.competition === "string" ? data.competition : void 0,
+							homeScore,
+							awayScore,
+							goalScorers: scorers.length > 0 ? scorers : void 0,
+							actualHomeScore: actualHome,
+							actualAwayScore: actualAway,
+							isHit: resolvedHit,
+							startTime: typeof data.startTime === "string" ? data.startTime : void 0,
+							updatedAtMs: ts?.toMillis ? ts.toMillis() : 0
+						});
+					}
+				} catch {}
+			}));
+			setFriendPredictions(collectedPreds);
 		} finally {
 			setActivityLoading(false);
 		}
@@ -103027,6 +105962,113 @@ function FriendsSection({ firebaseUser, authReady, profile, needsUsernameSetup, 
 			setSendingChat(false);
 		}
 	};
+	const handleInsertSpoiler = () => {
+		const input = chatInputRef.current;
+		if (input && input.selectionStart !== null && input.selectionEnd !== null) {
+			const start = input.selectionStart;
+			const end = input.selectionEnd;
+			if (end > start) {
+				const selected = chatInput.slice(start, end);
+				const next = `${chatInput.slice(0, start)}||${selected}||${chatInput.slice(end)}`;
+				setChatInput(next);
+				window.requestAnimationFrame(() => input.focus());
+				return;
+			}
+		}
+		setChatInput((prev) => {
+			return `${prev}${prev && !prev.endsWith(" ") ? " " : ""}||spoiler text||`;
+		});
+		window.requestAnimationFrame(() => chatInputRef.current?.focus());
+	};
+	const canSendReviewPrank = Boolean(profile && isZecarxusOwnerUsername(profile.username));
+	const handleSendReviewPrank = async (e) => {
+		e.preventDefault();
+		if (!profile || !prankModalTarget || !canSendReviewPrank || sendingPrank) return;
+		const cleanPrompt = (prankPrompt.trim() || "How's StreamVault looking?").slice(0, 200);
+		const prankId = `prank_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+		setSendingPrank(true);
+		setSectionError(null);
+		try {
+			await setDoc(Ye(db, "reviewPranks", prankId), {
+				id: prankId,
+				senderId: profile.uid,
+				senderUsername: profile.username.trim().toLowerCase(),
+				recipientUid: prankModalTarget.uid,
+				recipientUsername: prankModalTarget.username.trim().toLowerCase(),
+				prompt: cleanPrompt,
+				status: "pending",
+				createdAt: serverTimestamp()
+			});
+			const targetName = prankModalTarget.username;
+			setPrankModalTarget(null);
+			setPrankPrompt("How's StreamVault looking?");
+			setPrankNotice(`Review popup sent to @${targetName}!`);
+			window.setTimeout(() => setPrankNotice(null), 3500);
+		} catch (err) {
+			try {
+				handleFirestoreError(err, OperationType.CREATE, `reviewPranks/${prankId}`);
+			} catch {
+				setSectionError("Could not send review popup right now.");
+			}
+		} finally {
+			setSendingPrank(false);
+		}
+	};
+	const correctPredictionsCount = (0, import_react.useMemo)(() => countCorrectPredictions(Object.values(myPredictions)), [myPredictions]);
+	const streakAndBadges = (0, import_react.useMemo)(() => computeWatchStreakAndBadges({
+		history,
+		hostedPartiesCount: invitedRooms.length,
+		favoriteTeamsCount,
+		predictionsCount: Object.keys(myPredictions).length,
+		correctPredictionsCount
+	}), [
+		history,
+		invitedRooms.length,
+		favoriteTeamsCount,
+		myPredictions,
+		correctPredictionsCount
+	]);
+	const { predictionsLeaderboard, recentCirclePredictions } = (0, import_react.useMemo)(() => {
+		const byUser = /* @__PURE__ */ new Map();
+		const allEntries = [];
+		const seenKeys = /* @__PURE__ */ new Set();
+		const addEntry = (entry) => {
+			const dedupe = `${entry.ownerId}_${entry.matchId}`;
+			if (seenKeys.has(dedupe)) return;
+			seenKeys.add(dedupe);
+			allEntries.push(entry);
+			const resolved = typeof entry.actualHomeScore === "number" && typeof entry.actualAwayScore === "number";
+			const hit = entry.isHit === true || resolved && entry.homeScore === entry.actualHomeScore && entry.awayScore === entry.actualAwayScore;
+			const pts = resolved ? scorePrediction(entry, entry.actualHomeScore, entry.actualAwayScore) : hit ? 3 : 0;
+			const existing = byUser.get(entry.ownerId);
+			if (!existing) byUser.set(entry.ownerId, {
+				uid: entry.ownerId,
+				username: entry.ownerUsername,
+				count: 1,
+				hits: hit ? 1 : 0,
+				points: pts,
+				latest: entry
+			});
+			else {
+				existing.count += 1;
+				if (hit) existing.hits += 1;
+				existing.points += pts;
+				if (!existing.latest || entry.updatedAtMs > existing.latest.updatedAtMs) existing.latest = entry;
+			}
+		};
+		Object.values(myPredictions).forEach(addEntry);
+		friendPredictions.forEach(addEntry);
+		return {
+			predictionsLeaderboard: Array.from(byUser.values()).sort((a, b) => b.hits - a.hits || b.points - a.points || b.count - a.count),
+			recentCirclePredictions: allEntries.sort((a, b) => b.updatedAtMs - a.updatedAtMs).slice(0, 16)
+		};
+	}, [myPredictions, friendPredictions]);
+	const isLivePresence = (uid) => {
+		const entry = friendPresence[uid];
+		if (!entry || !entry.isPlaying) return null;
+		if (Date.now() - entry.updatedAtMs > 9e5) return null;
+		return entry;
+	};
 	const filteredAcceptedFriends = (0, import_react.useMemo)(() => {
 		const q = friendSearch.trim().toLowerCase();
 		if (!q) return acceptedFriends;
@@ -103230,53 +106272,81 @@ function FriendsSection({ firebaseUser, authReady, profile, needsUsernameSetup, 
 							const confirmingRemove = confirmUnfriendId === f.id;
 							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: `group flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 transition ${active ? "border-[var(--sv-accent)] bg-[var(--sv-accent-soft)] shadow-[0_0_20px_-8px_var(--sv-accent)]" : "border-[var(--sv-border)] bg-[var(--sv-bg)]/70 hover:border-[var(--sv-accent)]/40 hover:bg-[var(--sv-surface-2)]/60"}`,
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => {
-										setSelectedFriendshipId(f.id);
-										setConfirmUnfriendId(null);
-										setMobileTab("chat");
-										setDesktopTab("chat");
-									},
-									className: "flex min-w-0 flex-1 items-center gap-3 text-left",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: `inline-flex shrink-0 items-center justify-center rounded-full p-0.5 transition ${active ? "ring-2 ring-[var(--sv-accent)]/60" : ""}`,
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserAvatar, {
-											src: friendAvatars[friend.uid],
-											name: friend.displayName,
-											size: "sm"
-										})
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "min-w-0 flex-1",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => {
+											setSelectedFriendshipId(f.id);
+											setConfirmUnfriendId(null);
+											setMobileTab("chat");
+											setDesktopTab("chat");
+										},
+										className: "flex min-w-0 flex-1 items-center gap-3 text-left",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "truncate text-xs font-semibold text-[var(--sv-text)]",
-											children: friend.displayName
+											className: `inline-flex shrink-0 items-center justify-center rounded-full p-0.5 transition ${active ? "ring-2 ring-[var(--sv-accent)]/60" : ""}`,
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserAvatar, {
+												src: friendAvatars[friend.uid],
+												name: friend.displayName,
+												size: "sm"
+											})
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "font-mono text-[11px] text-[var(--sv-muted)]",
-											children: ["@", friend.username]
+											className: "min-w-0 flex-1",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "truncate text-xs font-semibold text-[var(--sv-text)]",
+													children: friend.displayName
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "font-mono text-[11px] text-[var(--sv-muted)]",
+													children: ["@", friend.username]
+												}),
+												(() => {
+													const liveNow = isLivePresence(friend.uid);
+													if (!liveNow) return null;
+													return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "mt-1 flex items-center gap-1.5 text-[10px] font-medium text-emerald-400",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Radio, { className: "h-3 w-3 shrink-0 animate-pulse" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "truncate",
+															children: liveNow.title
+														})]
+													});
+												})()
+											]
 										})]
-									})]
-								}), confirmingRemove ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex shrink-0 items-center gap-1",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									}),
+									(() => {
+										const liveNow = isLivePresence(friend.uid);
+										if (!liveNow || !liveNow.pageUrl || confirmingRemove) return null;
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => onWatchSharedMovie(liveNow.pageUrl, liveNow.title, liveNow.source, liveNow.posterUrl),
+											className: "shrink-0 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2 py-1 text-[10px] font-semibold text-emerald-300 transition hover:bg-emerald-500 hover:text-black",
+											title: `Watch ${liveNow.title}`,
+											children: "Watch"
+										});
+									})(),
+									confirmingRemove ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex shrink-0 items-center gap-1",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => void handleDeleteFriendship(f.id),
+											className: "rounded-lg border border-red-500/50 bg-red-500/15 px-2 py-1 text-[11px] font-semibold text-red-300 transition hover:bg-red-500/25",
+											children: "Remove"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => setConfirmUnfriendId(null),
+											className: "rounded-lg border border-[var(--sv-border)] px-2 py-1 text-[11px] text-[var(--sv-muted)] transition hover:text-[var(--sv-text)]",
+											children: "Keep"
+										})]
+									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
-										onClick: () => void handleDeleteFriendship(f.id),
-										className: "rounded-lg border border-red-500/50 bg-red-500/15 px-2 py-1 text-[11px] font-semibold text-red-300 transition hover:bg-red-500/25",
-										children: "Remove"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => setConfirmUnfriendId(null),
-										className: "rounded-lg border border-[var(--sv-border)] px-2 py-1 text-[11px] text-[var(--sv-muted)] transition hover:text-[var(--sv-text)]",
-										children: "Keep"
-									})]
-								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									onClick: () => setConfirmUnfriendId(f.id),
-									className: "rounded-lg p-1.5 text-[var(--sv-muted)] opacity-70 transition hover:bg-red-500/10 hover:text-red-400 hover:opacity-100",
-									title: "Remove friend",
-									"aria-label": `Remove ${friend.displayName}`,
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserMinus, { className: "h-3.5 w-3.5" })
-								})]
+										onClick: () => setConfirmUnfriendId(f.id),
+										className: "rounded-lg p-1.5 text-[var(--sv-muted)] opacity-70 transition hover:bg-red-500/10 hover:text-red-400 hover:opacity-100",
+										title: "Remove friend",
+										"aria-label": `Remove ${friend.displayName}`,
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserMinus, { className: "h-3.5 w-3.5" })
+									})
+								]
 							}, f.id);
 						})
 					})
@@ -103387,13 +106457,27 @@ function FriendsSection({ firebaseUser, authReady, profile, needsUsernameSetup, 
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "min-w-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "truncate font-display text-sm font-semibold text-[var(--sv-text)]",
-									children: friend.displayName
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "truncate font-mono text-[11px] text-[var(--sv-muted)]",
-									children: ["@", friend.username]
-								})]
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "truncate font-display text-sm font-semibold text-[var(--sv-text)]",
+										children: friend.displayName
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "truncate font-mono text-[11px] text-[var(--sv-muted)]",
+										children: ["@", friend.username]
+									}),
+									(() => {
+										const liveNow = isLivePresence(friend.uid);
+										if (!liveNow) return null;
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "mt-0.5 flex items-center gap-1 text-[10px] text-emerald-400",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Radio, { className: "h-3 w-3 shrink-0 animate-pulse" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "truncate",
+												children: ["Watching ", liveNow.title]
+											})]
+										});
+									})()
+								]
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "h-4 w-4 shrink-0 text-[var(--sv-muted)] transition group-hover:translate-x-0.5 group-hover:text-[var(--sv-accent)]" })]
 					}, f.id);
@@ -103432,13 +106516,29 @@ function FriendsSection({ firebaseUser, authReady, profile, needsUsernameSetup, 
 							})]
 						})
 					]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-					className: "shrink-0 rounded-full border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2.5 py-1 font-mono text-[10px] text-[var(--sv-muted)] tabular-nums",
-					children: [
-						messages.length,
-						" ",
-						messages.length === 1 ? "msg" : "msgs"
-					]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex shrink-0 items-center gap-2",
+					children: [canSendReviewPrank && activeFriendMeta && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => {
+							setPrankModalTarget(activeFriendMeta);
+							setPrankPrompt("How's StreamVault looking?");
+						},
+						title: "Send custom review popup (Zecarxus only)",
+						"aria-label": `Send review popup to @${activeFriendMeta.username}`,
+						className: "inline-flex h-8 items-center gap-1 rounded-xl border border-rose-500/40 bg-rose-500/12 px-2.5 text-[11px] font-semibold text-rose-300 transition hover:bg-rose-500 hover:text-white",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Crosshair, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "hidden sm:inline",
+							children: "Review"
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "shrink-0 rounded-full border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2.5 py-1 font-mono text-[10px] text-[var(--sv-muted)] tabular-nums",
+						children: [
+							messages.length,
+							" ",
+							messages.length === 1 ? "msg" : "msgs"
+						]
+					})]
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -103471,49 +106571,81 @@ function FriendsSection({ firebaseUser, authReady, profile, needsUsernameSetup, 
 							}, starter))
 						})
 					]
-				}) : messages.map((msg) => {
+				}) : messages.map((msg, idx) => {
 					const isMine = msg.senderId === profile.uid;
 					const senderAvatar = isMine ? profile.avatarData : friendAvatars[msg.senderId];
 					const timeStr = formatMessageTime(msg.createdAtMs);
+					const dayLabel = formatMessageDayLabel(msg.createdAtMs);
+					const prevDayLabel = idx > 0 ? formatMessageDayLabel(messages[idx - 1].createdAtMs) : "";
 					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: `flex items-end gap-2.5 ${isMine ? "justify-end" : "justify-start"}`,
-						children: [!isMine && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserAvatar, {
-							src: senderAvatar,
-							name: msg.senderUsername,
-							size: "xs"
+						className: "space-y-2.5",
+						children: [Boolean(dayLabel && dayLabel !== prevDayLabel) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "flex items-center justify-center py-1",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "rounded-full border border-[var(--sv-border)]/70 bg-[var(--sv-bg)]/85 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[var(--sv-muted)]",
+								children: dayLabel
+							})
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: `max-w-[82%] px-3.5 py-2.5 text-xs shadow-sm ${isMine ? "rounded-2xl rounded-br-sm border border-[var(--sv-accent)]/45 bg-[var(--sv-accent-soft)] text-[var(--sv-text)]" : "rounded-2xl rounded-bl-sm border border-[var(--sv-border)] bg-[var(--sv-bg)]/90 text-[var(--sv-text)]"}`,
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "mb-1 flex items-center justify-between gap-3 font-mono text-[10px] text-[var(--sv-muted)]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["@", msg.senderUsername] }), timeStr && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "tabular-nums",
-										children: timeStr
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "whitespace-pre-wrap leading-relaxed",
-									children: msg.text
-								}),
-								msg.sharedMovieUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "mt-2.5 flex items-center justify-between gap-3 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/95 px-3 py-2",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex min-w-0 items-center gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--sv-accent-soft)]",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clapperboard, { className: "h-3.5 w-3.5 text-[var(--sv-accent)]" })
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "truncate font-medium text-[var(--sv-text)]",
-											children: msg.sharedMovieTitle || "Shared Movie"
+							className: `sv-msg-in group flex items-end gap-2 ${isMine ? "justify-end" : "justify-start"}`,
+							children: [!isMine && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserAvatar, {
+								src: senderAvatar,
+								name: msg.senderUsername,
+								size: "xs"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								onPointerDown: (e) => startHoldOnMsg(msg, e.clientX, e.clientY),
+								onPointerMove: (e) => moveHoldOnMsg(e.clientX, e.clientY),
+								onPointerUp: cancelHoldTimer,
+								onPointerCancel: cancelHoldTimer,
+								onPointerLeave: cancelHoldTimer,
+								onContextMenu: (e) => {
+									e.preventDefault();
+									setHoldMenuMsg(msg);
+								},
+								className: `max-w-[82%] select-none px-3.5 py-2.5 text-xs shadow-sm transition ${pressingMsgId === msg.id ? "scale-[0.97] ring-2 ring-rose-500/45" : ""} ${deletingMsgId === msg.id ? "opacity-40" : ""} ${isMine ? "rounded-2xl rounded-br-sm border border-[var(--sv-accent)]/45 bg-[var(--sv-accent-soft)] text-[var(--sv-text)]" : "rounded-2xl rounded-bl-sm border border-[var(--sv-border)] bg-[var(--sv-bg)]/90 text-[var(--sv-text)]"}`,
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "mb-1 flex items-center justify-between gap-3 font-mono text-[10px] text-[var(--sv-muted)]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["@", msg.senderUsername] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "flex items-center gap-1.5",
+											children: [timeStr && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "tabular-nums",
+												children: timeStr
+											}), isMine && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: (e) => {
+													e.stopPropagation();
+													setHoldMenuMsg(msg);
+												},
+												className: "opacity-0 transition group-hover:opacity-80 hover:text-rose-400",
+												"aria-label": "Message options",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "h-3 w-3" })
+											})]
 										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => onWatchSharedMovie(msg.sharedMovieUrl, msg.sharedMovieTitle || "Shared Movie", "horizon"),
-										className: "inline-flex shrink-0 items-center gap-1 rounded-lg bg-[var(--sv-accent)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)]",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-3 w-3 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Watch" })]
-									})]
-								})
-							]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "leading-relaxed",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SpoilerText, { text: msg.text })
+									}),
+									msg.sharedMovieUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "mt-2.5 flex items-center justify-between gap-3 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/95 px-3 py-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex min-w-0 items-center gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--sv-accent-soft)]",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clapperboard, { className: "h-3.5 w-3.5 text-[var(--sv-accent)]" })
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "truncate font-medium text-[var(--sv-text)]",
+												children: msg.sharedMovieTitle || "Shared Movie"
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => onWatchSharedMovie(msg.sharedMovieUrl, msg.sharedMovieTitle || "Shared Movie", "horizon"),
+											className: "inline-flex shrink-0 items-center gap-1 rounded-lg bg-[var(--sv-accent)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)]",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-3 w-3 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Watch" })]
+										})]
+									})
+								]
+							})]
 						})]
 					}, msg.id);
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { ref: chatEndRef })]
@@ -103537,125 +106669,345 @@ function FriendsSection({ firebaseUser, authReady, profile, needsUsernameSetup, 
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 				onSubmit: handleSendChatMessage,
 				className: "flex items-center gap-2 border-t border-[var(--sv-border)] bg-[var(--sv-bg)]/50 p-3",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-					ref: chatInputRef,
-					type: "text",
-					value: chatInput,
-					onChange: (e) => setChatInput(e.target.value),
-					placeholder: `Message @${activeFriendMeta?.username || "friend"}…`,
-					className: "min-w-0 flex-1 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] px-3.5 py-2.5 text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/60 transition focus:border-[var(--sv-accent)] focus:ring-2 focus:ring-[var(--sv-accent)]/20 focus:outline-none"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "submit",
-					disabled: sendingChat,
-					className: "inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[var(--sv-accent)] px-4 py-2.5 text-xs font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] shadow-sm transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.98] disabled:opacity-60",
-					children: [sendingChat ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Send, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "hidden sm:inline",
-						children: "Send"
-					})]
-				})]
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: handleInsertSpoiler,
+						title: "Wrap selection in ||spoiler|| blur",
+						"aria-label": "Insert spoiler blur",
+						className: "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] text-[var(--sv-muted)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)]",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EyeOff, { className: "h-3.5 w-3.5" })
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						ref: chatInputRef,
+						type: "text",
+						value: chatInput,
+						onChange: (e) => setChatInput(e.target.value),
+						placeholder: `Message @${activeFriendMeta?.username || "friend"}…`,
+						className: "min-w-0 flex-1 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] px-3.5 py-2.5 text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/60 transition focus:border-[var(--sv-accent)] focus:ring-2 focus:ring-[var(--sv-accent)]/20 focus:outline-none"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "submit",
+						disabled: sendingChat,
+						className: "inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[var(--sv-accent)] px-4 py-2.5 text-xs font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] shadow-sm transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.98] disabled:opacity-60",
+						children: [sendingChat ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Send, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "hidden sm:inline",
+							children: "Send"
+						})]
+					})
+				]
 			})
 		] })
 	});
 	const renderActivityPanel = () => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 		className: "rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/90 p-5 shadow-sm backdrop-blur-md",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "mb-4 flex items-center justify-between gap-3",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
-				className: "flex items-center gap-2 font-display text-base font-semibold text-[var(--sv-text)]",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Film, { className: "h-4 w-4 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Watched by Friends" })]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "mt-0.5 text-xs text-[var(--sv-muted)]",
-				children: "Movies and series from friends with Watch Sharing turned ON."
-			})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-				type: "button",
-				disabled: activityLoading,
-				onClick: () => void refreshFriendActivity(),
-				className: "inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 px-3 py-2 text-xs font-medium whitespace-nowrap text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] disabled:opacity-60",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3.5 w-3.5 ${activityLoading ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Refresh" })]
-			})]
-		}), activityFeed.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--sv-border)] bg-[var(--sv-bg)]/50 px-6 py-12 text-center",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clapperboard, { className: "mb-2.5 h-7 w-7 text-[var(--sv-muted)]/50" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "max-w-sm text-xs text-[var(--sv-muted)]",
-				children: acceptedFriends.length === 0 ? "Add friends to see what movies and series they watch here." : "No shared friend watches right now (or your friends have Watch Sharing turned OFF)."
-			})]
-		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: "grid grid-cols-2 gap-3 sm:grid-cols-3",
-			children: activityFeed.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/90 transition hover:border-[var(--sv-accent)]/60 hover:shadow-[0_10px_28px_-14px_var(--sv-accent)]",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "mb-4 flex items-center justify-between gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+					className: "flex items-center gap-2 font-display text-base font-semibold text-[var(--sv-text)]",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Film, { className: "h-4 w-4 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Watched by Friends" })]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "mt-0.5 text-xs text-[var(--sv-muted)]",
+					children: "Live picks from friends sharing their watches."
+				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
-					onClick: () => onWatchSharedMovie(item.pageUrl, item.title, item.source, item.posterUrl),
-					className: "relative aspect-[2/3] w-full overflow-hidden bg-[var(--sv-surface)]",
-					title: `Watch ${item.title}`,
-					children: [
-						item.posterUrl && !brokenPosters[item.id] ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-							src: item.posterUrl,
-							alt: item.title,
-							referrerPolicy: "no-referrer",
-							onError: () => setBrokenPosters((prev) => ({
-								...prev,
-								[item.id]: true
-							})),
-							className: "h-full w-full object-cover transition duration-300 group-hover:scale-105"
-						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex h-full w-full items-center justify-center bg-[var(--sv-surface)]",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clapperboard, { className: "h-7 w-7 text-[var(--sv-muted)]/50" })
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "pointer-events-none absolute top-2.5 left-2.5 inline-flex max-w-[85%] items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-2 py-0.5 backdrop-blur-md",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserAvatar, {
-								src: friendAvatars[item.ownerId],
-								name: item.ownerDisplayName,
-								size: "xs"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "truncate font-mono text-[10px] text-white/90",
-								children: ["@", item.ownerUsername]
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition group-hover:opacity-100",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "flex h-11 w-11 items-center justify-center rounded-full bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-lg",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-5 w-5 translate-x-0.5 fill-current" })
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "absolute inset-x-0 bottom-0 p-3 text-left",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "line-clamp-2 font-display text-xs font-semibold leading-snug text-white",
-								children: item.title
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "mt-1 flex items-center justify-between gap-2 font-mono text-[10px] text-white/70",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "truncate",
-									children: item.siteName
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "shrink-0 tabular-nums",
-									children: formatRelativeActivityTime(item.watchedAtMs)
-								})]
-							})]
-						})
-					]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex gap-1.5 border-t border-[var(--sv-border)]/70 p-2",
+					disabled: activityLoading,
+					onClick: () => void refreshFriendActivity(),
+					className: "inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 px-3 py-2 text-xs font-medium whitespace-nowrap text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] disabled:opacity-60",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `h-3.5 w-3.5 ${activityLoading ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Refresh" })]
+				})]
+			}),
+			activityFeed.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--sv-border)] bg-[var(--sv-bg)]/50 px-6 py-12 text-center",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clapperboard, { className: "mb-2.5 h-7 w-7 text-[var(--sv-muted)]/50" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "max-w-sm text-xs text-[var(--sv-muted)]",
+					children: acceptedFriends.length === 0 ? "Add friends to see what movies and series they watch here." : "No shared friend watches right now (or your friends have Watch Sharing turned OFF)."
+				})]
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "grid grid-cols-2 gap-3 sm:grid-cols-3",
+				children: activityFeed.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/90 transition hover:border-[var(--sv-accent)]/60 hover:shadow-[0_10px_28px_-14px_var(--sv-accent)]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
 						onClick: () => onWatchSharedMovie(item.pageUrl, item.title, item.source, item.posterUrl),
-						className: "inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-[var(--sv-accent)] px-2 py-1.5 text-[11px] font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-3 w-3 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Watch" })]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: () => jumpToFriendChat(item.ownerId),
-						className: "inline-flex items-center justify-center rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]",
-						title: `Chat with @${item.ownerUsername}`,
-						"aria-label": `Chat with @${item.ownerUsername}`,
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "h-3.5 w-3.5 text-[var(--sv-muted)]" })
+						className: "relative aspect-[2/3] w-full overflow-hidden bg-[var(--sv-surface)]",
+						title: `Watch ${item.title}`,
+						children: [
+							item.posterUrl && !brokenPosters[item.id] ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+								src: item.posterUrl,
+								alt: item.title,
+								referrerPolicy: "no-referrer",
+								onError: () => setBrokenPosters((prev) => ({
+									...prev,
+									[item.id]: true
+								})),
+								className: "h-full w-full object-cover transition duration-300 group-hover:scale-105"
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex h-full w-full items-center justify-center bg-[var(--sv-surface)]",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clapperboard, { className: "h-7 w-7 text-[var(--sv-muted)]/50" })
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "pointer-events-none absolute top-2.5 left-2.5 inline-flex max-w-[85%] items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-2 py-0.5 backdrop-blur-md",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserAvatar, {
+									src: friendAvatars[item.ownerId],
+									name: item.ownerDisplayName,
+									size: "xs"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "truncate font-mono text-[10px] text-white/90",
+									children: ["@", item.ownerUsername]
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition group-hover:opacity-100",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "flex h-11 w-11 items-center justify-center rounded-full bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-lg",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-5 w-5 translate-x-0.5 fill-current" })
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "absolute inset-x-0 bottom-0 p-3 text-left",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "line-clamp-2 font-display text-xs font-semibold leading-snug text-white",
+									children: item.title
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "mt-1 flex items-center justify-between gap-2 font-mono text-[10px] text-white/70",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "truncate",
+										children: item.siteName
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "shrink-0 tabular-nums",
+										children: formatRelativeActivityTime(item.watchedAtMs)
+									})]
+								})]
+							})
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex gap-1.5 border-t border-[var(--sv-border)]/70 p-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => onWatchSharedMovie(item.pageUrl, item.title, item.source, item.posterUrl),
+							className: "inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-[var(--sv-accent)] px-2 py-1.5 text-[11px] font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-3 w-3 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Watch" })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => jumpToFriendChat(item.ownerId),
+							className: "inline-flex items-center justify-center rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]",
+							title: `Chat with @${item.ownerUsername}`,
+							"aria-label": `Chat with @${item.ownerUsername}`,
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "h-3.5 w-3.5 text-[var(--sv-muted)]" })
+						})]
 					})]
+				}, item.id))
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "mt-6 border-t border-[var(--sv-border)]/70 pt-5",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "mb-3 flex items-center justify-between gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+						className: "flex items-center gap-2 font-display text-sm font-semibold text-[var(--sv-text)]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bookmark, { className: "h-4 w-4 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Watch Later" })]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "font-mono text-[11px] text-[var(--sv-muted)] tabular-nums",
+						children: watchLaterItems.length
+					})]
+				}), watchLaterItems.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "rounded-xl border border-dashed border-[var(--sv-border)] bg-[var(--sv-bg)]/45 px-4 py-5 text-center text-xs text-[var(--sv-muted)]",
+					children: "Tap the bookmark icon on any movie or series in Browse to save it here."
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "grid grid-cols-1 gap-2 sm:grid-cols-2",
+					children: watchLaterItems.slice(0, 12).map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-2.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/70 p-2",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "h-12 w-9 shrink-0 overflow-hidden rounded-lg bg-[var(--sv-surface)]",
+								children: item.posterUrl ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+									src: item.posterUrl,
+									alt: item.title,
+									referrerPolicy: "no-referrer",
+									className: "h-full w-full object-cover"
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "flex h-full w-full items-center justify-center",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clapperboard, { className: "h-3.5 w-3.5 text-[var(--sv-muted)]" })
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "min-w-0 flex-1",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "truncate text-xs font-semibold text-[var(--sv-text)]",
+									children: item.title
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "truncate font-mono text-[10px] text-[var(--sv-muted)] uppercase",
+									children: [
+										item.source,
+										" · ",
+										item.kind
+									]
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex shrink-0 items-center gap-1",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => onWatchSharedMovie(item.pageUrl, item.title, item.source, item.posterUrl),
+										className: "inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]",
+										title: `Watch ${item.title}`,
+										"aria-label": `Watch ${item.title}`,
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-3 w-3 fill-current" })
+									}),
+									onShareWatchLater && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => onShareWatchLater(item.title, item.pageUrl),
+										className: "inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--sv-border)] text-[var(--sv-muted)] hover:border-[var(--sv-accent)] hover:text-[var(--sv-text)]",
+										title: "Share to chat",
+										"aria-label": `Share ${item.title}`,
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "h-3 w-3" })
+									}),
+									onRemoveWatchLater && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => onRemoveWatchLater(item.id),
+										className: "inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--sv-border)] text-[var(--sv-muted)] hover:border-rose-500/40 hover:text-rose-400",
+										title: "Remove from Watch Later",
+										"aria-label": `Remove ${item.title}`,
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3" })
+									})
+								]
+							})
+						]
+					}, item.id))
 				})]
-			}, item.id))
-		})]
+			}),
+			predictionsLeaderboard.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "mt-6 border-t border-[var(--sv-border)]/70 pt-5",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mb-3 flex items-center justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+							className: "flex items-center gap-2 font-display text-sm font-semibold text-[var(--sv-text)]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "h-4 w-4 text-amber-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Predictions Board" })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-mono text-[10px] text-[var(--sv-muted)] uppercase",
+							children: "Standings & Calls"
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "divide-y divide-[var(--sv-border)]/70 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/60",
+						children: predictionsLeaderboard.map((row, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex min-w-0 items-center gap-2.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "font-mono text-[11px] font-bold text-[var(--sv-accent)] tabular-nums",
+									children: ["#", idx + 1]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center gap-1.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "truncate font-semibold text-[var(--sv-text)]",
+											children: ["@", row.username]
+										}), row.hits >= 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											title: "Predicted 1+ exact match scores correctly",
+											className: "inline-flex items-center gap-1 rounded-md border border-purple-400/50 bg-purple-500/20 px-1.5 py-0.5 font-mono text-[9px] font-bold text-purple-200",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "h-2.5 w-2.5 text-purple-300" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "The Psychic" })]
+										})]
+									}), row.latest && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "truncate font-mono text-[10px] text-[var(--sv-muted)]",
+										children: [
+											"Latest: ",
+											row.latest.homeTeam,
+											" ",
+											row.latest.homeScore,
+											"–",
+											row.latest.awayScore,
+											" ",
+											row.latest.awayTeam
+										]
+									})]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex shrink-0 items-center gap-2 font-mono text-[10px] tabular-nums",
+								children: [row.hits > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "font-bold text-emerald-300",
+									children: [
+										row.hits,
+										" ",
+										row.hits === 1 ? "hit" : "hits"
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "text-[var(--sv-muted)]",
+									children: [
+										row.points > 0 ? `${row.points} pts · ` : "",
+										row.count,
+										" ",
+										row.count === 1 ? "pick" : "picks"
+									]
+								})]
+							})]
+						}, row.uid))
+					}),
+					recentCirclePredictions.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mt-4 space-y-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "font-mono text-[10px] font-semibold tracking-wider text-[var(--sv-muted)] uppercase",
+							children: "Recent Match Calls"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "divide-y divide-[var(--sv-border)]/70 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/55",
+							children: recentCirclePredictions.map((entry) => {
+								const resolved = typeof entry.actualHomeScore === "number" && typeof entry.actualAwayScore === "number";
+								const exactHit = entry.isHit === true || resolved && entry.homeScore === entry.actualHomeScore && entry.awayScore === entry.actualAwayScore;
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-1 px-3.5 py-2.5 text-xs",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center justify-between gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex min-w-0 items-center gap-1.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "font-semibold text-[var(--sv-accent)]",
+												children: ["@", entry.ownerUsername]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "truncate text-[11px] text-[var(--sv-text)]",
+												children: [
+													entry.homeTeam,
+													" ",
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "rounded bg-[var(--sv-surface)] px-1.5 py-0.5 font-mono font-bold tabular-nums",
+														children: [
+															entry.homeScore,
+															"–",
+															entry.awayScore
+														]
+													}),
+													" ",
+													entry.awayTeam
+												]
+											})]
+										}), resolved ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: `inline-flex shrink-0 items-center gap-1 font-mono text-[10px] font-bold ${exactHit ? "text-emerald-300" : "text-[var(--sv-muted)]"}`,
+											children: [exactHit && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "h-3 w-3 text-purple-300" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: exactHit ? `Exact Hit · FT ${entry.actualHomeScore}–${entry.actualAwayScore}` : `FT ${entry.actualHomeScore}–${entry.actualAwayScore}` })]
+										}) : entry.competition && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "truncate font-mono text-[10px] text-[var(--sv-muted)]",
+											children: entry.competition
+										})]
+									}), entry.goalScorers && entry.goalScorers.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[10px] text-[var(--sv-muted)]",
+										children: entry.goalScorers.map((ev, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: ev.tag === "HT" ? "font-semibold text-amber-300" : "",
+											children: [i > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "mr-2 opacity-40",
+												children: "·"
+											}), formatGoalEventBadge(ev)]
+										}, `${entry.ownerId}_${entry.matchId}_sc_${i}`))
+									})]
+								}, `${entry.ownerId}_${entry.matchId}`);
+							})
+						})]
+					})
+				]
+			})
+		]
 	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-5",
@@ -103671,180 +107023,303 @@ function FriendsSection({ firebaseUser, authReady, profile, needsUsernameSetup, 
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3.5 w-3.5" })
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "relative overflow-hidden rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/95 p-5 shadow-sm backdrop-blur-md",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"aria-hidden": "true",
-						className: "pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-[var(--sv-accent)]/12 blur-3xl"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"aria-hidden": "true",
-						className: "pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-[var(--sv-accent)]/8 blur-3xl"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-4",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: () => setShowAvatarEditor((v) => !v),
-								className: "group relative inline-flex shrink-0 items-center justify-center rounded-full ring-2 ring-[var(--sv-accent)]/40 ring-offset-2 ring-offset-[var(--sv-surface)] transition hover:ring-[var(--sv-accent)] focus-visible:outline-2 focus-visible:outline-[var(--sv-accent)]",
-								title: "Customize profile picture",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserAvatar, {
-									src: profile.avatarData,
-									name: profile.displayName,
-									size: "lg"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "absolute -right-0.5 -bottom-0.5 inline-flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--sv-surface)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm transition group-hover:scale-105",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "h-3 w-3" })
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					className: `sv-glass relative overflow-hidden rounded-2xl border border-[var(--sv-border)] p-5 ${onJoinWatchParty ? "lg:col-span-8" : "lg:col-span-12"}`,
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							"aria-hidden": "true",
+							className: "pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-[var(--sv-accent)]/12 blur-3xl"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							"aria-hidden": "true",
+							className: "pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-[var(--sv-accent)]/8 blur-3xl"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-3.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => setShowAvatarEditor((v) => !v),
+									className: "group relative inline-flex shrink-0 items-center justify-center rounded-full ring-2 ring-[var(--sv-accent)]/40 ring-offset-2 ring-offset-[var(--sv-surface)] transition hover:ring-[var(--sv-accent)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-[var(--sv-accent)]",
+									title: "Customize profile picture",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserAvatar, {
+										src: profile.avatarData,
+										name: profile.displayName,
+										size: "lg"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "absolute -right-0.5 -bottom-0.5 inline-flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--sv-surface)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm transition group-hover:scale-105",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Camera, { className: "h-3 w-3" })
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "min-w-0 space-y-1",
+									children: [editingName ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+										onSubmit: (e) => void handleSaveDisplayName(e),
+										className: "flex flex-wrap items-center gap-2",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "text",
+												value: displayNameDraft,
+												onChange: (e) => setDisplayNameDraft(e.target.value),
+												maxLength: BLUEPRINT_LIMITS.displayNameMax,
+												autoFocus: true,
+												className: "w-40 rounded-xl border border-[var(--sv-accent)] bg-[var(--sv-bg)] px-3 py-1.5 text-sm font-semibold text-[var(--sv-text)] focus:outline-none sm:w-48",
+												"aria-label": "Edit display name"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "submit",
+												disabled: savingName,
+												className: "rounded-xl bg-[var(--sv-accent)] px-3 py-1.5 text-xs font-semibold text-[var(--sv-accent-fg)] active:scale-[0.97] disabled:opacity-60",
+												children: savingName ? "Saving…" : "Save"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => setEditingName(false),
+												className: "rounded-xl border border-[var(--sv-border)] px-2.5 py-1.5 text-xs text-[var(--sv-muted)] hover:text-[var(--sv-text)]",
+												children: "Cancel"
+											})
+										]
+									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center gap-1.5",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+												className: "truncate font-display text-lg font-bold tracking-tight text-[var(--sv-text)] sm:text-xl",
+												children: profile.displayName
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => {
+													setDisplayNameDraft(profile.displayName);
+													setEditingName(true);
+												},
+												className: "rounded-lg p-1 text-[var(--sv-muted)] transition hover:bg-[var(--sv-bg)] hover:text-[var(--sv-accent)]",
+												title: "Edit display name",
+												"aria-label": "Edit display name",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pencil, { className: "h-3.5 w-3.5" })
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => void handleCopyHandle(),
+												title: "Copy username to share with friends",
+												className: "inline-flex items-center gap-1 rounded-full border border-[var(--sv-border)] bg-[var(--sv-bg)]/75 px-2.5 py-0.5 font-mono text-[11px] text-[var(--sv-muted)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-text)] active:scale-[0.97]",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["@", profile.username] }), copiedHandle ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3 w-3 text-emerald-400" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "h-3 w-3 opacity-70" })]
+											})
+										]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center gap-2.5 text-xs text-[var(--sv-muted)]",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "font-mono tabular-nums",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+														className: "text-[var(--sv-text)]",
+														children: acceptedFriends.length
+													}),
+													" ",
+													acceptedFriends.length === 1 ? "friend" : "friends"
+												]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-[var(--sv-border)]",
+												"aria-hidden": "true",
+												children: "/"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "font-mono tabular-nums",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+														className: incomingRequests.length > 0 ? "text-[var(--sv-accent)]" : "text-[var(--sv-text)]",
+														children: incomingRequests.length
+													}),
+													" ",
+													"incoming"
+												]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-[var(--sv-border)]",
+												"aria-hidden": "true",
+												children: "/"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "font-mono tabular-nums",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+													className: "text-[var(--sv-text)]",
+													children: activityFeed.length
+												}), " shared"]
+											})
+										]
+									})]
 								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "min-w-0 space-y-1.5",
-								children: [editingName ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-									onSubmit: (e) => void handleSaveDisplayName(e),
-									className: "flex flex-wrap items-center gap-2",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "text",
-											value: displayNameDraft,
-											onChange: (e) => setDisplayNameDraft(e.target.value),
-											maxLength: BLUEPRINT_LIMITS.displayNameMax,
-											autoFocus: true,
-											className: "w-44 rounded-xl border border-[var(--sv-accent)] bg-[var(--sv-bg)] px-3 py-1.5 text-sm font-semibold text-[var(--sv-text)] focus:outline-none sm:w-56",
-											"aria-label": "Edit display name"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "submit",
-											disabled: savingName,
-											className: "rounded-xl bg-[var(--sv-accent)] px-3 py-1.5 text-xs font-semibold text-[var(--sv-accent-fg)] disabled:opacity-60",
-											children: savingName ? "Saving…" : "Save"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => setEditingName(false),
-											className: "rounded-xl border border-[var(--sv-border)] px-2.5 py-1.5 text-xs text-[var(--sv-muted)] hover:text-[var(--sv-text)]",
-											children: "Cancel"
-										})
-									]
-								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center gap-2",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-											className: "truncate font-display text-xl font-bold tracking-tight text-[var(--sv-text)]",
-											children: profile.displayName
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => {
-												setDisplayNameDraft(profile.displayName);
-												setEditingName(true);
-											},
-											className: "rounded-lg p-1 text-[var(--sv-muted)] transition hover:bg-[var(--sv-bg)] hover:text-[var(--sv-accent)]",
-											title: "Edit display name",
-											"aria-label": "Edit display name",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pencil, { className: "h-3.5 w-3.5" })
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => void handleCopyHandle(),
-											title: "Copy username to share with friends",
-											className: "inline-flex items-center gap-1 rounded-full border border-[var(--sv-border)] bg-[var(--sv-bg)]/75 px-2.5 py-0.5 font-mono text-[11px] text-[var(--sv-muted)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-text)]",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["@", profile.username] }), copiedHandle ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3 w-3 text-emerald-400" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "h-3 w-3 opacity-70" })]
-										})
-									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center gap-3 text-xs text-[var(--sv-muted)]",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-											className: "font-mono tabular-nums",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-													className: "text-[var(--sv-text)]",
-													children: acceptedFriends.length
-												}),
-												" ",
-												acceptedFriends.length === 1 ? "friend" : "friends"
-											]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[var(--sv-border)]",
-											"aria-hidden": "true",
-											children: "/"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-											className: "font-mono tabular-nums",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-													className: incomingRequests.length > 0 ? "text-[var(--sv-accent)]" : "text-[var(--sv-text)]",
-													children: incomingRequests.length
-												}),
-												" ",
-												"incoming"
-											]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[var(--sv-border)]",
-											"aria-hidden": "true",
-											children: "/"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-											className: "font-mono tabular-nums",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-												className: "text-[var(--sv-text)]",
-												children: activityFeed.length
-											}), " shared"]
-										})
-									]
-								})]
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-wrap items-center gap-2.5",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								role: "switch",
-								"aria-checked": profile.shareWatchHistory,
-								disabled: sharingToggleBusy,
-								onClick: () => void handleToggleShareWatchHistory(),
-								className: "inline-flex items-center gap-3 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 px-3.5 py-2 text-left transition hover:border-[var(--sv-accent)] disabled:opacity-60",
+								className: "flex flex-wrap items-center gap-2",
 								children: [
-									profile.shareWatchHistory ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "h-4 w-4 text-emerald-400" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EyeOff, { className: "h-4 w-4 text-[var(--sv-muted)]" }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-xs font-semibold text-[var(--sv-text)]",
-										children: "Watch Sharing"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-[11px] text-[var(--sv-muted)]",
-										children: profile.shareWatchHistory ? "Visible to circle" : "Private mode"
-									})] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: `relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition ${profile.shareWatchHistory ? "border-[var(--sv-accent)] bg-[var(--sv-accent)]" : "border-[var(--sv-border)] bg-[var(--sv-surface-2)]"}`,
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `inline-block h-3.5 w-3.5 transform rounded-full transition ${profile.shareWatchHistory ? "translate-x-4.5 bg-[var(--sv-accent-fg)]" : "translate-x-0.5 bg-[var(--sv-muted)]"}` })
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										role: "switch",
+										"aria-checked": profile.shareWatchHistory,
+										disabled: sharingToggleBusy,
+										onClick: () => void handleToggleShareWatchHistory(),
+										className: "inline-flex items-center gap-2.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/75 px-3 py-2 text-left transition hover:border-[var(--sv-accent)] active:scale-[0.97] disabled:opacity-60",
+										children: [
+											profile.shareWatchHistory ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "h-3.5 w-3.5 text-emerald-400" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EyeOff, { className: "h-3.5 w-3.5 text-[var(--sv-muted)]" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "leading-tight",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "text-[11px] font-semibold text-[var(--sv-text)]",
+													children: "Sharing"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "text-[10px] text-[var(--sv-muted)]",
+													children: profile.shareWatchHistory ? "On" : "Private"
+												})]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: `relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition ${profile.shareWatchHistory ? "border-[var(--sv-accent)] bg-[var(--sv-accent)]" : "border-[var(--sv-border)] bg-[var(--sv-surface-2)]"}`,
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `inline-block h-3.5 w-3.5 transform rounded-full transition ${profile.shareWatchHistory ? "translate-x-4.5 bg-[var(--sv-accent-fg)]" : "translate-x-0.5 bg-[var(--sv-muted)]"}` })
+											})
+										]
+									}),
+									canSendReviewPrank && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => {
+											const first = acceptedFriends[0];
+											if (first) {
+												const meta = getFriendMeta(first);
+												setPrankModalTarget(meta);
+											} else setPrankModalTarget({
+												uid: "",
+												username: "",
+												displayName: ""
+											});
+										},
+										className: "inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/12 px-3 py-2.5 text-xs font-semibold whitespace-nowrap text-rose-300 transition hover:bg-rose-500 hover:text-white active:scale-[0.97]",
+										title: "Send custom blaster review popup (Zecarxus only)",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Crosshair, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Review Prank" })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => {
+											signOut(auth);
+											onProfileChange(null);
+										},
+										className: "inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/75 px-3 py-2.5 text-xs font-medium whitespace-nowrap text-[var(--sv-muted)] transition hover:border-red-500/40 hover:text-red-400 active:scale-[0.97]",
+										title: "Sign out",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "hidden sm:inline",
+											children: "Out"
+										})]
 									})
 								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: () => {
-									signOut(auth);
-									onProfileChange(null);
-								},
-								className: "inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 px-3.5 py-2.5 text-xs font-medium whitespace-nowrap text-[var(--sv-muted)] transition hover:border-red-500/40 hover:text-red-400",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Sign Out" })]
 							})]
-						})]
-					}),
-					showAvatarEditor && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "relative mt-5 border-t border-[var(--sv-border)] pt-5",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AvatarUploader, {
-							uid: profile.uid,
-							displayName: profile.displayName,
-							currentAvatar: profile.avatarData,
-							onAvatarUpdated: (nextAvatar) => onProfileChange({
-								...profile,
-								avatarData: nextAvatar
+						}),
+						showAvatarEditor && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "relative mt-5 border-t border-[var(--sv-border)] pt-5",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AvatarUploader, {
+								uid: profile.uid,
+								displayName: profile.displayName,
+								currentAvatar: profile.avatarData,
+								onAvatarUpdated: (nextAvatar) => onProfileChange({
+									...profile,
+									avatarData: nextAvatar
+								})
 							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "relative mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--sv-border)]/70 pt-3.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "inline-flex items-center gap-1 rounded-full border border-amber-500/35 bg-amber-500/12 px-2.5 py-1 font-mono text-[11px] font-bold text-amber-300 tabular-nums",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Flame, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [streakAndBadges.streakDays, "d streak"] })]
+							}), streakAndBadges.badges.map((badge) => {
+								const BadgeIcon = badge.icon === "eye" ? Eye : badge.icon === "flame" ? Flame : badge.icon === "moon" ? Moon : badge.icon === "trophy" ? Trophy : badge.icon === "sparkles" ? Sparkles : Film;
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									title: badge.hint,
+									className: `inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold transition ${badge.unlocked ? "border-[var(--sv-accent)]/45 bg-[var(--sv-accent-soft)] text-[var(--sv-text)]" : "border-[var(--sv-border)]/60 bg-[var(--sv-bg)]/40 text-[var(--sv-muted)]/60"}`,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BadgeIcon, { className: `h-3 w-3 ${badge.unlocked ? "text-[var(--sv-accent)]" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: badge.label })]
+								}, badge.id);
+							})]
 						})
-					})
-				]
+					]
+				}), onJoinWatchParty && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					className: "sv-glass flex flex-col justify-between rounded-2xl border border-[var(--sv-border)] p-4 sm:p-5 lg:col-span-4",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--sv-accent)]/35 bg-[var(--sv-accent-soft)]",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "h-4 w-4 text-[var(--sv-accent)]" })
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "min-w-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "font-display text-sm font-bold text-[var(--sv-text)]",
+									children: "Watch Party"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "truncate text-[11px] text-[var(--sv-muted)]",
+									children: invitedRooms.length > 0 ? `${invitedRooms.length} live invite${invitedRooms.length > 1 ? "s" : ""}` : "Join with a 6-letter code"
+								})]
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+							onSubmit: (e) => {
+								e.preventDefault();
+								const cleaned = normalizeRoomCode(partyCodeInput);
+								if (!isValidWatchRoomCode(cleaned)) {
+									setPartyJoinError("Enter a 6-character code (e.g. SV7K4P).");
+									return;
+								}
+								setPartyJoinError(null);
+								setPartyCodeInput("");
+								onJoinWatchParty(cleaned);
+							},
+							className: "mt-3 flex gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "text",
+								value: partyCodeInput,
+								onChange: (e) => {
+									setPartyCodeInput(normalizeRoomCode(e.target.value));
+									setPartyJoinError(null);
+								},
+								maxLength: 6,
+								placeholder: "ROOM CODE",
+								className: "min-w-0 flex-1 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/90 px-3 py-2 text-center font-mono text-xs font-semibold tracking-widest text-[var(--sv-text)] uppercase placeholder:text-[var(--sv-muted)]/60 focus:border-[var(--sv-accent)] focus:outline-none"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "submit",
+								className: "inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[var(--sv-accent)] px-4 py-2 text-xs font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-3 w-3 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Join" })]
+							})]
+						}),
+						partyJoinError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-2 text-[11px] text-red-400",
+							children: partyJoinError
+						})
+					]
+				})]
+			}),
+			onJoinWatchParty && invitedRooms.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+				className: "grid grid-cols-1 gap-2.5 sm:grid-cols-2",
+				children: invitedRooms.map((r) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: () => onJoinWatchParty(r.id),
+					className: "sv-glass sv-poster-card flex items-center justify-between gap-2.5 rounded-2xl border border-[var(--sv-accent)]/40 px-4 py-3 text-left transition active:scale-[0.98]",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "min-w-0",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "truncate text-xs font-semibold text-[var(--sv-text)]",
+							children: r.title
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "font-mono text-[10px] text-[var(--sv-muted)]",
+							children: [
+								"@",
+								r.hostUsername,
+								" · ",
+								r.id
+							]
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "shrink-0 rounded-xl bg-[var(--sv-accent)] px-3 py-1.5 text-[11px] font-bold text-[var(--sv-accent-fg)]",
+						children: "Join"
+					})]
+				}, r.id))
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				role: "tablist",
@@ -103921,6 +107396,140 @@ function FriendsSection({ firebaseUser, authReady, profile, needsUsernameSetup, 
 						})]
 					}), desktopTab === "chat" ? renderChatPanel() : renderActivityPanel()]
 				})]
+			}),
+			holdMenuMsg && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-4 backdrop-blur-xs sm:items-center",
+				onClick: () => setHoldMenuMsg(null),
+				role: "dialog",
+				"aria-modal": "true",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "sv-sheet-up w-full max-w-sm rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-4 shadow-2xl",
+					onClick: (e) => e.stopPropagation(),
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "line-clamp-2 rounded-xl bg-[var(--sv-bg)] px-3 py-2 text-xs text-[var(--sv-muted)]",
+						children: holdMenuMsg.text
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mt-3 space-y-2",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => void handleCopyFriendMsg(holdMenuMsg.text),
+								className: "flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] py-2.5 text-xs font-semibold text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Copy Message" })]
+							}),
+							holdMenuMsg.senderId === profile.uid && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => void handleDeleteFriendMsg(holdMenuMsg),
+								className: "flex w-full items-center justify-center gap-2 rounded-xl bg-rose-500/15 py-2.5 text-xs font-semibold text-rose-400 transition hover:bg-rose-500 hover:text-white",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Delete Message" })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setHoldMenuMsg(null),
+								className: "w-full rounded-xl py-2 text-xs font-medium text-[var(--sv-muted)] hover:text-[var(--sv-text)]",
+								children: "Cancel"
+							})
+						]
+					})]
+				})
+			}),
+			canSendReviewPrank && prankModalTarget && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs",
+				onClick: () => !sendingPrank && setPrankModalTarget(null),
+				role: "dialog",
+				"aria-modal": "true",
+				"aria-label": "Send custom review popup",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					onSubmit: (e) => void handleSendReviewPrank(e),
+					onClick: (e) => e.stopPropagation(),
+					className: "sv-sheet-up w-full max-w-sm rounded-2xl border border-rose-500/40 bg-[#0d0d12] p-5 text-white shadow-2xl",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "flex h-8 w-8 items-center justify-center rounded-xl bg-rose-500/20 text-rose-400",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Crosshair, { className: "h-4 w-4" })
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+									className: "font-display text-sm font-bold",
+									children: "Send Review Popup"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "font-mono text-[10px] text-zinc-400",
+									children: prankModalTarget.username ? `To @${prankModalTarget.username}` : "Select a friend or preview locally"
+								})] })]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setPrankModalTarget(null),
+								className: "rounded-lg p-1 text-zinc-400 hover:bg-white/10 hover:text-white",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-4 w-4" })
+							})]
+						}),
+						acceptedFriends.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "mt-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "mb-1.5 text-[11px] font-medium text-zinc-300",
+								children: "Send to friend"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex flex-wrap gap-1.5",
+								children: acceptedFriends.map((f) => {
+									const meta = getFriendMeta(f);
+									const selected = prankModalTarget.uid === meta.uid;
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => setPrankModalTarget(meta),
+										className: `rounded-full border px-2.5 py-1 font-mono text-[11px] transition ${selected ? "border-rose-500 bg-rose-500/20 text-rose-200" : "border-white/15 bg-black/50 text-zinc-300 hover:border-white/35"}`,
+										children: ["@", meta.username]
+									}, f.id);
+								})
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							className: "mt-4 block text-[11px] font-medium text-zinc-300",
+							children: ["Custom prompt", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "text",
+								maxLength: 200,
+								value: prankPrompt,
+								onChange: (e) => setPrankPrompt(e.target.value),
+								placeholder: "How's StreamVault looking?",
+								className: "mt-1.5 w-full rounded-xl border border-white/15 bg-black/60 px-3 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-rose-400 focus:outline-none"
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-2 text-[10px] text-zinc-400",
+							children: "Zecarxus-only blaster review popup. If they dare tap 1 star, the comic blaster locks on and shatters the popup!"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "mt-4 flex flex-col gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setPrankModalTarget(null),
+									className: "flex-1 rounded-xl border border-white/15 py-2.5 text-xs font-medium text-zinc-300 hover:text-white",
+									children: "Cancel"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "submit",
+									disabled: sendingPrank || !prankModalTarget.uid,
+									className: "inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-500 py-2.5 text-xs font-bold text-white transition hover:bg-rose-400 disabled:opacity-50",
+									children: [sendingPrank ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Send, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Send" })]
+								})]
+							}), onPreviewReviewPrank && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => {
+									setPrankModalTarget(null);
+									onPreviewReviewPrank();
+								},
+								className: "inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-rose-500/35 bg-rose-500/10 py-2 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/20",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Crosshair, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Preview Blaster Popup Now" })]
+							})]
+						})
+					]
+				})
+			}),
+			prankNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full border border-rose-500/45 bg-black/90 px-4 py-2 text-xs font-semibold text-rose-200 shadow-2xl backdrop-blur-md",
+				children: prankNotice
 			})
 		]
 	});
@@ -104009,45 +107618,16 @@ function HistorySection({ history, isSignedIn, onPlayEntry, onDeleteOne, onClear
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-5",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-			className: "rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-5 sm:p-6",
+			className: "sv-glass rounded-2xl border border-[var(--sv-border)] p-5 sm:p-6",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex flex-wrap items-start justify-between gap-4",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-						className: "font-display text-xl font-bold tracking-tight text-[var(--sv-text)]",
-						children: "Watch History"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "mt-1 text-xs text-[var(--sv-muted)]",
-						children: isSignedIn ? "Synced to your account. Resume playback, share with friends, or remove titles 1 by 1." : "Saved on this device. Resume playback or remove titles 1 by 1."
-					}),
-					history.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "mt-2.5 flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--sv-muted)] tabular-nums",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [counts.total, " watched"] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"aria-hidden": "true",
-								children: "·"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [counts.horizon, " Horizon"] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"aria-hidden": "true",
-								children: "·"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [counts.sodium, " Sodium"] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"aria-hidden": "true",
-								children: "·"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [counts.rust, " Rust"] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"aria-hidden": "true",
-								children: "·"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [counts.extractor, " Extractor"] })
-						]
-					})
-				] }), history.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+					className: "font-display text-xl font-bold tracking-tight text-[var(--sv-text)]",
+					children: "Watch History"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+					className: "mt-0.5 text-xs text-[var(--sv-muted)]",
+					children: [isSignedIn ? "Synced across your devices" : "Saved on this device", history.length > 0 ? ` · ${counts.total} watched` : ""]
+				})] }), history.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "flex items-center gap-2",
 					children: confirmClearAll ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
@@ -104055,46 +107635,42 @@ function HistorySection({ history, isSignedIn, onPlayEntry, onDeleteOne, onClear
 							onClearAll();
 							setConfirmClearAll(false);
 						},
-						className: "inline-flex items-center gap-1.5 rounded-lg border border-red-500/60 bg-red-500/15 px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-red-300 transition hover:bg-red-500/25",
+						className: "inline-flex items-center gap-1.5 rounded-xl border border-red-500/60 bg-red-500/15 px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-red-300 transition hover:bg-red-500/25 active:scale-[0.97]",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-							"Confirm Clear (",
+							"Confirm (",
 							history.length,
 							")"
 						] })]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						onClick: () => setConfirmClearAll(false),
-						className: "rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3 py-2 text-xs font-medium text-[var(--sv-muted)] transition hover:text-[var(--sv-text)]",
+						className: "rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 px-3 py-2 text-xs font-medium text-[var(--sv-muted)] transition hover:text-[var(--sv-text)] active:scale-[0.97]",
 						children: "Cancel"
 					})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
 						onClick: () => setConfirmClearAll(true),
-						className: "inline-flex items-center gap-1.5 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-[var(--sv-muted)] transition hover:border-red-500/50 hover:text-red-400",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-							"Clear All (",
-							history.length,
-							")"
-						] })]
+						className: "inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-[var(--sv-muted)] transition hover:border-red-500/50 hover:text-red-400 active:scale-[0.97]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Clear All" })]
 					})
 				})]
 			}), history.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "mt-4 flex flex-col gap-3 border-t border-[var(--sv-border)] pt-4 sm:flex-row sm:items-center sm:justify-between",
+				className: "mt-4 flex flex-col gap-3 border-t border-[var(--sv-border)]/70 pt-4 sm:flex-row sm:items-center sm:justify-between",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "relative flex-1 sm:max-w-sm",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--sv-muted)]" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-[var(--sv-muted)]" }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 							type: "text",
 							value: searchQuery,
 							onChange: (e) => setSearchQuery(e.target.value),
-							placeholder: "Filter history by title or site…",
+							placeholder: "Filter by title or site…",
 							"aria-label": "Filter watch history",
-							className: "w-full rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] py-2 pr-8 pl-9 text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
+							className: "w-full rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/90 py-2 pr-8 pl-9 text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
 						}),
 						searchQuery && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							onClick: () => setSearchQuery(""),
-							className: "absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-[var(--sv-muted)] hover:text-[var(--sv-text)]",
+							className: "absolute top-1/2 right-2 -translate-y-1/2 rounded-lg p-1 text-[var(--sv-muted)] hover:text-[var(--sv-text)]",
 							"aria-label": "Clear filter",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3.5 w-3.5" })
 						})
@@ -104102,50 +107678,42 @@ function HistorySection({ history, isSignedIn, onPlayEntry, onDeleteOne, onClear
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					role: "group",
 					"aria-label": "Filter by source",
-					className: "flex flex-wrap items-center gap-1 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] p-1",
+					className: "flex flex-wrap items-center gap-1 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/70 p-1",
 					children: filterTabs.map((tab) => {
 						const active = sourceFilter === tab.id;
 						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: () => setSourceFilter(tab.id),
-							className: `rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition ${active ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "text-[var(--sv-muted)] hover:text-[var(--sv-text)]"}`,
-							children: [
-								tab.label,
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "font-mono text-[10px] opacity-80 tabular-nums",
-									children: [
-										"(",
-										tab.count,
-										")"
-									]
-								})
-							]
+							className: `inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium whitespace-nowrap transition active:scale-[0.97] ${active ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm" : "text-[var(--sv-muted)] hover:text-[var(--sv-text)]"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: tab.label }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: `inline-flex min-w-[16px] items-center justify-center rounded-full px-1 font-mono text-[10px] leading-4 tabular-nums ${active ? "bg-black/20 text-current" : "bg-[var(--sv-surface)] text-[var(--sv-muted)]"}`,
+								children: tab.count
+							})]
 						}, tab.id);
 					})
 				})]
 			})]
 		}), history.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-			className: "rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] px-6 py-14 text-center",
+			className: "sv-glass rounded-2xl border border-[var(--sv-border)] px-6 py-14 text-center",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(History, { className: "mx-auto h-9 w-9 text-[var(--sv-muted)] opacity-60" }),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 					className: "mt-3 text-sm font-semibold text-[var(--sv-text)]",
-					children: "Your watch history is empty"
+					children: "No watch history yet"
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 					className: "mt-1 text-xs text-[var(--sv-muted)]",
-					children: "Open any title from Horizon, Sodium, Rust, or the Link Extractor and it will appear here."
+					children: "Anything you play across Horizon, Sodium, Rust, or Extractor saves here."
 				}),
 				onGoToBrowse && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: onGoToBrowse,
-					className: "mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[var(--sv-accent)] px-4 py-2 text-xs font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)]",
+					className: "mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[var(--sv-accent)] px-4 py-2 text-xs font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-3.5 w-3.5 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Browse Catalog" })]
 				})
 			]
 		}) : filteredHistory.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-			className: "rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] px-6 py-12 text-center",
+			className: "sv-glass rounded-2xl border border-[var(--sv-border)] px-6 py-12 text-center",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "mx-auto h-8 w-8 text-[var(--sv-muted)] opacity-60" }),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -104162,7 +107730,7 @@ function HistorySection({ history, isSignedIn, onPlayEntry, onDeleteOne, onClear
 						setSearchQuery("");
 						setSourceFilter("all");
 					},
-					className: "mt-4 inline-flex items-center gap-1.5 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-4 py-2 text-xs font-semibold text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]",
+					className: "mt-4 inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 px-4 py-2 text-xs font-semibold text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97]",
 					children: "Reset Filters"
 				})
 			]
@@ -104172,12 +107740,12 @@ function HistorySection({ history, isSignedIn, onPlayEntry, onDeleteOne, onClear
 				const thumbKey = item.id || item.url;
 				const showThumb = Boolean(item.thumbnailUrl && !brokenThumbs[thumbKey]);
 				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "group flex items-center gap-3.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-3.5 transition hover:border-[var(--sv-accent)]/60",
+					className: "sv-poster-card sv-glass group flex items-center gap-3.5 rounded-2xl border border-[var(--sv-border)] p-3.5",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: () => onPlayEntry(item),
-							className: "relative flex h-20 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)]",
+							className: "relative flex h-20 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]",
 							title: `Watch ${item.pageTitle}`,
 							children: [showThumb ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 								src: item.thumbnailUrl,
@@ -104187,7 +107755,7 @@ function HistorySection({ history, isSignedIn, onPlayEntry, onDeleteOne, onClear
 									...prev,
 									[thumbKey]: true
 								})),
-								className: "h-full w-full object-cover transition duration-200 group-hover:scale-105"
+								className: "h-full w-full object-cover transition duration-300 group-hover:scale-105"
 							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Clapperboard, { className: "h-5 w-5 text-[var(--sv-muted)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "pointer-events-none absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition group-hover:opacity-100",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-4 w-4 fill-current text-white" })
@@ -104242,7 +107810,7 @@ function HistorySection({ history, isSignedIn, onPlayEntry, onDeleteOne, onClear
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									onClick: () => onPlayEntry(item),
-									className: "inline-flex items-center gap-1 rounded-lg bg-[var(--sv-accent)] px-3 py-2 text-xs font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)]",
+									className: "inline-flex items-center gap-1 rounded-xl bg-[var(--sv-accent)] px-3 py-2 text-xs font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]",
 									title: `Play ${item.pageTitle}`,
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-3.5 w-3.5 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: "hidden sm:inline",
@@ -104252,7 +107820,7 @@ function HistorySection({ history, isSignedIn, onPlayEntry, onDeleteOne, onClear
 								onShareMovie && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: () => onShareMovie(item.pageTitle, item.url),
-									className: "rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] p-2 text-[var(--sv-muted)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)]",
+									className: "rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 p-2 text-[var(--sv-muted)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)] active:scale-[0.97]",
 									title: `Send "${item.pageTitle}" to a friend`,
 									"aria-label": `Send ${item.pageTitle} to a friend`,
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Send, { className: "h-3.5 w-3.5" })
@@ -104260,7 +107828,7 @@ function HistorySection({ history, isSignedIn, onPlayEntry, onDeleteOne, onClear
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: () => onDeleteOne(item),
-									className: "rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] p-2 text-[var(--sv-muted)] transition hover:border-red-500/50 hover:text-red-400",
+									className: "rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 p-2 text-[var(--sv-muted)] transition hover:border-red-500/50 hover:text-red-400 active:scale-[0.97]",
 									title: `Remove "${item.pageTitle}" from history`,
 									"aria-label": `Remove ${item.pageTitle} from watch history`,
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "h-3.5 w-3.5" })
@@ -104348,27 +107916,33 @@ function MediaGallery({ videos, images, activeVideoId, filter, onFilterChange, o
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex flex-wrap items-center justify-between gap-3 border-b border-[var(--sv-border)] pb-4",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "inline-flex rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] p-1",
+					className: "inline-flex rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/90 p-1",
 					children: [
 						{
 							id: "all",
-							label: `All Media (${videos.length + images.length})`
+							label: "All",
+							count: videos.length + images.length
 						},
 						{
 							id: "videos",
-							label: `Videos (${videos.length})`
+							label: "Videos",
+							count: videos.length
 						},
 						{
 							id: "images",
-							label: `Images (${images.length})`
+							label: "Images",
+							count: images.length
 						}
 					].map((tab) => {
 						const active = filter === tab.id;
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: () => onFilterChange(tab.id),
-							className: `rounded-md px-3 py-1.5 text-xs font-medium transition ${active ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "text-[var(--sv-muted)] hover:text-[var(--sv-text)]"}`,
-							children: tab.label
+							className: `inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition active:scale-[0.97] ${active ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm" : "text-[var(--sv-muted)] hover:text-[var(--sv-text)]"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: tab.label }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "font-mono text-[10px] opacity-80 tabular-nums",
+								children: tab.count
+							})]
 						}, tab.id);
 					})
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -104398,7 +107972,7 @@ function MediaGallery({ videos, images, activeVideoId, filter, onFilterChange, o
 					children: filteredVideos.map((vid) => {
 						const isSelected = vid.id === activeVideoId;
 						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: `flex flex-col justify-between gap-4 rounded-xl border p-4 transition ${isSelected ? "border-[var(--sv-accent)] bg-[var(--sv-surface-2)]" : "border-[var(--sv-border)] bg-[var(--sv-surface)] hover:border-[var(--sv-muted)]"}`,
+							className: `sv-poster-card flex flex-col justify-between gap-4 rounded-2xl border p-4 ${isSelected ? "border-[var(--sv-accent)] bg-[var(--sv-surface-2)]" : "border-[var(--sv-border)] bg-[var(--sv-surface)]/90 hover:border-[var(--sv-accent)]/60"}`,
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex items-start gap-3",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -104481,7 +108055,7 @@ function MediaGallery({ videos, images, activeVideoId, filter, onFilterChange, o
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4",
 					children: filteredImages.map((img, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "group overflow-hidden rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] transition hover:border-[var(--sv-accent)]",
+						className: "sv-poster-card group overflow-hidden rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/90 hover:border-[var(--sv-accent)]/60",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: () => setLightboxIndex(idx),
@@ -104593,6 +108167,223 @@ function MediaGallery({ videos, images, activeVideoId, filter, onFilterChange, o
 						})] })]
 					})]
 				})
+			})
+		]
+	});
+}
+// src/components/MiniPlayer.tsx
+function MiniPlayer({ video, startTime = 0, useRelay, onExpand, onClose }) {
+	const videoRef = (0, import_react.useRef)(null);
+	const hlsRef = (0, import_react.useRef)(null);
+	const initialStartRef = (0, import_react.useRef)(startTime);
+	const appliedSeekRef = (0, import_react.useRef)(false);
+	const swipeStartYRef = (0, import_react.useRef)(null);
+	const [playing, setPlaying] = (0, import_react.useState)(true);
+	const [muted, setMuted] = (0, import_react.useState)(false);
+	const [isLiveStream, setIsLiveStream] = (0, import_react.useState)(false);
+	const src = useRelay ? video.proxyUrl : video.url;
+	const teardownPlayback = (0, import_react.useCallback)(() => {
+		if (hlsRef.current) {
+			try {
+				hlsRef.current.destroy();
+			} catch {}
+			hlsRef.current = null;
+		}
+		const el = videoRef.current;
+		if (el) try {
+			el.pause();
+			el.removeAttribute("src");
+			el.load();
+		} catch {}
+	}, []);
+	const handleClose = (0, import_react.useCallback)((e) => {
+		if (e) {
+			e.preventDefault();
+			e.stopPropagation();
+		}
+		teardownPlayback();
+		onClose();
+	}, [onClose, teardownPlayback]);
+	(0, import_react.useEffect)(() => {
+		initialStartRef.current = startTime;
+		appliedSeekRef.current = false;
+	}, [src, startTime]);
+	(0, import_react.useEffect)(() => {
+		const onKeyDown = (e) => {
+			if (e.key === "Escape") {
+				teardownPlayback();
+				onClose();
+			}
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, [onClose, teardownPlayback]);
+	(0, import_react.useEffect)(() => {
+		const el = videoRef.current;
+		if (!el) return;
+		if (hlsRef.current) {
+			hlsRef.current.destroy();
+			hlsRef.current = null;
+		}
+		const seekTarget = initialStartRef.current;
+		if ((video.format === "hls" || video.url.toLowerCase().includes(".m3u8")) && Hls.isSupported()) {
+			const hls = new Hls({
+				enableWorker: true,
+				maxBufferLength: 20,
+				startPosition: seekTarget > 1 ? seekTarget : -1
+			});
+			hlsRef.current = hls;
+			hls.loadSource(src);
+			hls.attachMedia(el);
+			hls.on(Hls.Events.MANIFEST_PARSED, (_evt, data) => {
+				if (data?.levels?.some((lvl) => lvl.details?.live)) setIsLiveStream(true);
+				if (!appliedSeekRef.current && seekTarget > 1) {
+					appliedSeekRef.current = true;
+					try {
+						el.currentTime = seekTarget;
+					} catch {
+						appliedSeekRef.current = false;
+					}
+				}
+				el.play().catch(() => setPlaying(false));
+			});
+		} else {
+			el.src = src;
+			const applySeekAndPlay = () => {
+				setIsLiveStream(!Number.isFinite(el.duration) || el.duration === 1e400);
+				if (!appliedSeekRef.current && seekTarget > 1 && Number.isFinite(el.duration)) {
+					appliedSeekRef.current = true;
+					try {
+						el.currentTime = seekTarget;
+					} catch {
+						appliedSeekRef.current = false;
+					}
+				}
+				el.play().catch(() => setPlaying(false));
+			};
+			el.onloadedmetadata = applySeekAndPlay;
+			el.oncanplay = () => {
+				if (!appliedSeekRef.current && seekTarget > 1 && Number.isFinite(el.duration)) {
+					appliedSeekRef.current = true;
+					try {
+						el.currentTime = seekTarget;
+					} catch {}
+				}
+			};
+		}
+		return () => {
+			teardownPlayback();
+		};
+	}, [
+		src,
+		video.format,
+		video.url,
+		teardownPlayback
+	]);
+	const handleExpandClick = (e) => {
+		if (e) {
+			e.preventDefault();
+			e.stopPropagation();
+		}
+		const liveTime = videoRef.current?.currentTime || 0;
+		onExpand(liveTime > 0 ? liveTime : initialStartRef.current);
+	};
+	const togglePlay = () => {
+		const el = videoRef.current;
+		if (!el) return;
+		if (el.paused) el.play().then(() => setPlaying(true)).catch(() => {});
+		else {
+			el.pause();
+			setPlaying(false);
+		}
+	};
+	const toggleMute = (e) => {
+		e.stopPropagation();
+		const el = videoRef.current;
+		if (!el) return;
+		el.muted = !el.muted;
+		setMuted(el.muted);
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
+		"aria-label": "Floating broadcast player",
+		className: "sv-glass sv-sheet-up fixed right-3 bottom-[max(5.6rem,calc(env(safe-area-inset-bottom)+4.85rem))] z-[65] w-[286px] overflow-hidden rounded-2xl border border-white/15 bg-[#0A0C12]/95 shadow-2xl shadow-black/80 md:right-5 md:bottom-5 md:w-[320px]",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				onTouchStart: (e) => {
+					swipeStartYRef.current = e.touches[0]?.clientY ?? null;
+				},
+				onTouchMove: (e) => {
+					const startY = swipeStartYRef.current;
+					if (startY === null) return;
+					if ((e.touches[0]?.clientY ?? startY) - startY > 48) {
+						swipeStartYRef.current = null;
+						handleClose(e);
+					}
+				},
+				onTouchEnd: () => {
+					swipeStartYRef.current = null;
+				},
+				className: "flex items-center justify-between gap-2 border-b border-white/10 bg-[#10131E] px-2.5 py-1.5 select-none",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex min-w-0 flex-1 items-center gap-1.5 pl-1",
+					children: [isLiveStream && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Radio, { className: "h-3.5 w-3.5 shrink-0 text-rose-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "truncate text-xs font-semibold text-white",
+						children: video.title
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex shrink-0 items-center gap-1",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: handleExpandClick,
+						title: "Expand player",
+						"aria-label": "Expand floating player",
+						className: "inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-zinc-200 transition hover:border-[var(--sv-accent)] hover:bg-[var(--sv-accent)] hover:text-[var(--sv-accent-fg)] active:scale-95",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Maximize2, { className: "h-3.5 w-3.5" })
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: handleClose,
+						title: "Close floating player",
+						"aria-label": "Close floating player",
+						className: "inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-500/35 bg-rose-500/15 text-rose-200 transition hover:bg-rose-500 hover:text-white active:scale-95",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-4 w-4" })
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "relative aspect-video w-full bg-black",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("video", {
+					ref: videoRef,
+					poster: video.posterUrl,
+					playsInline: true,
+					onClick: togglePlay,
+					onPlay: () => setPlaying(true),
+					onPause: () => setPlaying(false),
+					className: "h-full w-full cursor-pointer object-contain"
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex items-center justify-between gap-2 border-t border-white/10 bg-[#0D1018] px-3 py-1.5 text-white",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					onClick: handleExpandClick,
+					className: "min-w-0 flex-1 truncate text-left text-[11px] font-medium text-zinc-300 transition hover:text-white",
+					children: isLiveStream ? "Live broadcast · Tap to expand" : "Swipe bar down or tap × to close"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex shrink-0 items-center gap-1",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: toggleMute,
+						"aria-label": muted ? "Unmute floating player" : "Mute floating player",
+						className: "inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-300 transition hover:bg-white/10 hover:text-white",
+						children: muted ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VolumeX, { className: "h-4 w-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Volume2, { className: "h-4 w-4" })
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: togglePlay,
+						"aria-label": playing ? "Pause floating player" : "Play floating player",
+						className: "inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] transition hover:opacity-90",
+						children: playing ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pause, { className: "h-3.5 w-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "ml-0.5 h-3.5 w-3.5 fill-current" })
+					})]
+				})]
 			})
 		]
 	});
@@ -105125,10 +108916,11 @@ function showBrowserNotification(title, body, options) {
 	if (typeof window === "undefined" || !("Notification" in window)) return;
 	if (window.Notification.permission !== "granted") return;
 	try {
+		const icon = options?.icon || "/pwa-192x192.png";
 		const notif = new window.Notification(title, {
 			body,
 			tag: options?.tag,
-			icon: options?.icon
+			icon
 		});
 		notif.onclick = () => {
 			try {
@@ -105141,7 +108933,7 @@ function showBrowserNotification(title, body, options) {
 		if ("serviceWorker" in navigator) navigator.serviceWorker.ready.then((reg) => reg.showNotification(title, {
 			body,
 			tag: options?.tag,
-			icon: options?.icon
+			icon: options?.icon || "/pwa-192x192.png"
 		})).catch(() => {});
 	}
 }
@@ -105184,10 +108976,10 @@ function NotificationBell({ notifications, unreadCount, browserPermission, favor
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 			type: "button",
 			onClick: () => setOpen((v) => !v),
-			className: "relative inline-flex items-center justify-center rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] p-2 text-xs font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]",
-			"aria-label": `Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ""}`,
-			title: "Notifications & alerts",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "h-3.5 w-3.5 text-[var(--sv-muted)]" }), unreadCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: `relative inline-flex items-center justify-center rounded-xl border bg-[var(--sv-surface)]/80 p-2 text-xs font-medium transition active:scale-[0.97] ${unreadCount > 0 ? "border-[var(--sv-accent)]/60 text-[var(--sv-accent)]" : "border-[var(--sv-border)] text-[var(--sv-text)] hover:border-[var(--sv-accent)]"}`,
+			"aria-label": `Alerts${unreadCount > 0 ? ` (${unreadCount} unread)` : ""}`,
+			title: "Match & chat alerts",
+			children: [unreadCount > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellRing, { className: "h-3.5 w-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "h-3.5 w-3.5 text-[var(--sv-muted)]" }), unreadCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 				className: "absolute -top-1 -right-1 inline-flex min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 font-mono text-[9px] font-bold leading-4 text-white shadow-sm tabular-nums",
 				children: unreadCount > 9 ? "9+" : unreadCount
 			})]
@@ -105200,10 +108992,10 @@ function NotificationBell({ notifications, unreadCount, browserPermission, favor
 						className: "min-w-0",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 							className: "font-display text-sm font-bold text-[var(--sv-text)]",
-							children: "Notifications"
+							children: "Alerts"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							className: "text-[11px] text-[var(--sv-muted)]",
-							children: favoriteTeamsCount > 0 ? `Watching ${favoriteTeamsCount} favorite ${favoriteTeamsCount === 1 ? "team" : "teams"} & messages` : "Messages & favorite team alerts"
+							children: favoriteTeamsCount > 0 ? `${favoriteTeamsCount} favorite ${favoriteTeamsCount === 1 ? "team" : "teams"} tracked · Chats & kickoffs` : "Chats, watch parties & match kickoffs"
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-center gap-1",
@@ -105212,14 +109004,14 @@ function NotificationBell({ notifications, unreadCount, browserPermission, favor
 							onClick: onMarkAllRead,
 							className: "rounded-lg p-1.5 text-[var(--sv-muted)] transition hover:bg-[var(--sv-bg)] hover:text-[var(--sv-text)]",
 							title: "Mark all as read",
-							"aria-label": "Mark all notifications as read",
+							"aria-label": "Mark all alerts as read",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CheckCheck, { className: "h-3.5 w-3.5" })
 						}), notifications.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							onClick: onClearAll,
 							className: "rounded-lg p-1.5 text-[var(--sv-muted)] transition hover:bg-[var(--sv-bg)] hover:text-rose-400",
-							title: "Clear all notifications",
-							"aria-label": "Clear all notifications",
+							title: "Clear all alerts",
+							"aria-label": "Clear all alerts",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "h-3.5 w-3.5" })
 						})]
 					})]
@@ -105228,26 +109020,26 @@ function NotificationBell({ notifications, unreadCount, browserPermission, favor
 					className: "flex items-center justify-between gap-2 border-b border-[var(--sv-border)] bg-[var(--sv-bg)]/60 px-4 py-2.5",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex min-w-0 items-center gap-2 text-[11px] text-[var(--sv-muted)]",
-						children: [browserPermission === "denied" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellOff, { className: "h-3.5 w-3.5 shrink-0 text-amber-400" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "h-3.5 w-3.5 shrink-0 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						children: [browserPermission === "denied" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellOff, { className: "h-3.5 w-3.5 shrink-0 text-amber-400" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellRing, { className: "h-3.5 w-3.5 shrink-0 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "truncate",
-							children: browserPermission === "denied" ? "Alerts blocked in device settings" : hasNativeStreamRelay() ? "Enable phone alerts for matches & chats" : "Get device alerts when teams play"
+							children: browserPermission === "denied" ? "Blocked in phone settings" : "Allow match & chat alerts"
 						})]
 					}), browserPermission === "default" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						onClick: onRequestBrowserPermission,
 						className: "shrink-0 rounded-lg bg-[var(--sv-accent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--sv-accent-fg)] transition hover:opacity-90",
-						children: "Enable"
+						children: "Allow"
 					})]
 				}) : onSendTestNotification && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex items-center justify-between gap-2 border-b border-[var(--sv-border)] bg-[var(--sv-bg)]/60 px-4 py-2",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 						className: "truncate text-[11px] text-[var(--sv-muted)]",
-						children: browserPermission === "granted" ? hasNativeStreamRelay() ? "Phone alerts are enabled" : "Device alerts are enabled" : "In-app alerts are active"
+						children: browserPermission === "granted" ? "Device alerts are active" : "In-app alerts are active"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						onClick: onSendTestNotification,
 						className: "shrink-0 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]",
-						children: "Send test"
+						children: "Test alert"
 					})]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -105286,7 +109078,7 @@ function NotificationBell({ notifications, unreadCount, browserPermission, favor
 											alt: "",
 											referrerPolicy: "no-referrer",
 											className: "h-5 w-5 rounded-full object-contain"
-										}) : isMessage ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "h-3.5 w-3.5" }) : isLive ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Radio, { className: "h-3.5 w-3.5" }) : isSystem ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "h-3.5 w-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "h-3.5 w-3.5" })
+										}) : isMessage ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "h-3.5 w-3.5" }) : isLive ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Radio, { className: "h-3.5 w-3.5" }) : isSystem ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrandLogo, { size: 18 }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "h-3.5 w-3.5" })
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "min-w-0 flex-1",
@@ -105317,7 +109109,7 @@ function NotificationBell({ notifications, unreadCount, browserPermission, favor
 function NotificationToasts({ toasts, onOpen, onDismiss }) {
 	if (toasts.length === 0) return null;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "pointer-events-none fixed right-3 bottom-4 z-50 flex w-[calc(100vw-24px)] max-w-sm flex-col gap-2 sm:right-5 sm:bottom-5",
+		className: "pointer-events-none fixed right-3 bottom-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.75rem))] z-50 flex w-[calc(100vw-24px)] max-w-sm flex-col gap-2 sm:right-5 md:bottom-5",
 		"aria-live": "polite",
 		children: toasts.slice(0, 3).map((item) => {
 			const isMessage = item.kind === "message";
@@ -105336,7 +109128,7 @@ function NotificationToasts({ toasts, onOpen, onDismiss }) {
 							alt: "",
 							referrerPolicy: "no-referrer",
 							className: "h-5 w-5 rounded-full object-contain"
-						}) : isMessage ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "h-4 w-4" }) : isLive ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Radio, { className: "h-4 w-4" }) : isSystem ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "h-4 w-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "h-4 w-4" })
+						}) : isMessage ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "h-4 w-4" }) : isLive ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Radio, { className: "h-4 w-4" }) : isSystem ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrandLogo, { size: 20 }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "h-4 w-4" })
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "min-w-0 flex-1",
 						children: [
@@ -105350,16 +109142,19 @@ function NotificationToasts({ toasts, onOpen, onDismiss }) {
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "mt-1 inline-block text-[10px] font-semibold text-[var(--sv-accent)]",
-								children: isMessage ? "Tap to reply →" : isSystem ? "Tap to dismiss" : "Tap to open match →"
+								children: isMessage ? "Tap to chat →" : isSystem ? "Tap to dismiss" : "Tap to watch live →"
 							})
 						]
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					type: "button",
-					onClick: () => onDismiss(item.id),
-					className: "shrink-0 rounded-lg p-1 text-zinc-400 transition hover:bg-white/10 hover:text-white",
+					onClick: (e) => {
+						e.stopPropagation();
+						onDismiss(item.id);
+					},
+					className: "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-zinc-300 transition hover:bg-white/10 hover:text-white active:scale-95",
 					"aria-label": "Dismiss notification",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3.5 w-3.5" })
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-4 w-4" })
 				})]
 			}, item.id);
 		})
@@ -105861,6 +109656,368 @@ function RelayCodeModal({ isOpen, onClose, userUid, onRequireSignIn, onRedeemed 
 		})
 	});
 }
+// src/components/ReviewPrankModal.tsx
+var STAR_CAPTIONS = {
+	0: "Choose wisely…",
+	1: "WAIT A SECOND… ARE YOU SURE?!",
+	2: "Hmm… the plasma coil is warming up.",
+	3: "Fair, fair… no sudden moves though.",
+	4: "Nice taste! Lowering the blaster.",
+	5: "Certified legend! Pure good vibes ✨"
+};
+var SHARDS = [
+	{
+		id: 1,
+		tx: "-140px",
+		ty: "210px",
+		rot: "-42deg",
+		left: "12%",
+		top: "18%",
+		w: 86,
+		h: 68
+	},
+	{
+		id: 2,
+		tx: "130px",
+		ty: "240px",
+		rot: "58deg",
+		left: "58%",
+		top: "14%",
+		w: 94,
+		h: 72
+	},
+	{
+		id: 3,
+		tx: "-85px",
+		ty: "270px",
+		rot: "-64deg",
+		left: "26%",
+		top: "48%",
+		w: 80,
+		h: 82
+	},
+	{
+		id: 4,
+		tx: "95px",
+		ty: "295px",
+		rot: "44deg",
+		left: "52%",
+		top: "50%",
+		w: 92,
+		h: 74
+	},
+	{
+		id: 5,
+		tx: "-165px",
+		ty: "175px",
+		rot: "-28deg",
+		left: "8%",
+		top: "54%",
+		w: 66,
+		h: 58
+	},
+	{
+		id: 6,
+		tx: "155px",
+		ty: "185px",
+		rot: "34deg",
+		left: "68%",
+		top: "46%",
+		w: 72,
+		h: 64
+	},
+	{
+		id: 7,
+		tx: "-35px",
+		ty: "310px",
+		rot: "75deg",
+		left: "40%",
+		top: "26%",
+		w: 58,
+		h: 56
+	},
+	{
+		id: 8,
+		tx: "25px",
+		ty: "260px",
+		rot: "-52deg",
+		left: "44%",
+		top: "62%",
+		w: 74,
+		h: 60
+	}
+];
+function ReviewPrankModal({ prank, onClose }) {
+	const [rating, setRating] = (0, import_react.useState)(0);
+	const [hovered, setHovered] = (0, import_react.useState)(0);
+	const [comment, setComment] = (0, import_react.useState)("");
+	const [submitting, setSubmitting] = (0, import_react.useState)(false);
+	const [phase, setPhase] = (0, import_react.useState)("rate");
+	const activeStar = hovered || rating;
+	const isLockedOn = activeStar === 1;
+	const isWarning = activeStar === 2;
+	(0, import_react.useEffect)(() => {
+		if (phase === "rate" && isLockedOn) playBlasterCharge();
+	}, [isLockedOn, phase]);
+	const blasterTransform = activeStar === 1 ? "scale(1.16) rotate(0deg)" : activeStar === 2 ? "scale(1.06) rotate(-14deg)" : activeStar === 3 ? "scale(1) rotate(-32deg)" : activeStar === 4 ? "scale(0.95) rotate(-52deg)" : activeStar === 5 ? "scale(0.9) rotate(-72deg) translateY(8px)" : "scale(0.96) rotate(-42deg)";
+	const saveOutcome = async (status, finalRating) => {
+		if (prank.id.startsWith("preview_")) return;
+		const patch = {
+			status,
+			respondedAt: serverTimestamp()
+		};
+		if (typeof finalRating === "number" && finalRating >= 1 && finalRating <= 5) patch.rating = finalRating;
+		if (comment.trim()) patch.comment = comment.trim().slice(0, 300);
+		await updateDoc(Ye(db, "reviewPranks", prank.id), patch).catch(() => {});
+	};
+	const handleSubmit = async () => {
+		if (rating < 1 || submitting) return;
+		setSubmitting(true);
+		if (rating === 1) {
+			setPhase("firing");
+			playBlasterAndGlassShatter();
+			saveOutcome("responded", 1);
+			window.setTimeout(() => setPhase("shattered"), 180);
+			window.setTimeout(() => onClose(), 2600);
+			return;
+		}
+		setPhase("celebrate");
+		playWinChime();
+		await saveOutcome("responded", rating);
+		window.setTimeout(() => onClose(), 1350);
+	};
+	const handleDismiss = async () => {
+		if (phase !== "rate") return;
+		await saveOutcome("dismissed");
+		onClose();
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: `fixed inset-0 z-[100] flex items-center justify-center p-4 backdrop-blur-md transition-colors ${phase === "firing" ? "bg-rose-500/45" : isLockedOn ? "bg-rose-950/70" : "bg-black/75"}`,
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-label": "Special review request",
+		children: [phase === "firing" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pointer-events-none fixed inset-0 z-[110] bg-white/85 mix-blend-screen" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: `relative w-full max-w-md ${phase === "firing" ? "sv-review-shake" : phase === "shattered" ? "pointer-events-none" : ""}`,
+			children: [phase === "shattered" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "pointer-events-none absolute inset-0 z-30",
+				children: [SHARDS.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "sv-shard-fall absolute border border-white/50 bg-gradient-to-br from-white/30 via-rose-400/20 to-black/70 backdrop-blur-md",
+					style: {
+						left: s.left,
+						top: s.top,
+						width: `${s.w}px`,
+						height: `${s.h}px`,
+						clipPath: "polygon(12% 0%, 100% 18%, 78% 100%, 0% 76%)",
+						"--sv-tx": s.tx,
+						"--sv-ty": s.ty,
+						"--sv-rot": s.rot
+					}
+				}, s.id)), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "sv-sheet-up relative z-40 mx-auto mt-16 max-w-xs rounded-2xl border border-rose-400/60 bg-black/92 px-5 py-4 text-center shadow-2xl",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "font-display text-lg font-extrabold tracking-tight text-rose-400",
+							children: "CRITICAL HIT! 💥"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-1 text-xs text-zinc-200",
+							children: "The blaster jammed after breaking the popup… okay fine, we'll fix it 😅"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "mt-2 font-mono text-[10px] tracking-wider text-zinc-400 uppercase",
+							children: ["Sent to @", prank.senderUsername]
+						})
+					]
+				})]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: `relative overflow-hidden rounded-3xl border bg-[#0c0d12]/96 p-5 text-white shadow-2xl transition-all duration-300 sm:p-6 ${phase === "shattered" ? "opacity-15 scale-95 blur-[2px]" : isLockedOn ? "border-rose-500 shadow-[0_0_50px_rgba(244,63,94,0.45)]" : isWarning ? "border-amber-400/70 shadow-[0_0_32px_rgba(251,191,36,0.22)]" : "border-[var(--sv-accent)]/40 shadow-[0_0_38px_rgba(0,0,0,0.6)]"}`,
+				children: [
+					(phase === "firing" || phase === "shattered") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+						viewBox: "0 0 400 380",
+						className: "pointer-events-none absolute inset-0 z-20 h-full w-full",
+						"aria-hidden": "true",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("g", {
+							stroke: "rgba(255,255,255,0.88)",
+							strokeWidth: "2.2",
+							fill: "none",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M200 135 L140 50 L90 0" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M200 135 L265 48 L330 0" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M200 135 L310 120 L400 95" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M200 135 L325 220 L400 310" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M200 135 L220 270 L250 380" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M200 135 L115 245 L40 380" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M200 135 L65 150 L0 125" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+									d: "M168 92 L236 86 L262 128 L244 185 L164 190 L134 142 Z",
+									opacity: "0.7"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+									cx: "200",
+									cy: "135",
+									r: "14",
+									fill: "rgba(255,255,255,0.45)"
+								})
+							]
+						})
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-start justify-between gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "inline-flex items-center gap-1.5 rounded-full bg-[var(--sv-accent-soft)] px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[var(--sv-accent)] uppercase",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["From @", prank.senderUsername] })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "mt-2 font-display text-lg font-bold tracking-tight text-white",
+							children: prank.prompt
+						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => void handleDismiss(),
+							className: "rounded-xl border border-white/10 p-1.5 text-zinc-400 transition hover:border-white/25 hover:text-white",
+							"aria-label": "Close review",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-4 w-4" })
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: `relative mt-4 flex h-36 items-center justify-center overflow-hidden rounded-2xl border transition-colors ${isLockedOn ? "border-rose-500/60 bg-gradient-to-b from-rose-950/60 to-black" : "border-white/10 bg-gradient-to-b from-zinc-900/90 to-black"}`,
+						children: [
+							isLockedOn && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "sv-crosshair-pulse pointer-events-none absolute inset-0 flex items-center justify-center",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-24 w-24 rounded-full border-2 border-dashed border-rose-500/80" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute h-28 w-px bg-rose-500/50" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute h-px w-28 bg-rose-500/50" })
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: `transition-transform duration-300 ${phase === "firing" ? "sv-blaster-recoil" : isLockedOn ? "sv-blaster-tremble" : ""}`,
+								style: { transform: blasterTransform },
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+									width: "126",
+									height: "96",
+									viewBox: "0 0 126 96",
+									fill: "none",
+									"aria-hidden": "true",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+											cx: "63",
+											cy: "46",
+											r: "30",
+											fill: isLockedOn ? "rgba(244,63,94,0.35)" : "rgba(99,102,241,0.18)"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+											x: "28",
+											y: "24",
+											width: "70",
+											height: "42",
+											rx: "16",
+											fill: "#27272a",
+											stroke: isLockedOn ? "#fb7185" : "#a1a1aa",
+											strokeWidth: "2.5"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+											x: "18",
+											y: "34",
+											width: "12",
+											height: "22",
+											rx: "6",
+											fill: "#3f3f46"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+											x: "96",
+											y: "34",
+											width: "12",
+											height: "22",
+											rx: "6",
+											fill: "#3f3f46"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+											cx: "63",
+											cy: "45",
+											r: "19",
+											fill: "#09090b",
+											stroke: isLockedOn ? "#f43f5e" : activeStar >= 4 ? "#34d399" : "#38bdf8",
+											strokeWidth: "3.5"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+											cx: "63",
+											cy: "45",
+											r: "10",
+											fill: isLockedOn ? "#fda4af" : activeStar >= 4 ? "#6ee7b7" : "#7dd3fc"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+											cx: "63",
+											cy: "45",
+											r: "4.5",
+											fill: "#fff"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+											x: "55",
+											y: "16",
+											width: "16",
+											height: "9",
+											rx: "4",
+											fill: "#52525b"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+											d: "M51 66 L75 66 L71 86 L55 86 Z",
+											fill: "#18181b",
+											stroke: "#52525b",
+											strokeWidth: "2"
+										})
+									]
+								})
+							}),
+							phase === "firing" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "pointer-events-none absolute inset-0 flex items-center justify-center",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-32 w-32 animate-ping rounded-full bg-rose-400/75" })
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: `absolute bottom-2 inset-x-3 text-center font-mono text-[10px] font-bold tracking-wider uppercase ${isLockedOn ? "text-rose-300" : "text-zinc-400"}`,
+								children: STAR_CAPTIONS[activeStar] || STAR_CAPTIONS[0]
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "mt-5 flex items-center justify-center gap-2",
+						onMouseLeave: () => setHovered(0),
+						children: [
+							1,
+							2,
+							3,
+							4,
+							5
+						].map((star) => {
+							const filled = star <= activeStar;
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onMouseEnter: () => setHovered(star),
+								onClick: () => setRating(star),
+								className: `rounded-2xl p-2 transition active:scale-90 ${filled ? star === 1 && activeStar === 1 ? "scale-110 bg-rose-500/20 text-rose-400 ring-1 ring-rose-500/50" : "scale-105 bg-amber-400/15 text-amber-300" : "text-zinc-600 hover:text-zinc-400"}`,
+								"aria-label": `Rate ${star} star${star === 1 ? "" : "s"}`,
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `h-8 w-8 ${filled ? "fill-current" : ""}` })
+							}, star);
+						})
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						type: "text",
+						value: comment,
+						onChange: (e) => setComment(e.target.value),
+						maxLength: 300,
+						placeholder: isLockedOn ? "Any last words before submitting? 😂" : "Optional note…",
+						className: "mt-4 w-full rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-[var(--sv-accent)] focus:outline-none"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						disabled: rating < 1 || submitting || phase === "celebrate",
+						onClick: () => void handleSubmit(),
+						className: `mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl py-3 text-sm font-bold transition active:scale-[0.97] disabled:opacity-45 ${phase === "celebrate" ? "bg-emerald-500 text-white" : isLockedOn ? "bg-rose-500 text-white hover:bg-rose-400" : "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] hover:bg-[var(--sv-accent-hover)]"}`,
+						children: phase === "celebrate" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Awesome! Thanks!" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Send, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isLockedOn ? "Submit 1 Star (Risk It 💥)" : rating > 0 ? `Submit ${rating} Star${rating === 1 ? "" : "s"}` : "Pick a Star First" })] })
+					})
+				]
+			})]
+		})]
+	});
+}
 // src/utils/themes.ts
 var APP_THEMES = [
 	{
@@ -106189,6 +110346,16 @@ function SettingsModal({ isOpen, onClose, settings, onUpdateSettings, onOpenInst
 	const [codeNote, setCodeNote] = (0, import_react.useState)("");
 	const [creatingCode, setCreatingCode] = (0, import_react.useState)(false);
 	const [copiedCode, setCopiedCode] = (0, import_react.useState)(null);
+	const [themeDropdownOpen, setThemeDropdownOpen] = (0, import_react.useState)(false);
+	const themeDropdownRef = (0, import_react.useRef)(null);
+	(0, import_react.useEffect)(() => {
+		if (!themeDropdownOpen) return;
+		const onOutside = (e) => {
+			if (themeDropdownRef.current && !themeDropdownRef.current.contains(e.target)) setThemeDropdownOpen(false);
+		};
+		window.addEventListener("mousedown", onOutside);
+		return () => window.removeEventListener("mousedown", onOutside);
+	}, [themeDropdownOpen]);
 	const loadCodes = (0, import_react.useCallback)(async () => {
 		if (!isOwner || !ownerUid) return;
 		setCodesLoading(true);
@@ -106272,24 +110439,24 @@ function SettingsModal({ isOpen, onClose, settings, onUpdateSettings, onOpenInst
 		onOpenInstallGuide();
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "fixed inset-0 z-50 flex justify-end bg-black/75",
+		className: "fixed inset-0 z-50 flex justify-end bg-black/65 backdrop-blur-xs",
 		onClick: onClose,
 		role: "dialog",
 		"aria-modal": "true",
 		"aria-labelledby": "settings-drawer-title",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
-			className: "flex h-full w-full max-w-md flex-col border-l border-[var(--sv-border)] bg-[var(--sv-surface)] text-[var(--sv-text)]",
+			className: "flex h-full w-full max-w-md flex-col border-l border-[var(--sv-border)] bg-[var(--sv-surface)]/95 text-[var(--sv-text)] shadow-2xl backdrop-blur-xl",
 			onClick: (e) => e.stopPropagation(),
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center justify-between border-b border-[var(--sv-border)] px-5 py-4",
+					className: "flex items-center justify-between border-b border-[var(--sv-border)]/80 px-5 py-4",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 						id: "settings-drawer-title",
 						className: "font-display text-lg font-semibold text-[var(--sv-text)]",
-						children: "Settings & Appearance"
+						children: "Settings"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "text-xs text-[var(--sv-muted)]",
-						children: "Customize profile picture, themes, artwork, and playback"
+						children: "Appearance, playback & app preferences"
 					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						onClick: onClose,
@@ -106320,49 +110487,95 @@ function SettingsModal({ isOpen, onClose, settings, onUpdateSettings, onOpenInst
 								compact: true
 							})]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mb-2.5 flex items-center justify-between",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-								className: "font-display text-sm font-semibold text-[var(--sv-text)]",
-								children: "Color Theme"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-xs text-[var(--sv-muted)]",
-								children: "Applies app-wide"
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "grid grid-cols-1 gap-2",
-							children: APP_THEMES.map((theme) => {
-								const selected = settings.themeId === theme.id;
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							ref: themeDropdownRef,
+							className: "relative rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 p-4",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "mb-2.5 flex items-center justify-between",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
+									className: "flex items-center gap-2 font-display text-sm font-semibold text-[var(--sv-text)]",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Palette, { className: "h-4 w-4 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Color Theme" })]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "font-mono text-[10px] tracking-wider text-[var(--sv-muted)] uppercase",
+									children: [APP_THEMES.length, " themes"]
+								})]
+							}), (() => {
+								const currentTheme = APP_THEMES.find((t) => t.id === settings.themeId) || APP_THEMES[0];
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
-									onClick: () => onUpdateSettings({
-										...settings,
-										themeId: theme.id
-									}),
-									className: `flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition ${selected ? "border-[var(--sv-accent)] bg-[var(--sv-accent-soft)]" : "border-[var(--sv-border)] bg-[var(--sv-bg)] hover:border-[var(--sv-muted)]"}`,
+									"aria-haspopup": "listbox",
+									"aria-expanded": themeDropdownOpen,
+									onClick: () => setThemeDropdownOpen((v) => !v),
+									className: "flex w-full items-center justify-between gap-3 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] px-3.5 py-2.5 text-left transition hover:border-[var(--sv-accent)]",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-3",
+										className: "flex min-w-0 items-center gap-3",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 											className: "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border",
 											style: {
-												backgroundColor: theme.vars.bg,
-												borderColor: theme.vars.border
+												backgroundColor: currentTheme.vars.bg,
+												borderColor: currentTheme.vars.border
 											},
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "h-3.5 w-3.5 rounded-full",
-												style: { backgroundColor: theme.vars.accent }
+												style: { backgroundColor: currentTheme.vars.accent }
 											})
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-sm font-medium text-[var(--sv-text)]",
-											children: theme.label
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-xs text-[var(--sv-muted)]",
-											children: theme.subtitle
-										})] })]
-									}), selected && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-4 w-4 shrink-0 text-[var(--sv-accent)]" })]
-								}, theme.id);
-							})
-						})] }),
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "min-w-0",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "truncate text-sm font-semibold text-[var(--sv-text)]",
+												children: currentTheme.label
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "truncate text-[11px] text-[var(--sv-muted)]",
+												children: currentTheme.subtitle
+											})]
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: `h-4 w-4 shrink-0 text-[var(--sv-muted)] transition-transform ${themeDropdownOpen ? "rotate-180 text-[var(--sv-accent)]" : ""}` })]
+								}), themeDropdownOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									role: "listbox",
+									"aria-label": "Choose color theme",
+									className: "mt-2 max-h-60 space-y-1 overflow-y-auto rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-1.5 shadow-xl",
+									children: APP_THEMES.map((theme) => {
+										const selected = settings.themeId === theme.id;
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											role: "option",
+											"aria-selected": selected,
+											onClick: () => {
+												onUpdateSettings({
+													...settings,
+													themeId: theme.id
+												});
+												setThemeDropdownOpen(false);
+											},
+											className: `flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-left transition ${selected ? "bg-[var(--sv-accent-soft)] text-[var(--sv-text)]" : "hover:bg-[var(--sv-bg)] text-[var(--sv-text)]"}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex min-w-0 items-center gap-2.5",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "flex h-6 w-6 shrink-0 items-center justify-center rounded-md border",
+													style: {
+														backgroundColor: theme.vars.bg,
+														borderColor: theme.vars.border
+													},
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "h-2.5 w-2.5 rounded-full",
+														style: { backgroundColor: theme.vars.accent }
+													})
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "min-w-0",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "truncate text-xs font-semibold text-[var(--sv-text)]",
+														children: theme.label
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "truncate text-[10px] text-[var(--sv-muted)]",
+														children: theme.subtitle
+													})]
+												})]
+											}), selected && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3.5 w-3.5 shrink-0 text-[var(--sv-accent)]" })]
+										}, theme.id);
+									})
+								})] });
+							})()]
+						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "mb-2.5 flex items-center justify-between",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
@@ -106406,23 +110619,45 @@ function SettingsModal({ isOpen, onClose, settings, onUpdateSettings, onOpenInst
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 									className: "font-display text-sm font-semibold text-[var(--sv-text)]",
-									children: "Interface & Playback"
+									children: "Playback Mode"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] p-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "grid grid-cols-2 gap-1 rounded-lg bg-[var(--sv-surface)] p-1",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => {
+												if (!relaySwitchChecked) return;
+												if (onRequestRelayToggle) onRequestRelayToggle(false);
+												else onUpdateSettings({
+													...settings,
+													useRelay: false
+												});
+											},
+											className: `rounded-md py-2 text-xs font-semibold transition active:scale-[0.98] ${!relaySwitchChecked ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm" : "text-[var(--sv-muted)] hover:text-[var(--sv-text)]"}`,
+											children: "Direct"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => {
+												if (relaySwitchChecked) return;
+												if (onRequestRelayToggle) onRequestRelayToggle(true);
+												else onUpdateSettings({
+													...settings,
+													useRelay: true
+												});
+											},
+											className: `rounded-md py-2 text-xs font-semibold transition active:scale-[0.98] ${relaySwitchChecked ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm" : "text-[var(--sv-muted)] hover:text-[var(--sv-text)]"}`,
+											children: "Server Relay"
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mt-2 px-1 text-[11px] text-[var(--sv-muted)]",
+										children: relaySwitchChecked ? relayPassArmed ? "1-time pass armed for your next watch." : "Active for this session." : isOwner ? "Direct is fastest. Switch anytime." : "Fastest default. Relay uses a 1-time code."
+									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToggleRow, {
-									label: "Ad-Free Server Relay",
-									description: isOwner ? "Direct mode is default. Owner access (@zecarxus) can toggle Server Relay anytime." : relaySwitchChecked ? relayPassArmed ? "1-time Relay pass ready — applies to your next watch, then returns to Direct." : "Active for this watch session. Turning off returns to Direct mode." : "Direct mode is default. Turn on with a 1-time access code from @zecarxus.",
-									checked: relaySwitchChecked,
-									onChange: (nextRelay) => {
-										if (onRequestRelayToggle) onRequestRelayToggle(nextRelay);
-										else onUpdateSettings({
-											...settings,
-											useRelay: nextRelay
-										});
-									}
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToggleRow, {
-									label: "Show Quick Try Links",
-									description: "Display sample stream links below the URL box.",
+									label: "Quick Try Links",
+									description: "Show example links under the box.",
 									checked: settings.showSampleLinks,
 									onChange: (showSampleLinks) => onUpdateSettings({
 										...settings,
@@ -106531,46 +110766,48 @@ function SettingsModal({ isOpen, onClose, settings, onUpdateSettings, onOpenInst
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 									className: "font-display text-sm font-semibold text-[var(--sv-text)]",
-									children: "Theater Preferences"
+									children: "Theater"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToggleRow, {
-									label: "Ambient Theater Glow",
-									description: "Add a subtle accent-colour glow around the video theater.",
+									label: "Ambient Glow",
+									description: "Soft accent glow around the player.",
 									checked: settings.theaterGlow,
 									onChange: (theaterGlow) => onUpdateSettings({
 										...settings,
 										theaterGlow
 									})
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-									className: "flex items-center justify-between gap-4 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] px-4 py-3",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "min-w-0",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] p-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "mb-2 flex items-center justify-between",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "block text-sm font-medium text-[var(--sv-text)]",
-											children: "Default Playback Speed"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "mt-0.5 block text-xs text-[var(--sv-muted)]",
-											children: "Used when a new video starts."
+											className: "text-sm font-medium text-[var(--sv-text)]",
+											children: "Default Speed"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "font-mono text-xs text-[var(--sv-accent)] tabular-nums",
+											children: [settings.defaultPlaybackRate, "×"]
 										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-										value: settings.defaultPlaybackRate,
-										onChange: (e) => onUpdateSettings({
-											...settings,
-											defaultPlaybackRate: Number(e.target.value)
-										}),
-										className: "rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2.5 py-2 text-xs text-[var(--sv-text)] outline-none focus:border-[var(--sv-accent)]",
-										"aria-label": "Default playback speed",
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "grid grid-cols-5 gap-1 rounded-lg bg-[var(--sv-surface)] p-1",
 										children: [
 											.75,
 											1,
 											1.25,
 											1.5,
 											2
-										].map((rate) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-											value: rate,
-											children: [rate, "×"]
-										}, rate))
+										].map((rate) => {
+											const active = settings.defaultPlaybackRate === rate;
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: () => onUpdateSettings({
+													...settings,
+													defaultPlaybackRate: rate
+												}),
+												className: `rounded-md py-1.5 font-mono text-[11px] font-semibold tabular-nums transition active:scale-[0.96] ${active ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "text-[var(--sv-muted)] hover:text-[var(--sv-text)]"}`,
+												children: [rate, "×"]
+											}, rate);
+										})
 									})]
 								})
 							]
@@ -106739,6 +110976,1335 @@ function SupportModal({ isOpen, onClose }) {
 				]
 			})]
 		})
+	});
+}
+// src/components/WatchPartyView.tsx
+function formatMsgTime(ms) {
+	if (!Number.isFinite(ms) || ms <= 0) return "";
+	return new Date(ms).toLocaleTimeString([], {
+		hour: "2-digit",
+		minute: "2-digit"
+	});
+}
+function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theaterGlow, defaultPlaybackRate, onToggleRelay, onRelaySessionBind, onRelaySessionEnd, onOpenCast, onVideoElementReady, onLeave }) {
+	const [room, setRoom] = (0, import_react.useState)(null);
+	const [roomError, setRoomError] = (0, import_react.useState)(null);
+	const [members, setMembers] = (0, import_react.useState)([]);
+	const [messages, setMessages] = (0, import_react.useState)([]);
+	const [floatingReactions, setFloatingReactions] = (0, import_react.useState)([]);
+	const [showReactions, setShowReactions] = (0, import_react.useState)(true);
+	const [copiedCode, setCopiedCode] = (0, import_react.useState)(false);
+	const [sidebarOpen, setSidebarOpen] = (0, import_react.useState)(true);
+	const [sideTab, setSideTab] = (0, import_react.useState)("chat");
+	const [unreadChatCount, setUnreadChatCount] = (0, import_react.useState)(0);
+	const [incomingToast, setIncomingToast] = (0, import_react.useState)(null);
+	const [holdMenuMsg, setHoldMenuMsg] = (0, import_react.useState)(null);
+	const [pressingMsgId, setPressingMsgId] = (0, import_react.useState)(null);
+	const [chatInput, setChatInput] = (0, import_react.useState)("");
+	const [sendingChat, setSendingChat] = (0, import_react.useState)(false);
+	const [localTime, setLocalTime] = (0, import_react.useState)(0);
+	const [seekCommand, setSeekCommand] = (0, import_react.useState)(null);
+	const [cooldownKey, setCooldownKey] = (0, import_react.useState)(0);
+	const [countdownLabel, setCountdownLabel] = (0, import_react.useState)(null);
+	const [pollOpen, setPollOpen] = (0, import_react.useState)(false);
+	const [pollQuestion, setPollQuestion] = (0, import_react.useState)("");
+	const [pollOpt1, setPollOpt1] = (0, import_react.useState)("");
+	const [pollOpt2, setPollOpt2] = (0, import_react.useState)("");
+	const [showInvitePicker, setShowInvitePicker] = (0, import_react.useState)(false);
+	const [invitingBusy, setInvitingBusy] = (0, import_react.useState)(null);
+	const [queueTitle, setQueueTitle] = (0, import_react.useState)("");
+	const [queueUrl, setQueueUrl] = (0, import_react.useState)("");
+	const chatEndRef = (0, import_react.useRef)(null);
+	const chatInputRef = (0, import_react.useRef)(null);
+	const seenReactionsRef = (0, import_react.useRef)(/* @__PURE__ */ new Set());
+	const reactionInitRef = (0, import_react.useRef)(false);
+	const seenMsgIdsRef = (0, import_react.useRef)(/* @__PURE__ */ new Set());
+	const msgInitRef = (0, import_react.useRef)(false);
+	const sidebarOpenRef = (0, import_react.useRef)(sidebarOpen);
+	const sideTabRef = (0, import_react.useRef)(sideTab);
+	const toastTimerRef = (0, import_react.useRef)(null);
+	const holdTimerRef = (0, import_react.useRef)(null);
+	const holdStartPosRef = (0, import_react.useRef)(null);
+	const autoHideTimerRef = (0, import_react.useRef)(null);
+	const edgeSwipeStartXRef = (0, import_react.useRef)(null);
+	const drawerSwipeStartXRef = (0, import_react.useRef)(null);
+	const lastStatusWriteRef = (0, import_react.useRef)(0);
+	const lastCountdownAtRef = (0, import_react.useRef)(0);
+	const localTimeRef = (0, import_react.useRef)(0);
+	const joinedRef = (0, import_react.useRef)(false);
+	const AUTO_HIDE_COOLDOWN_MS = 9e3;
+	(0, import_react.useEffect)(() => {
+		localTimeRef.current = localTime;
+	}, [localTime]);
+	const bumpDrawerCooldown = (0, import_react.useCallback)(() => {
+		setCooldownKey((k) => k + 1);
+	}, []);
+	(0, import_react.useEffect)(() => {
+		sidebarOpenRef.current = sidebarOpen;
+		sideTabRef.current = sideTab;
+		if (sidebarOpen && sideTab === "chat") {
+			setUnreadChatCount(0);
+			setIncomingToast(null);
+		}
+	}, [sidebarOpen, sideTab]);
+	const pauseAutoHide = chatInput.trim().length > 0 || pollOpen || showInvitePicker || Boolean(holdMenuMsg);
+	(0, import_react.useEffect)(() => {
+		if (autoHideTimerRef.current !== null) {
+			window.clearTimeout(autoHideTimerRef.current);
+			autoHideTimerRef.current = null;
+		}
+		if (!sidebarOpen || pauseAutoHide) return;
+		autoHideTimerRef.current = window.setTimeout(() => {
+			setSidebarOpen(false);
+		}, AUTO_HIDE_COOLDOWN_MS);
+		return () => {
+			if (autoHideTimerRef.current !== null) {
+				window.clearTimeout(autoHideTimerRef.current);
+				autoHideTimerRef.current = null;
+			}
+		};
+	}, [
+		sidebarOpen,
+		pauseAutoHide,
+		cooldownKey,
+		sideTab
+	]);
+	(0, import_react.useEffect)(() => {
+		return () => {
+			if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+			if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current);
+			if (autoHideTimerRef.current !== null) window.clearTimeout(autoHideTimerRef.current);
+		};
+	}, []);
+	(0, import_react.useEffect)(() => {
+		return onSnapshot(Ye(db, "watchRooms", roomId), (snap) => {
+			if (!snap.exists()) {
+				setRoomError("This Watch Party no longer exists or has been closed.");
+				setRoom(null);
+				return;
+			}
+			const data = snap.data();
+			setRoom(data);
+			setRoomError(null);
+		}, () => {
+			setRoomError("You do not have access to this room, or it has been closed.");
+		});
+	}, [roomId]);
+	(0, import_react.useEffect)(() => {
+		if (!room || room.status === "ended" || joinedRef.current) return;
+		joinedRef.current = true;
+		const role = room.hostId === profile.uid ? "host" : room.coHostUids.includes(profile.uid) ? "cohost" : "guest";
+		joinWatchRoom(room.id, profile, role).catch(() => {});
+	}, [room, profile]);
+	(0, import_react.useEffect)(() => {
+		if (!room) return;
+		return onSnapshot(query(collection(db, "watchRooms", room.id, "members"), limit(60)), (snap) => {
+			const list = snap.docs.map((d) => d.data());
+			list.sort((a, b) => {
+				const rank = (r) => r === "host" ? 0 : r === "cohost" ? 1 : 2;
+				return rank(a.role) - rank(b.role) || a.displayName.localeCompare(b.displayName);
+			});
+			setMembers(list);
+		}, () => {});
+	}, [room]);
+	(0, import_react.useEffect)(() => {
+		if (!room) return;
+		return onSnapshot(query(collection(db, "watchRooms", room.id, "messages"), where("roomId", "==", room.id), limit(120)), (snap) => {
+			const list = snap.docs.map((d) => {
+				const data = d.data();
+				const ts = data.createdAt;
+				return {
+					id: String(data.id || d.id),
+					roomId: String(data.roomId || room.id),
+					senderId: String(data.senderId || ""),
+					senderUsername: String(data.senderUsername || ""),
+					senderDisplayName: String(data.senderDisplayName || data.senderUsername || "User"),
+					kind: data.kind === "timestamp" || data.kind === "poll" || data.kind === "system" ? data.kind : "chat",
+					text: String(data.text || ""),
+					timestampSec: typeof data.timestampSec === "number" ? data.timestampSec : void 0,
+					pollOptions: Array.isArray(data.pollOptions) ? data.pollOptions.map((o) => String(o)) : void 0,
+					pollVotes: data.pollVotes && typeof data.pollVotes === "object" ? data.pollVotes : void 0,
+					createdAtMs: ts?.toMillis ? ts.toMillis() : Date.now()
+				};
+			});
+			list.sort((a, b) => a.createdAtMs - b.createdAtMs);
+			if (!msgInitRef.current) {
+				for (const m of list) seenMsgIdsRef.current.add(m.id);
+				msgInitRef.current = true;
+			} else {
+				const freshIncoming = list.filter((m) => !seenMsgIdsRef.current.has(m.id) && m.kind !== "system" && m.senderId !== profile.uid);
+				const anyNewMsg = list.some((m) => !seenMsgIdsRef.current.has(m.id) && m.kind !== "system");
+				for (const m of list) seenMsgIdsRef.current.add(m.id);
+				if (anyNewMsg && sidebarOpenRef.current) bumpDrawerCooldown();
+				if (freshIncoming.length > 0 && (!sidebarOpenRef.current || sideTabRef.current !== "chat")) {
+					setUnreadChatCount((prev) => prev + freshIncoming.length);
+					const newest = freshIncoming[freshIncoming.length - 1];
+					setIncomingToast({
+						sender: newest.senderDisplayName || newest.senderUsername,
+						text: newest.kind === "poll" ? `Poll: ${newest.text}` : newest.text
+					});
+					if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+					toastTimerRef.current = window.setTimeout(() => setIncomingToast(null), 3600);
+				}
+			}
+			setMessages(list);
+			if (sidebarOpenRef.current && sideTabRef.current === "chat") setTimeout(() => chatEndRef.current?.scrollIntoView({ behavior: "smooth" }), 40);
+		}, () => {});
+	}, [room, profile.uid]);
+	(0, import_react.useEffect)(() => {
+		if (!room) return;
+		reactionInitRef.current = false;
+		seenReactionsRef.current.clear();
+		return onSnapshot(query(collection(db, "watchRooms", room.id, "reactions"), where("roomId", "==", room.id), limit(40)), (snap) => {
+			if (!reactionInitRef.current) {
+				for (const d of snap.docs) seenReactionsRef.current.add(d.id);
+				reactionInitRef.current = true;
+				return;
+			}
+			const added = [];
+			for (const change of snap.docChanges()) if (change.type === "added" && !seenReactionsRef.current.has(change.doc.id)) {
+				seenReactionsRef.current.add(change.doc.id);
+				const data = change.doc.data();
+				const emoji = data.emoji;
+				if (WATCH_PARTY_EMOJIS.includes(emoji)) added.push({
+					id: change.doc.id,
+					roomId: room.id,
+					senderId: String(data.senderId || ""),
+					emoji,
+					createdAtMs: Date.now()
+				});
+			}
+			if (added.length > 0 && showReactions) {
+				const fresh = added.map((r) => ({
+					id: r.id,
+					emoji: r.emoji,
+					leftPct: 12 + Math.floor(Math.random() * 74)
+				}));
+				setFloatingReactions((prev) => [...prev.slice(-14), ...fresh]);
+				window.setTimeout(() => {
+					const ids = new Set(fresh.map((f) => f.id));
+					setFloatingReactions((prev) => prev.filter((item) => !ids.has(item.id)));
+				}, 2900);
+			}
+		}, () => {});
+	}, [room, showReactions]);
+	const isHost = Boolean(room && room.hostId === profile.uid);
+	const isCoHost = Boolean(room && room.coHostUids.includes(profile.uid));
+	const canControlPlayback = Boolean(room && (isHost || isCoHost || room.controlMode === "everyone"));
+	const canModerate = isHost || isCoHost;
+	(0, import_react.useEffect)(() => {
+		const targetAt = room?.countdownAt || 0;
+		if (!room || !targetAt || targetAt === lastCountdownAtRef.current) return;
+		if (targetAt <= Date.now() - 800) return;
+		lastCountdownAtRef.current = targetAt;
+		const timers = [];
+		const schedule = (msFromNow, fn) => {
+			if (msFromNow < -200) return;
+			timers.push(window.setTimeout(fn, Math.max(0, msFromNow)));
+		};
+		const now = Date.now();
+		schedule(targetAt - 3e3 - now, () => {
+			setCountdownLabel("3");
+			playCountdownBeep(false);
+		});
+		schedule(targetAt - 2e3 - now, () => {
+			setCountdownLabel("2");
+			playCountdownBeep(false);
+		});
+		schedule(targetAt - 1e3 - now, () => {
+			setCountdownLabel("1");
+			playCountdownBeep(false);
+		});
+		schedule(targetAt - now, () => {
+			setCountdownLabel("GO!");
+			playCountdownBeep(true);
+			if (isHost && room.playbackKind === "video") updateRoomPlayback(room.id, {
+				isPlaying: true,
+				playbackTime: localTimeRef.current,
+				playbackRate: defaultPlaybackRate,
+				syncVersion: room.syncVersion + 1
+			}).catch(() => {});
+		});
+		schedule(targetAt + 950 - now, () => {
+			setCountdownLabel(null);
+		});
+		return () => {
+			timers.forEach((id) => window.clearTimeout(id));
+		};
+	}, [
+		room?.countdownAt,
+		room?.id,
+		room?.playbackKind,
+		room?.syncVersion,
+		isHost,
+		defaultPlaybackRate
+	]);
+	const chatNumberById = (0, import_react.useMemo)(() => {
+		const map = /* @__PURE__ */ new Map();
+		let n = 0;
+		for (const m of messages) if (m.kind !== "system") {
+			n += 1;
+			map.set(m.id, n);
+		}
+		return map;
+	}, [messages]);
+	const myMember = (0, import_react.useMemo)(() => members.find((m) => m.uid === profile.uid) || null, [members, profile.uid]);
+	const readyCount = (0, import_react.useMemo)(() => members.filter((m) => Boolean(m.readyForCheck)).length, [members]);
+	const activeVideo = (0, import_react.useMemo)(() => {
+		if (!room || room.playbackKind !== "video") return null;
+		let host = "streamvault";
+		try {
+			host = new URL(room.streamUrl).hostname;
+		} catch {}
+		return {
+			id: `party_${room.id}_${room.syncVersion > 0 ? room.streamUrl.slice(-10) : "0"}`,
+			url: room.streamUrl,
+			proxyUrl: `/api/proxy?url=${encodeURIComponent(room.streamUrl)}`,
+			title: room.title,
+			format: room.format === "mp4" || room.format === "webm" ? room.format : "hls",
+			posterUrl: room.posterUrl,
+			sourceKind: "direct",
+			host
+		};
+	}, [
+		room?.id,
+		room?.streamUrl,
+		room?.title,
+		room?.format,
+		room?.posterUrl,
+		room?.playbackKind
+	]);
+	const driftSec = room && room.playbackKind === "video" ? Math.abs(localTime - room.playbackTime) : 0;
+	const showJumpToHost = Boolean(room && room.playbackKind === "video" && !isHost && driftSec > 4);
+	const handleCopyCode = async () => {
+		if (!room) return;
+		try {
+			await navigator.clipboard.writeText(room.id);
+			setCopiedCode(true);
+			window.setTimeout(() => setCopiedCode(false), 1800);
+		} catch {}
+	};
+	const handlePartyEvent = (0, import_react.useCallback)((evt) => {
+		if (!room) return;
+		setLocalTime(evt.currentTime);
+		const now = Date.now();
+		if (evt.force || now - lastStatusWriteRef.current > 4e3) {
+			lastStatusWriteRef.current = now;
+			updateMemberStatus(room.id, profile.uid, evt.state, evt.currentTime).catch(() => {});
+		}
+		if (evt.force && canControlPlayback && room.playbackKind === "video") updateRoomPlayback(room.id, {
+			isPlaying: evt.isPlaying,
+			playbackTime: evt.currentTime,
+			playbackRate: defaultPlaybackRate,
+			syncVersion: room.syncVersion + 1
+		}).catch(() => {});
+	}, [
+		room,
+		profile.uid,
+		canControlPlayback,
+		defaultPlaybackRate
+	]);
+	const handleSendChat = async (e) => {
+		e.preventDefault();
+		if (!room || !chatInput.trim() || sendingChat) return;
+		setSendingChat(true);
+		try {
+			await sendRoomChatMessage(room.id, profile, chatInput);
+			setChatInput("");
+			bumpDrawerCooldown();
+		} finally {
+			setSendingChat(false);
+		}
+	};
+	const handleInsertSpoiler = () => {
+		const input = chatInputRef.current;
+		if (!input) {
+			setChatInput((prev) => `${prev}${prev && !prev.endsWith(" ") ? " " : ""}||spoiler||`);
+			return;
+		}
+		const start = input.selectionStart ?? chatInput.length;
+		const end = input.selectionEnd ?? chatInput.length;
+		if (start !== end) {
+			const selected = chatInput.slice(start, end);
+			setChatInput(`${chatInput.slice(0, start)}||${selected}||${chatInput.slice(end)}`);
+		} else setChatInput(`${chatInput.slice(0, start)}||spoiler||${chatInput.slice(end)}`);
+		bumpDrawerCooldown();
+		setTimeout(() => input.focus(), 20);
+	};
+	const cancelHoldTimer = () => {
+		if (holdTimerRef.current !== null) {
+			window.clearTimeout(holdTimerRef.current);
+			holdTimerRef.current = null;
+		}
+		holdStartPosRef.current = null;
+		setPressingMsgId(null);
+	};
+	const startHoldOnMsg = (msg, x, y) => {
+		if (msg.kind === "system") return;
+		cancelHoldTimer();
+		holdStartPosRef.current = {
+			x,
+			y
+		};
+		setPressingMsgId(msg.id);
+		holdTimerRef.current = window.setTimeout(() => {
+			setHoldMenuMsg(msg);
+			setPressingMsgId(null);
+			holdTimerRef.current = null;
+			try {
+				navigator.vibrate?.(18);
+			} catch {}
+		}, 460);
+	};
+	const moveHoldOnMsg = (x, y) => {
+		const start = holdStartPosRef.current;
+		if (!start) return;
+		if (Math.hypot(x - start.x, y - start.y) > 10) cancelHoldTimer();
+	};
+	const handleDeletePartyMsg = async (msg) => {
+		if (!room) return;
+		setHoldMenuMsg(null);
+		try {
+			await deleteDoc(Ye(db, "watchRooms", room.id, "messages", msg.id));
+		} catch {}
+	};
+	const handleCopyPartyMsg = async (text) => {
+		setHoldMenuMsg(null);
+		try {
+			await navigator.clipboard.writeText(text);
+		} catch {}
+	};
+	const handleCreatePoll = async (e) => {
+		e.preventDefault();
+		if (!room) return;
+		const opts = [pollOpt1, pollOpt2].filter((o) => o.trim());
+		if (!pollQuestion.trim() || opts.length < 2) return;
+		await sendRoomPoll(room.id, profile, pollQuestion, opts);
+		setPollQuestion("");
+		setPollOpt1("");
+		setPollOpt2("");
+		setPollOpen(false);
+	};
+	const handleAddQueue = async (e) => {
+		e.preventDefault();
+		if (!room || !queueTitle.trim() || !queueUrl.trim()) return;
+		const url = queueUrl.trim();
+		const isEmbed = !/\.(m3u8|mp4|webm)(\?|$)/i.test(url);
+		const fmt = url.includes(".mp4") ? "mp4" : url.includes(".webm") ? "webm" : isEmbed ? "embed" : "hls";
+		const item = {
+			id: makeId("q"),
+			title: queueTitle.trim().slice(0, 120),
+			streamUrl: url.slice(0, 1500),
+			source: "extractor",
+			playbackKind: isEmbed ? "embed" : "video",
+			format: fmt,
+			addedBy: profile.username
+		};
+		await addQueueItemToRoom(room.id, room.queue, item);
+		setQueueTitle("");
+		setQueueUrl("");
+	};
+	const handleLeaveParty = async () => {
+		if (room) {
+			await sendRoomSystemMessage(room.id, profile, `${profile.displayName} left the party`);
+			await leaveWatchRoom(room.id, profile.uid);
+		}
+		onLeave();
+	};
+	const handleEndParty = async () => {
+		if (!room || !isHost) return;
+		await sendRoomSystemMessage(room.id, profile, `${profile.displayName} ended the Watch Party`);
+		await endWatchRoom(room.id);
+		onLeave();
+	};
+	const invitableFriends = (0, import_react.useMemo)(() => {
+		if (!room) return [];
+		const existingSet = /* @__PURE__ */ new Set([
+			room.hostId,
+			...room.invitedUids,
+			...members.map((m) => m.uid)
+		]);
+		return acceptedFriendships.map((f) => f.userA === profile.uid ? {
+			uid: f.userB,
+			username: f.userBUsername,
+			displayName: f.userBDisplayName
+		} : {
+			uid: f.userA,
+			username: f.userAUsername,
+			displayName: f.userADisplayName
+		}).filter((fr) => !existingSet.has(fr.uid));
+	}, [
+		acceptedFriendships,
+		profile.uid,
+		room,
+		members
+	]);
+	const handleInviteOne = async (uid, name) => {
+		if (!room) return;
+		setInvitingBusy(uid);
+		try {
+			await inviteFriendsToRoom(room.id, room.invitedUids, [uid]);
+			await sendRoomSystemMessage(room.id, profile, `Invited ${name} to the party`);
+		} finally {
+			setInvitingBusy(null);
+		}
+	};
+	if (roomError) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "mx-auto max-w-lg rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-8 text-center",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "mx-auto h-10 w-10 text-[var(--sv-muted)]/60" }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+				className: "mt-3 font-display text-lg font-bold text-[var(--sv-text)]",
+				children: "Watch Party Unavailable"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "mt-1 text-xs text-[var(--sv-muted)]",
+				children: roomError
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				type: "button",
+				onClick: onLeave,
+				className: "mt-5 inline-flex items-center gap-2 rounded-xl bg-[var(--sv-accent)] px-4 py-2 text-xs font-semibold text-[var(--sv-accent-fg)]",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowLeft, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Back to StreamVault" })]
+			})
+		]
+	});
+	if (!room) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "flex items-center justify-center rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)] py-20 text-sm text-[var(--sv-muted)]",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "mr-2.5 h-4 w-4 animate-spin text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+			"Joining Watch Party ",
+			roomId,
+			"…"
+		] })]
+	});
+	if (room.status === "ended") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "mx-auto max-w-lg rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-8 text-center",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "mx-auto h-9 w-9 text-[var(--sv-accent)]" }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+				className: "mt-3 font-display text-lg font-bold text-[var(--sv-text)]",
+				children: "Watch Party Ended"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+				className: "mt-1 text-xs text-[var(--sv-muted)]",
+				children: [room.hostDisplayName, " closed this room. Start a new one anytime!"]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				type: "button",
+				onClick: onLeave,
+				className: "mt-5 inline-flex items-center gap-2 rounded-xl bg-[var(--sv-accent)] px-4 py-2 text-xs font-semibold text-[var(--sv-accent-fg)]",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowLeft, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Leave Room" })]
+			})
+		]
+	});
+	const hostMember = members.find((m) => m.uid === room.hostId);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-4",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "relative overflow-hidden rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/95 px-4 py-3 backdrop-blur-md",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					"aria-hidden": "true",
+					className: "pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-[var(--sv-accent)]/12 blur-2xl"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "relative flex flex-wrap items-center justify-between gap-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex min-w-0 items-center gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: onLeave,
+							title: "Minimize back to browsing",
+							className: "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowLeft, { className: "h-4 w-4" })
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "min-w-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center gap-2",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "inline-flex items-center gap-1 rounded-full bg-[var(--sv-accent-soft)] px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[var(--sv-accent)] uppercase",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Party" })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => void handleCopyCode(),
+										title: "Copy room code",
+										className: "inline-flex items-center gap-1 rounded-full border border-[var(--sv-border)] bg-[var(--sv-bg)] px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-widest text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: room.id }), copiedCode ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3 w-3 text-emerald-400" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "h-3 w-3 text-[var(--sv-muted)]" })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "inline-flex items-center gap-1 font-mono text-[11px] text-[var(--sv-muted)] tabular-nums",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: members.length })]
+									})
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+								className: "mt-0.5 truncate font-display text-sm font-bold text-[var(--sv-text)] sm:text-base",
+								children: room.title
+							})]
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center gap-2",
+						children: [
+							isHost && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => void updateRoomControlSettings(room.id, { controlMode: room.controlMode === "host" ? "everyone" : "host" }),
+								className: "inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]",
+								title: "Toggle who can pause or seek",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Crown, { className: "h-3.5 w-3.5 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: room.controlMode === "host" ? "Host Control" : "Shared Control" })]
+							}),
+							canModerate && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => {
+									const next = !room.readyCheckActive;
+									setRoomReadyCheck(room.id, next);
+									if (next) sendRoomSystemMessage(room.id, profile, `${profile.displayName} started a Ready Check!`);
+								},
+								className: `inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold transition active:scale-[0.97] ${room.readyCheckActive ? "border-emerald-400/60 bg-emerald-500/15 text-emerald-300" : "border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-text)] hover:border-[var(--sv-accent)]"}`,
+								title: "Run a Ready Check before pressing play",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "h-3.5 w-3.5 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: room.readyCheckActive ? "Cancel Check" : "Ready Check" })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => {
+									setSidebarOpen(true);
+									setSideTab("members");
+									setShowInvitePicker(true);
+									bumpDrawerCooldown();
+								},
+								className: "inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserPlus, { className: "h-3.5 w-3.5 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Invite" })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => {
+									setSidebarOpen((v) => !v);
+									bumpDrawerCooldown();
+								},
+								"aria-label": sidebarOpen ? "Hide chat sidebar" : "Open chat sidebar",
+								className: `relative inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] font-semibold transition active:scale-[0.97] ${!sidebarOpen && unreadChatCount > 0 ? "sv-unread-ping border-rose-400 bg-rose-500 text-white hover:bg-rose-400" : sidebarOpen ? "border-white/25 bg-black text-white" : "border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-text)] hover:border-[var(--sv-accent)]"}`,
+								children: [
+									sidebarOpen ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PanelRightClose, { className: "h-3.5 w-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PanelRightOpen, { className: "h-3.5 w-3.5" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: sidebarOpen ? "Hide Chat" : "Chat" }),
+									unreadChatCount > 0 && !sidebarOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "inline-flex min-w-[16px] items-center justify-center rounded-full bg-white px-1 font-mono text-[10px] leading-4 font-bold text-rose-600 tabular-nums",
+										children: unreadChatCount > 99 ? "99+" : unreadChatCount
+									})
+								]
+							}),
+							isHost ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => void handleEndParty(),
+								className: "inline-flex items-center gap-1.5 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-1.5 text-[11px] font-semibold text-red-300 transition hover:bg-red-500/20",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "End" })]
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => void handleLeaveParty(),
+								className: "inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3 py-1.5 text-[11px] font-medium text-[var(--sv-muted)] transition hover:border-red-500/40 hover:text-red-300",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogOut, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Leave" })]
+							})
+						]
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "space-y-3",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "relative",
+						children: [
+							room.playbackKind === "video" && activeVideo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VideoTheater, {
+								video: activeVideo,
+								useRelay,
+								theaterGlow,
+								defaultPlaybackRate,
+								onToggleRelay,
+								onRelaySessionBind,
+								onRelaySessionEnd,
+								onOpenCast: (el) => onOpenCast(activeVideo, el),
+								onVideoElementReady,
+								partySync: {
+									isPlaying: room.isPlaying,
+									playbackTime: room.playbackTime,
+									syncVersion: room.syncVersion,
+									canControl: canControlPlayback
+								},
+								partySeekCommand: seekCommand,
+								onPartyEvent: handlePartyEvent
+							}, `${activeVideo.id}:${activeVideo.url}`) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RustEmbedPlayer, {
+									src: room.streamUrl,
+									title: room.title,
+									isLive: true
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] px-3.5 py-2 text-[11px] text-[var(--sv-muted)]",
+									children: "Live sports embed: everyone watches the same channel together with live chat, reactions & polls. Third-party sports players block remote play/pause syncing."
+								})]
+							}),
+							showReactions && floatingReactions.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "pointer-events-none absolute inset-x-0 bottom-14 z-30 h-52 overflow-hidden",
+								children: floatingReactions.map((rx) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "sv-float-reaction absolute bottom-0 text-3xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]",
+									style: { left: `${rx.leftPct}%` },
+									children: rx.emoji
+								}, rx.id))
+							}),
+							incomingToast && (!sidebarOpen || sideTab !== "chat") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => {
+									setSidebarOpen(true);
+									setSideTab("chat");
+									setUnreadChatCount(0);
+									setIncomingToast(null);
+								},
+								className: "sv-toast-in absolute top-16 right-4 z-30 flex max-w-[260px] items-center gap-2 rounded-2xl border border-rose-400/70 bg-rose-600/95 px-3 py-2 text-left text-white shadow-xl backdrop-blur-md transition hover:bg-rose-500",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "block truncate text-[10px] font-bold opacity-90",
+										children: incomingToast.sender
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "block truncate text-xs font-medium",
+										children: incomingToast.text
+									})]
+								})]
+							}),
+							!sidebarOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => {
+									setSidebarOpen(true);
+									setSideTab("chat");
+								},
+								title: "Open party chat",
+								className: `absolute right-3 bottom-16 z-30 inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold shadow-xl backdrop-blur-md transition hover:scale-105 active:scale-95 ${unreadChatCount > 0 ? "sv-unread-ping border-rose-300 bg-rose-500 text-white" : "border-white/20 bg-black/70 text-white hover:border-[var(--sv-accent)]"}`,
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "h-3.5 w-3.5" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Chat" }),
+									unreadChatCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "inline-flex min-w-[16px] items-center justify-center rounded-full bg-white px-1 font-mono text-[10px] leading-4 font-bold text-rose-600 tabular-nums",
+										children: unreadChatCount > 99 ? "99+" : unreadChatCount
+									})
+								]
+							}),
+							showJumpToHost && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => setSeekCommand({
+									time: hostMember?.currentTime ?? room.playbackTime,
+									nonce: Date.now()
+								}),
+								className: "absolute top-16 left-4 z-30 inline-flex items-center gap-1.5 rounded-full border border-[var(--sv-accent)] bg-black/80 px-3 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur-md transition hover:scale-105",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Crown, { className: "h-3.5 w-3.5 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+									"Jump to Host (",
+									formatPartyTimestamp(hostMember?.currentTime ?? room.playbackTime),
+									")"
+								] })]
+							}),
+							room.readyCheckActive && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "sv-sheet-up absolute inset-x-3 bottom-16 z-30 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-400/50 bg-black/90 px-4 py-2.5 text-white shadow-2xl backdrop-blur-md sm:inset-x-auto sm:left-1/2 sm:min-w-[340px] sm:-translate-x-1/2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "h-4 w-4 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "text-xs font-bold",
+										children: [
+											"Ready Check ·",
+											" ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "font-mono text-emerald-300 tabular-nums",
+												children: [
+													readyCount,
+													"/",
+													members.length
+												]
+											})
+										]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => void toggleMemberReadyForCheck(room.id, profile.uid, !myMember?.readyForCheck),
+										className: `inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-bold transition active:scale-95 ${myMember?.readyForCheck ? "bg-emerald-500 text-black" : "border border-white/25 bg-white/10 text-white hover:border-emerald-400"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: myMember?.readyForCheck ? "Ready!" : "I'm Ready" })]
+									}), canModerate && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => void triggerRoomCountdown(room.id, Date.now() + 3400),
+										className: "inline-flex items-center gap-1 rounded-xl bg-[var(--sv-accent)] px-3 py-1.5 text-[11px] font-bold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-95",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-3 w-3 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "3-2-1 Go!" })]
+									})]
+								})]
+							}),
+							countdownLabel && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "pointer-events-none absolute inset-0 z-40 flex items-center justify-center bg-black/45 backdrop-blur-[2px]",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: `sv-countdown-pop font-display text-7xl font-black tracking-tight drop-shadow-[0_0_32px_rgba(0,0,0,0.9)] sm:text-9xl ${countdownLabel === "GO!" ? "text-emerald-400" : "text-white"}`,
+									children: countdownLabel
+								}, countdownLabel)
+							})
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/90 px-3 py-2.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "flex flex-wrap items-center gap-1.5",
+							children: WATCH_PARTY_EMOJIS.map((emoji) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => void sendRoomReaction(room.id, profile.uid, emoji),
+								className: "inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] text-base transition hover:scale-110 hover:border-[var(--sv-accent)] active:scale-95",
+								"aria-label": `React ${emoji}`,
+								children: emoji
+							}, emoji))
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2",
+							children: [canModerate && !room.readyCheckActive && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => void triggerRoomCountdown(room.id, Date.now() + 3400),
+								className: "inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] px-2.5 py-2 text-xs font-semibold text-[var(--sv-text)] transition hover:border-emerald-400",
+								title: "Launch 3-2-1-GO sync countdown",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-3.5 w-3.5 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "hidden sm:inline",
+									children: "3-2-1"
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setShowReactions((v) => !v),
+								className: "inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] px-2.5 py-2 text-xs text-[var(--sv-muted)] transition hover:text-[var(--sv-text)]",
+								title: showReactions ? "Hide floating reactions" : "Show floating reactions",
+								children: showReactions ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Eye, { className: "h-3.5 w-3.5" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EyeOff, { className: "h-3.5 w-3.5" })
+							})]
+						})]
+					})]
+				})
+			}),
+			!sidebarOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "fixed inset-y-20 right-0 z-30 flex w-7 items-center justify-end touch-pan-y",
+				onTouchStart: (e) => {
+					edgeSwipeStartXRef.current = e.touches[0]?.clientX ?? null;
+				},
+				onTouchMove: (e) => {
+					const startX = edgeSwipeStartXRef.current;
+					if (startX === null) return;
+					if ((e.touches[0]?.clientX ?? startX) - startX < -34) {
+						edgeSwipeStartXRef.current = null;
+						setSidebarOpen(true);
+						bumpDrawerCooldown();
+					}
+				},
+				onTouchEnd: () => {
+					edgeSwipeStartXRef.current = null;
+				},
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: () => {
+						setSidebarOpen(true);
+						bumpDrawerCooldown();
+					},
+					"aria-label": "Swipe or tap to open party chat",
+					className: `mr-0 flex flex-col items-center gap-1 rounded-l-xl border border-r-0 px-1.5 py-3 shadow-2xl transition ${unreadChatCount > 0 ? "sv-unread-ping border-rose-400 bg-rose-600 text-white" : "border-white/20 bg-black/88 text-zinc-200 hover:border-white/40 hover:text-white"}`,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "h-8 w-1 rounded-full bg-current opacity-60" }), unreadChatCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "font-mono text-[9px] font-bold tabular-nums",
+						children: unreadChatCount > 99 ? "99+" : unreadChatCount
+					})]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
+				"aria-label": "Watch party sidebar",
+				onPointerDown: bumpDrawerCooldown,
+				onTouchStart: (e) => {
+					drawerSwipeStartXRef.current = e.touches[0]?.clientX ?? null;
+					bumpDrawerCooldown();
+				},
+				onTouchMove: (e) => {
+					const startX = drawerSwipeStartXRef.current;
+					if (startX === null) return;
+					if ((e.touches[0]?.clientX ?? startX) - startX > 62) {
+						drawerSwipeStartXRef.current = null;
+						setSidebarOpen(false);
+					}
+				},
+				onTouchEnd: () => {
+					drawerSwipeStartXRef.current = null;
+				},
+				className: `fixed inset-y-0 right-0 z-40 flex w-[min(360px,92vw)] flex-col border-l border-white/15 bg-black/92 text-white shadow-2xl shadow-black/80 backdrop-blur-xl transition-transform duration-300 ease-out ${sidebarOpen ? "translate-x-0" : "translate-x-full pointer-events-none"}`,
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "h-0.5 w-full overflow-hidden bg-white/10",
+						children: sidebarOpen && !pauseAutoHide && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "h-full origin-left bg-white/45",
+							style: { animation: `sv-cooldown-shrink ${AUTO_HIDE_COOLDOWN_MS}ms linear forwards` }
+						}, cooldownKey)
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-1 border-b border-white/12 bg-black/60 p-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "grid flex-1 grid-cols-3 gap-1",
+							children: [
+								{
+									id: "chat",
+									label: "Chat",
+									icon: MessageSquare,
+									count: unreadChatCount > 0 && sideTab !== "chat" ? unreadChatCount : chatNumberById.size,
+									alert: unreadChatCount > 0 && sideTab !== "chat"
+								},
+								{
+									id: "members",
+									label: "Crew",
+									icon: Users,
+									count: members.length,
+									alert: false
+								},
+								{
+									id: "queue",
+									label: "Queue",
+									icon: ListVideo,
+									count: room.queue.length,
+									alert: false
+								}
+							].map((tab) => {
+								const Icon = tab.icon;
+								const active = sideTab === tab.id;
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => {
+										setSideTab(tab.id);
+										bumpDrawerCooldown();
+									},
+									className: `inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition active:scale-[0.97] ${active ? "bg-white text-black shadow-sm" : tab.alert ? "sv-unread-ping bg-rose-500 text-white" : "text-zinc-400 hover:bg-white/10 hover:text-white"}`,
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "h-3.5 w-3.5" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: tab.label }),
+										tab.count > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: `font-mono text-[10px] tabular-nums ${active ? "text-black/70" : tab.alert ? "rounded-full bg-white px-1 font-bold text-rose-600" : "text-zinc-500"}`,
+											children: tab.count
+										})
+									]
+								}, tab.id);
+							})
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setSidebarOpen(false),
+							title: "Slide away (auto-hides when quiet)",
+							"aria-label": "Close chat sidebar",
+							className: "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-zinc-400 transition hover:bg-white/10 hover:text-white",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-4 w-4" })
+						})]
+					}),
+					sideTab === "chat" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex-1 space-y-2.5 overflow-y-auto p-3.5",
+							children: [messages.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex h-full flex-col items-center justify-center text-center text-xs text-zinc-400",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "mb-2 h-7 w-7 opacity-40" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Say hi or start a poll!" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mt-1 text-[10px] text-zinc-500",
+										children: "Swipe right anytime to hide · Auto-hides when quiet"
+									})
+								]
+							}) : messages.map((msg) => {
+								if (msg.kind === "system") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "py-1 text-center font-mono text-[10px] text-[var(--sv-muted)]",
+									children: msg.text
+								}, msg.id);
+								const isMine = msg.senderId === profile.uid;
+								const senderMember = members.find((m) => m.uid === msg.senderId);
+								if (msg.kind === "poll" && msg.pollOptions) {
+									const votes = msg.pollVotes || {};
+									const totalVotes = Object.keys(votes).length;
+									const myVote = votes[profile.uid];
+									const msgNumber = chatNumberById.get(msg.id);
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "rounded-2xl border border-white/15 bg-zinc-900/90 p-3",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "mb-1.5 flex items-center justify-between text-[10px] text-zinc-400",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "inline-flex items-center gap-1.5 font-semibold text-white",
+													children: [
+														typeof msgNumber === "number" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+															className: "rounded bg-white/15 px-1 py-0.5 font-mono text-[9px] font-bold text-zinc-200 tabular-nums",
+															children: ["#", msgNumber]
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChartColumn, { className: "h-3 w-3 text-[var(--sv-accent)]" }),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Poll by @", msg.senderUsername] })
+													]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "font-mono tabular-nums",
+													children: [totalVotes, " votes"]
+												})]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "mb-2 text-xs font-semibold text-white",
+												children: msg.text
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "space-y-1.5",
+												children: msg.pollOptions.map((opt, idx) => {
+													const count = Object.values(votes).filter((v) => v === idx).length;
+													const pct = totalVotes > 0 ? Math.round(count / totalVotes * 100) : 0;
+													return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+														type: "button",
+														onClick: () => void voteOnRoomPoll(room.id, msg.id, profile.uid, idx, votes),
+														className: `relative w-full overflow-hidden rounded-lg border px-2.5 py-1.5 text-left text-xs transition ${myVote === idx ? "border-[var(--sv-accent)] text-white" : "border-white/15 text-zinc-200 hover:border-white/35"}`,
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															"aria-hidden": "true",
+															className: "pointer-events-none absolute inset-y-0 left-0 bg-[var(--sv-accent)]/35 transition-all",
+															style: { width: `${pct}%` }
+														}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+															className: "relative flex items-center justify-between gap-2",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																className: "truncate font-medium",
+																children: opt
+															}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+																className: "font-mono text-[10px] tabular-nums",
+																children: [pct, "%"]
+															})]
+														})]
+													}, `${msg.id}_${idx}`);
+												})
+											})
+										]
+									}, msg.id);
+								}
+								const canDeleteMsg = isMine || canModerate;
+								const msgNumber = chatNumberById.get(msg.id);
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: `sv-msg-in group flex items-end gap-2 ${isMine ? "justify-end" : "justify-start"}`,
+									children: [!isMine && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserAvatar, {
+										src: senderMember?.avatarData,
+										name: msg.senderDisplayName,
+										size: "xs"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										onPointerDown: (e) => startHoldOnMsg(msg, e.clientX, e.clientY),
+										onPointerMove: (e) => moveHoldOnMsg(e.clientX, e.clientY),
+										onPointerUp: cancelHoldTimer,
+										onPointerCancel: cancelHoldTimer,
+										onPointerLeave: cancelHoldTimer,
+										onContextMenu: (e) => {
+											e.preventDefault();
+											setHoldMenuMsg(msg);
+										},
+										className: `max-w-[84%] select-none px-3 py-2 text-xs transition ${pressingMsgId === msg.id ? "scale-[0.97] ring-2 ring-rose-500/45" : ""} ${isMine ? "rounded-2xl rounded-br-sm border border-white/25 bg-white/12 text-white" : "rounded-2xl rounded-bl-sm border border-white/12 bg-zinc-900/95 text-zinc-100"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "mb-0.5 flex items-center justify-between gap-2 font-mono text-[10px] text-zinc-400",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "inline-flex items-center gap-1.5",
+												children: [typeof msgNumber === "number" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "rounded bg-white/12 px-1 py-0.5 text-[9px] font-bold text-zinc-200 tabular-nums",
+													children: ["#", msgNumber]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["@", msg.senderUsername] })]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "flex items-center gap-1.5",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "tabular-nums",
+													children: formatMsgTime(msg.createdAtMs)
+												}), canDeleteMsg && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													onClick: (e) => {
+														e.stopPropagation();
+														setHoldMenuMsg(msg);
+													},
+													className: "opacity-0 transition group-hover:opacity-80 hover:text-rose-400",
+													"aria-label": "Message options",
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "h-3 w-3" })
+												})]
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "text-zinc-100",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SpoilerText, { text: msg.text })
+										})]
+									})]
+								}, msg.id);
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { ref: chatEndRef })]
+						}),
+						pollOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+							onSubmit: (e) => void handleCreatePoll(e),
+							className: "space-y-2 border-t border-white/12 bg-zinc-950 p-3",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs font-semibold text-white",
+										children: "Quick Poll"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setPollOpen(false),
+										className: "text-zinc-400 hover:text-white",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3.5 w-3.5" })
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "text",
+									value: pollQuestion,
+									onChange: (e) => setPollQuestion(e.target.value),
+									placeholder: "Ask everyone…",
+									className: "w-full rounded-lg border border-white/15 bg-black px-2.5 py-1.5 text-xs text-white focus:border-[var(--sv-accent)] focus:outline-none"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-2 gap-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "text",
+										value: pollOpt1,
+										onChange: (e) => setPollOpt1(e.target.value),
+										placeholder: "Option 1",
+										className: "rounded-lg border border-white/15 bg-black px-2.5 py-1.5 text-xs text-white focus:border-[var(--sv-accent)] focus:outline-none"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "text",
+										value: pollOpt2,
+										onChange: (e) => setPollOpt2(e.target.value),
+										placeholder: "Option 2",
+										className: "rounded-lg border border-white/15 bg-black px-2.5 py-1.5 text-xs text-white focus:border-[var(--sv-accent)] focus:outline-none"
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "submit",
+									className: "w-full rounded-lg bg-[var(--sv-accent)] py-1.5 text-xs font-semibold text-[var(--sv-accent-fg)]",
+									children: "Post Poll"
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+							onSubmit: (e) => void handleSendChat(e),
+							className: "flex items-center gap-1.5 border-t border-white/12 bg-black p-2.5",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => {
+										setPollOpen((v) => !v);
+										bumpDrawerCooldown();
+									},
+									title: "Create poll",
+									className: "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-zinc-900 text-zinc-300 transition hover:border-white/40 hover:text-white",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChartColumn, { className: "h-4 w-4" })
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: handleInsertSpoiler,
+									title: "Wrap spoiler text (||spoiler||)",
+									"aria-label": "Add spoiler blur",
+									className: "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-zinc-900 text-zinc-300 transition hover:border-white/40 hover:text-white",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EyeOff, { className: "h-3.5 w-3.5" })
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									ref: chatInputRef,
+									type: "text",
+									value: chatInput,
+									onChange: (e) => {
+										setChatInput(e.target.value);
+										bumpDrawerCooldown();
+									},
+									placeholder: "Say something…",
+									className: "min-w-0 flex-1 rounded-xl border border-white/15 bg-zinc-900 px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-white/45 focus:outline-none"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "submit",
+									disabled: sendingChat,
+									className: "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-black transition hover:bg-zinc-200 disabled:opacity-60",
+									"aria-label": "Send message",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Send, { className: "h-4 w-4" })
+								})
+							]
+						})
+					] }),
+					sideTab === "members" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-1 flex-col overflow-hidden",
+						children: [isHost && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-2 border-b border-white/12 bg-black/70 px-3 py-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "flex items-center gap-1.5 text-[11px] text-zinc-400",
+								children: [room.privacy === "invite" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "h-3 w-3 text-[var(--sv-accent)]" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Earth, { className: "h-3 w-3 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: room.privacy === "invite" ? "Friends Only" : "Anyone w/ Code" })]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => void updateRoomControlSettings(room.id, { privacy: room.privacy === "invite" ? "code" : "invite" }),
+								className: "rounded-lg border border-white/15 bg-zinc-900 px-2 py-1 text-[10px] font-semibold text-white hover:border-white/40",
+								children: "Switch"
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex-1 space-y-2 overflow-y-auto p-3",
+							children: [members.map((m) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-zinc-900/90 px-3 py-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex min-w-0 items-center gap-2.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserAvatar, {
+										src: m.avatarData,
+										name: m.displayName,
+										size: "sm"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center gap-1.5",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "truncate text-xs font-semibold text-white",
+													children: m.displayName
+												}),
+												m.role === "host" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Crown, { className: "h-3 w-3 shrink-0 text-[var(--sv-accent)]" }),
+												m.role === "cohost" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Shield, { className: "h-3 w-3 shrink-0 text-sky-400" }),
+												room.readyCheckActive && m.readyForCheck && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "h-3 w-3 shrink-0 text-emerald-400" })
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "font-mono text-[10px] text-zinc-400 capitalize",
+											children: [m.state, room.playbackKind === "video" ? ` · ${formatPartyTimestamp(m.currentTime)}` : ""]
+										})]
+									})]
+								}), canModerate && m.uid !== profile.uid && m.role !== "host" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex shrink-0 items-center gap-1",
+									children: [isHost && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => void toggleRoomCoHost(room.id, m.uid, room.coHostUids),
+										title: m.role === "cohost" ? "Remove co-host" : "Make co-host",
+										className: "rounded-lg border border-white/15 p-1.5 text-zinc-400 hover:border-white/40 hover:text-white",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Shield, { className: "h-3 w-3" })
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => void transferRoomHost(room.id, {
+											uid: m.uid,
+											username: m.username,
+											displayName: m.displayName
+										}, room.coHostUids),
+										title: "Transfer host crown",
+										className: "rounded-lg border border-white/15 p-1.5 text-zinc-400 hover:border-white/40 hover:text-white",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Crown, { className: "h-3 w-3" })
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => void kickRoomMember(room.id, m.uid),
+										title: "Remove from room",
+										className: "rounded-lg border border-white/15 p-1.5 text-zinc-400 hover:border-red-500/40 hover:text-red-400",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserMinus, { className: "h-3 w-3" })
+									})]
+								})]
+							}, m.uid)), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "pt-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => setShowInvitePicker((v) => !v),
+									className: "flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/25 py-2 text-xs font-semibold text-white transition hover:border-white/50 hover:bg-white/10",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserPlus, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: showInvitePicker ? "Hide Invite List" : "Invite More Friends" })]
+								}), showInvitePicker && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "mt-2 space-y-1.5",
+									children: invitableFriends.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-center text-[11px] text-zinc-400",
+										children: "All your friends are already invited or in this room!"
+									}) : invitableFriends.map((fr) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-zinc-900 px-3 py-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "min-w-0",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "truncate text-xs font-medium text-white",
+												children: fr.displayName
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "font-mono text-[10px] text-zinc-400",
+												children: ["@", fr.username]
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											disabled: invitingBusy === fr.uid,
+											onClick: () => void handleInviteOne(fr.uid, fr.displayName),
+											className: "rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-black disabled:opacity-60",
+											children: invitingBusy === fr.uid ? "…" : "Invite"
+										})]
+									}, fr.uid))
+								})]
+							})]
+						})]
+					}),
+					sideTab === "queue" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-1 flex-col overflow-hidden",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "flex-1 space-y-2 overflow-y-auto p-3",
+							children: room.queue.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex h-full flex-col items-center justify-center text-center text-xs text-zinc-400",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ListVideo, { className: "mb-2 h-7 w-7 opacity-40" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Queue the next movie or stream link below so the party never stops." })]
+							}) : room.queue.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-zinc-900/90 px-3 py-2.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "min-w-0 flex-1",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "truncate text-xs font-semibold text-white",
+										children: item.title
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "font-mono text-[10px] text-zinc-400",
+										children: ["added by @", item.addedBy]
+									})]
+								}), canModerate && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex shrink-0 items-center gap-1",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => void playQueueItemInRoom(room.id, room.queue, item, room.syncVersion),
+										className: "rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-black",
+										children: "Play"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => void removeQueueItemFromRoom(room.id, room.queue, item.id),
+										className: "rounded-lg border border-white/15 p-1 text-zinc-400 hover:text-red-400",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "h-3 w-3" })
+									})]
+								})]
+							}, item.id))
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+							onSubmit: (e) => void handleAddQueue(e),
+							className: "space-y-1.5 border-t border-white/12 bg-black p-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "text",
+								value: queueTitle,
+								onChange: (e) => setQueueTitle(e.target.value),
+								placeholder: "Title (Up Next)",
+								className: "w-full rounded-xl border border-white/15 bg-zinc-900 px-3 py-1.5 text-xs text-white placeholder:text-zinc-500 focus:border-white/45 focus:outline-none"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex gap-1.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "url",
+									value: queueUrl,
+									onChange: (e) => setQueueUrl(e.target.value),
+									placeholder: "Direct video or embed URL",
+									className: "min-w-0 flex-1 rounded-xl border border-white/15 bg-zinc-900 px-3 py-1.5 font-mono text-[11px] text-white placeholder:text-zinc-500 focus:border-white/45 focus:outline-none"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "submit",
+									className: "inline-flex shrink-0 items-center justify-center rounded-xl bg-white px-3 py-1.5 text-xs font-semibold text-black",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-3.5 w-3.5" })
+								})]
+							})]
+						})]
+					})
+				]
+			}),
+			holdMenuMsg && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-4 backdrop-blur-xs sm:items-center",
+				onClick: () => setHoldMenuMsg(null),
+				role: "dialog",
+				"aria-modal": "true",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "sv-sheet-up w-full max-w-sm rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-4 shadow-2xl",
+					onClick: (e) => e.stopPropagation(),
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "line-clamp-2 rounded-xl bg-[var(--sv-bg)] px-3 py-2 text-xs text-[var(--sv-muted)]",
+						children: holdMenuMsg.text
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mt-3 space-y-2",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => void handleCopyPartyMsg(holdMenuMsg.text),
+								className: "flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] py-2.5 text-xs font-semibold text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Copy Message" })]
+							}),
+							(holdMenuMsg.senderId === profile.uid || canModerate) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => void handleDeletePartyMsg(holdMenuMsg),
+								className: "flex w-full items-center justify-center gap-2 rounded-xl bg-rose-500/15 py-2.5 text-xs font-semibold text-rose-400 transition hover:bg-rose-500 hover:text-white",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Delete Message" })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setHoldMenuMsg(null),
+								className: "w-full rounded-xl py-2 text-xs font-medium text-[var(--sv-muted)] hover:text-[var(--sv-text)]",
+								children: "Cancel"
+							})
+						]
+					})]
+				})
+			})
+		]
 	});
 }
 // src/components/WatchReceiver.tsx
@@ -107070,6 +112636,18 @@ function App() {
 	const [activeVideo, setActiveVideo] = (0, import_react.useState)(null);
 	const [filter, setFilter] = (0, import_react.useState)("all");
 	const [history, setHistory] = (0, import_react.useState)(() => loadHistory());
+	const [resumeItems, setResumeItems] = (0, import_react.useState)(() => loadResumeItems());
+	const [initialResumeTime, setInitialResumeTime] = (0, import_react.useState)(0);
+	const [watchLaterItems, setWatchLaterItems] = (0, import_react.useState)(() => loadLocalWatchLater());
+	const [predictions, setPredictions] = (0, import_react.useState)(() => loadLocalPredictions());
+	const [friendPredictions, setFriendPredictions] = (0, import_react.useState)([]);
+	const predictionScoreCheckRef = (0, import_react.useRef)({
+		lastAt: 0,
+		idsKey: ""
+	});
+	const [miniPlayer, setMiniPlayer] = (0, import_react.useState)(null);
+	const [activeReviewPrank, setActiveReviewPrank] = (0, import_react.useState)(null);
+	const lastNowWatchingRef = (0, import_react.useRef)(null);
 	const [settingsOpen, setSettingsOpen] = (0, import_react.useState)(false);
 	const [supportOpen, setSupportOpen] = (0, import_react.useState)(false);
 	const [installGuideOpen, setInstallGuideOpen] = (0, import_react.useState)(false);
@@ -107083,6 +112661,9 @@ function App() {
 	});
 	const [pendingUpdate, setPendingUpdate] = (0, import_react.useState)(null);
 	const [relayCodeModalOpen, setRelayCodeModalOpen] = (0, import_react.useState)(false);
+	const [watchPartySeed, setWatchPartySeed] = (0, import_react.useState)(null);
+	const [activeWatchPartyRoomId, setActiveWatchPartyRoomId] = (0, import_react.useState)(null);
+	const [invitedWatchRooms, setInvitedWatchRooms] = (0, import_react.useState)([]);
 	const [relayPass, setRelayPass] = (0, import_react.useState)({
 		active: false,
 		boundUrl: null
@@ -107399,6 +112980,64 @@ function App() {
 				} catch {
 					sportsPrefsHydratedUidRef.current = user.uid;
 				}
+				try {
+					const wlSnap = await getDocs(query(collection(db, "users", user.uid, "watchLater"), where("ownerId", "==", user.uid), limit(60)));
+					if (!wlSnap.empty) {
+						const cloudWl = wlSnap.docs.map((d) => {
+							const data = d.data();
+							const ts = data.addedAt;
+							return {
+								id: String(data.id || d.id),
+								title: String(data.title || "Untitled"),
+								subtitle: typeof data.subtitle === "string" ? data.subtitle : void 0,
+								source: data.source === "horizon" || data.source === "sodium" || data.source === "rust" ? data.source : "extractor",
+								kind: data.kind === "series" ? "series" : "movie",
+								pageUrl: String(data.pageUrl || ""),
+								posterUrl: typeof data.posterUrl === "string" ? data.posterUrl : void 0,
+								addedAtMs: ts?.toMillis ? ts.toMillis() : Date.now()
+							};
+						});
+						cloudWl.sort((a, b) => b.addedAtMs - a.addedAtMs);
+						setWatchLaterItems(cloudWl);
+						saveLocalWatchLater(cloudWl);
+					}
+				} catch {}
+				try {
+					const predSnap = await getDocs(query(collection(db, "users", user.uid, "predictions"), where("ownerId", "==", user.uid), limit(40)));
+					if (!predSnap.empty) {
+						const nextPreds = { ...loadLocalPredictions() };
+						for (const d of predSnap.docs) {
+							const data = d.data();
+							const ts = data.updatedAt;
+							const matchId = String(data.matchId || d.id);
+							const actualHome = typeof data.actualHomeScore === "number" ? data.actualHomeScore : void 0;
+							const actualAway = typeof data.actualAwayScore === "number" ? data.actualAwayScore : void 0;
+							const homeScore = Number(data.homeScore || 0);
+							const awayScore = Number(data.awayScore || 0);
+							const goalScorers = sanitizeGoalScorers(data.goalScorers);
+							const resolvedHit = typeof data.isHit === "boolean" ? data.isHit : typeof actualHome === "number" && typeof actualAway === "number" ? homeScore === actualHome && awayScore === actualAway : void 0;
+							nextPreds[matchId] = {
+								matchId,
+								rawMatchId: typeof data.rawMatchId === "string" ? data.rawMatchId : void 0,
+								ownerId: user.uid,
+								ownerUsername: String(data.ownerUsername || ""),
+								homeTeam: String(data.homeTeam || ""),
+								awayTeam: String(data.awayTeam || ""),
+								competition: typeof data.competition === "string" ? data.competition : void 0,
+								homeScore,
+								awayScore,
+								goalScorers: goalScorers.length > 0 ? goalScorers : void 0,
+								actualHomeScore: actualHome,
+								actualAwayScore: actualAway,
+								isHit: resolvedHit,
+								startTime: typeof data.startTime === "string" ? data.startTime : void 0,
+								updatedAtMs: ts?.toMillis ? ts.toMillis() : Date.now()
+							};
+						}
+						setPredictions(nextPreds);
+						saveLocalPredictions(nextPreds);
+					}
+				} catch {}
 			} catch (err) {
 				try {
 					handleFirestoreError(err, OperationType.GET, `users/${user.uid}`);
@@ -107498,6 +113137,50 @@ function App() {
 		profile
 	]);
 	(0, import_react.useEffect)(() => {
+		if (!authReady || !firebaseUser || !profile) {
+			setInvitedWatchRooms([]);
+			return;
+		}
+		const unsub = onSnapshot(query(collection(db, "watchRooms"), where("invitedUids", "array-contains", firebaseUser.uid), limit(10)), (snap) => {
+			const activeRooms = snap.docs.map((d) => ({
+				...d.data(),
+				id: d.id
+			})).filter((room) => room.status === "active");
+			setInvitedWatchRooms(activeRooms);
+		}, () => {});
+		return () => unsub();
+	}, [
+		authReady,
+		firebaseUser,
+		profile
+	]);
+	(0, import_react.useEffect)(() => {
+		if (!authReady || !firebaseUser) {
+			setActiveReviewPrank(null);
+			return;
+		}
+		const unsub = onSnapshot(query(collection(db, "reviewPranks"), where("recipientUid", "==", firebaseUser.uid), where("status", "==", "pending"), limit(1)), (snap) => {
+			if (snap.empty) {
+				setActiveReviewPrank(null);
+				return;
+			}
+			const d = snap.docs[0];
+			const data = d.data();
+			const ts = data.createdAt;
+			setActiveReviewPrank({
+				id: String(data.id || d.id),
+				senderId: String(data.senderId || ""),
+				senderUsername: String(data.senderUsername || ""),
+				recipientUid: String(data.recipientUid || firebaseUser.uid),
+				recipientUsername: String(data.recipientUsername || ""),
+				prompt: String(data.prompt || "How's StreamVault looking?"),
+				status: "pending",
+				createdAtMs: ts?.toMillis ? ts.toMillis() : Date.now()
+			});
+		}, () => {});
+		return () => unsub();
+	}, [authReady, firebaseUser]);
+	(0, import_react.useEffect)(() => {
 		if (!authReady || !firebaseUser || acceptedFriendships.length === 0) return;
 		const myUid = firebaseUser.uid;
 		const unsubs = acceptedFriendships.map((f) => {
@@ -107561,6 +113244,129 @@ function App() {
 			read: true
 		} : n));
 	}, [section]);
+	(0, import_react.useEffect)(() => {
+		if (!authReady || !firebaseUser || acceptedFriendships.length === 0) {
+			setFriendPredictions([]);
+			return;
+		}
+		let cancelled = false;
+		const myUid = firebaseUser.uid;
+		const target = acceptedFriendships.slice(0, 12);
+		Promise.all(target.map(async (f) => {
+			const friendUid = f.userA === myUid ? f.userB : f.userA;
+			const friendUsername = f.userA === myUid ? f.userBUsername : f.userAUsername;
+			try {
+				const snap = await getDocs(query(collection(db, "users", friendUid, "predictions"), where("ownerId", "==", friendUid), limit(25)));
+				const list = [];
+				for (const d of snap.docs) {
+					const data = d.data();
+					const ts = data.updatedAt;
+					const homeScore = Number(data.homeScore || 0);
+					const awayScore = Number(data.awayScore || 0);
+					const actualHome = typeof data.actualHomeScore === "number" ? data.actualHomeScore : void 0;
+					const actualAway = typeof data.actualAwayScore === "number" ? data.actualAwayScore : void 0;
+					const scorers = sanitizeGoalScorers(data.goalScorers);
+					const resolvedHit = typeof data.isHit === "boolean" ? data.isHit : typeof actualHome === "number" && typeof actualAway === "number" ? homeScore === actualHome && awayScore === actualAway : void 0;
+					list.push({
+						matchId: String(data.matchId || d.id),
+						rawMatchId: typeof data.rawMatchId === "string" ? data.rawMatchId : void 0,
+						ownerId: friendUid,
+						ownerUsername: String(data.ownerUsername || friendUsername),
+						homeTeam: String(data.homeTeam || ""),
+						awayTeam: String(data.awayTeam || ""),
+						competition: typeof data.competition === "string" ? data.competition : void 0,
+						homeScore,
+						awayScore,
+						goalScorers: scorers.length > 0 ? scorers : void 0,
+						actualHomeScore: actualHome,
+						actualAwayScore: actualAway,
+						isHit: resolvedHit,
+						startTime: typeof data.startTime === "string" ? data.startTime : void 0,
+						updatedAtMs: ts?.toMillis ? ts.toMillis() : 0
+					});
+				}
+				return list;
+			} catch {
+				return [];
+			}
+		})).then((batches) => {
+			if (!cancelled) setFriendPredictions(batches.flat());
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, [
+		authReady,
+		firebaseUser,
+		acceptedFriendships,
+		section
+	]);
+	(0, import_react.useEffect)(() => {
+		const pending = Object.values(predictions).filter((p) => {
+			if (typeof p.actualHomeScore === "number") return false;
+			if (!p.rawMatchId || !/^\d{4,12}$/.test(p.rawMatchId)) return false;
+			if (!p.startTime) return true;
+			const startMs = Date.parse(p.startTime);
+			return Number.isNaN(startMs) || startMs + 54e5 < Date.now();
+		});
+		if (pending.length === 0) return;
+		const idsKey = Array.from(new Set(pending.map((p) => p.rawMatchId))).slice(0, 10).join(",");
+		const now = Date.now();
+		if (predictionScoreCheckRef.current.idsKey === idsKey && now - predictionScoreCheckRef.current.lastAt < 3e5) return;
+		predictionScoreCheckRef.current = {
+			lastAt: now,
+			idsKey
+		};
+		let cancelled = false;
+		safeFetchJson(`/api/rust-match-scores?ids=${encodeURIComponent(idsKey)}`).then((res) => {
+			if (cancelled || !res.results) return;
+			const results = res.results;
+			const hadPsychicBefore = countCorrectPredictions(Object.values(predictions)) >= 1;
+			let changed = false;
+			let newlyHitPred = null;
+			const nextMap = { ...predictions };
+			for (const pred of pending) {
+				const r = pred.rawMatchId ? results[pred.rawMatchId] : void 0;
+				if (!r || r.status !== "finished") continue;
+				const isHit = pred.homeScore === r.homeScore && pred.awayScore === r.awayScore;
+				nextMap[pred.matchId] = {
+					...pred,
+					actualHomeScore: r.homeScore,
+					actualAwayScore: r.awayScore,
+					isHit
+				};
+				changed = true;
+				if (isHit && !newlyHitPred) newlyHitPred = nextMap[pred.matchId];
+				if (firebaseUser) updatePredictionResultCloud(firebaseUser.uid, pred.matchId, r.homeScore, r.awayScore, isHit).catch(() => {});
+			}
+			if (changed) {
+				setPredictions(nextMap);
+				saveLocalPredictions(nextMap);
+				if (newlyHitPred && !hadPsychicBefore) {
+					const title = "The Psychic Unlocked! 🔮";
+					const body = `You nailed ${newlyHitPred.homeTeam} ${newlyHitPred.actualHomeScore}–${newlyHitPred.actualAwayScore} ${newlyHitPred.awayTeam}!`;
+					pushNotification({
+						id: `psychic_${newlyHitPred.matchId}`,
+						kind: "system",
+						title,
+						body,
+						createdAtMs: Date.now()
+					});
+					showBrowserNotification(title, body, {
+						tag: `sv_psychic_${newlyHitPred.matchId}`,
+						channel: "streamvault_alerts"
+					});
+				}
+			}
+		}).catch(() => {});
+		return () => {
+			cancelled = true;
+		};
+	}, [
+		predictions,
+		firebaseUser,
+		pushNotification
+	]);
 	(0, import_react.useEffect)(() => {
 		const hasPlayerClubs = favoritePlayers.some((p) => Boolean(p.clubName));
 		if (favoriteTeams.length === 0 && !hasPlayerClubs || rustPreferences.kickoffReminder === "off") return;
@@ -107899,12 +113705,13 @@ function App() {
 			await deleteDoc(Ye(db, "users", firebaseUser.uid, "sharedWatches", itemId)).catch(() => {});
 		}));
 	}, [firebaseUser, history]);
-	const inspectUrl = (0, import_react.useCallback)(async (rawTarget) => {
+	const inspectUrl = (0, import_react.useCallback)(async (rawTarget, preserveResume = false) => {
 		const target = rawTarget.trim();
 		if (!target) {
 			setErrorMessage("Paste or enter a movie, casting, video, or webpage link first.");
 			return;
 		}
+		if (!preserveResume) setInitialResumeTime(0);
 		setSection("extractor");
 		setUrlInput(target);
 		setLoading(true);
@@ -108006,7 +113813,9 @@ function App() {
 		window.history.pushState({}, "", nextUrl.toString());
 		setWatchParams(null);
 	};
-	const handlePlayFromHistoryOrFriend = (url, title, source, posterUrl) => {
+	const handlePlayFromHistoryOrFriend = (url, title, source, posterUrl, resumeTime = 0) => {
+		const cleanResume = resumeTime > 1 ? resumeTime : 0;
+		setInitialResumeTime(cleanResume);
 		if (source === "horizon" || source === "sodium" || source === "rust") {
 			setSection("browse");
 			setBrowsePlayRequest({
@@ -108014,9 +113823,109 @@ function App() {
 				title,
 				source,
 				posterUrl,
+				resumeTime: cleanResume,
 				nonce: Date.now()
 			});
-		} else inspectUrl(url);
+		} else inspectUrl(url, cleanResume > 1);
+	};
+	const visibleResumeItems = (0, import_react.useMemo)(() => resumeItems.filter((item) => item.sessionId !== APP_SESSION_ID), [resumeItems]);
+	const watchLaterTitles = (0, import_react.useMemo)(() => watchLaterItems.map((i) => i.title), [watchLaterItems]);
+	const watchLaterUrls = (0, import_react.useMemo)(() => new Set(watchLaterItems.map((i) => i.pageUrl)), [watchLaterItems]);
+	const handleToggleWatchLater = (0, import_react.useCallback)((item) => {
+		const id = makeSafeDocId("wl", item.pageUrl);
+		setWatchLaterItems((prev) => {
+			if (prev.some((x) => x.pageUrl === item.pageUrl || x.id === id)) {
+				const next = prev.filter((x) => x.pageUrl !== item.pageUrl && x.id !== id);
+				saveLocalWatchLater(next);
+				if (firebaseUser) deleteWatchLaterCloud(firebaseUser.uid, id);
+				return next;
+			}
+			const entry = {
+				id,
+				title: item.title,
+				subtitle: item.subtitle,
+				source: item.source,
+				kind: item.kind,
+				pageUrl: item.pageUrl,
+				posterUrl: item.posterUrl,
+				addedAtMs: Date.now()
+			};
+			const next = [entry, ...prev].slice(0, 60);
+			saveLocalWatchLater(next);
+			if (firebaseUser) upsertWatchLaterCloud(firebaseUser.uid, entry).catch(() => {});
+			return next;
+		});
+	}, [firebaseUser]);
+	const handleRemoveWatchLater = (0, import_react.useCallback)((id) => {
+		setWatchLaterItems((prev) => {
+			const next = prev.filter((x) => x.id !== id);
+			saveLocalWatchLater(next);
+			return next;
+		});
+		if (firebaseUser) deleteWatchLaterCloud(firebaseUser.uid, id);
+	}, [firebaseUser]);
+	const handleProgressUpdate = (0, import_react.useCallback)((meta) => {
+		setResumeItems(saveResumeProgress(meta));
+	}, []);
+	const handleResumeItem = (0, import_react.useCallback)((item) => {
+		handlePlayFromHistoryOrFriend(item.pageUrl, item.title, item.source, item.posterUrl, item.currentTime);
+	}, []);
+	const handleDismissResume = (0, import_react.useCallback)((key) => {
+		setResumeItems(removeResumeItem(key));
+	}, []);
+	const handleNowWatchingChange = (0, import_react.useCallback)((entry) => {
+		const prev = lastNowWatchingRef.current;
+		if (!prev && !entry || Boolean(prev && entry && prev.title === entry.title && prev.pageUrl === entry.pageUrl && prev.isPlaying === entry.isPlaying)) return;
+		lastNowWatchingRef.current = entry;
+		if (!firebaseUser) return;
+		if (!entry) updateNowWatchingCloud(firebaseUser.uid, {
+			title: prev?.title || "Idle",
+			source: prev?.source || "horizon",
+			pageUrl: prev?.pageUrl || "",
+			posterUrl: prev?.posterUrl,
+			isPlaying: false
+		});
+		else updateNowWatchingCloud(firebaseUser.uid, entry);
+	}, [firebaseUser]);
+	const handleSavePrediction = (0, import_react.useCallback)((match, homeScore, awayScore, goalScorers) => {
+		const matchDocId = makeSafeDocId("m", match.id);
+		const cleanScorers = sanitizeGoalScorers(goalScorers);
+		const localEntry = {
+			matchId: matchDocId,
+			rawMatchId: match.id.slice(0, 64),
+			ownerId: firebaseUser?.uid || "local",
+			ownerUsername: profile?.username || "you",
+			homeTeam: match.homeTeam,
+			awayTeam: match.awayTeam,
+			competition: match.competition,
+			homeScore: Math.max(0, Math.min(30, Math.round(homeScore))),
+			awayScore: Math.max(0, Math.min(30, Math.round(awayScore))),
+			goalScorers: cleanScorers.length > 0 ? cleanScorers : void 0,
+			startTime: match.startTime,
+			updatedAtMs: Date.now()
+		};
+		setPredictions((prev) => {
+			const next = {
+				...prev,
+				[matchDocId]: localEntry
+			};
+			saveLocalPredictions(next);
+			return next;
+		});
+		if (firebaseUser && profile) savePredictionCloud(profile, match, homeScore, awayScore, cleanScorers).catch(() => {});
+	}, [firebaseUser, profile]);
+	const handleExpandMiniPlayer = (liveTime) => {
+		if (!miniPlayer) return;
+		const current = miniPlayer;
+		const targetTime = typeof liveTime === "number" && liveTime > 1 ? liveTime : current.startTime;
+		setMiniPlayer(null);
+		if (current.source === "extractor" || current.source === "rust" || !current.pageUrl) {
+			setSection("extractor");
+			setActiveVideo(current.video);
+			setInitialResumeTime(targetTime);
+			return;
+		}
+		handlePlayFromHistoryOrFriend(current.pageUrl, current.title || current.video.title, current.source, current.posterUrl || current.video.posterUrl, targetTime);
 	};
 	if (asyncBoundaryError) throw asyncBoundaryError;
 	if (watchParams) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WatchReceiver, {
@@ -108052,17 +113961,17 @@ function App() {
 		}
 	];
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "min-h-screen bg-[var(--sv-bg)] text-[var(--sv-text)] transition-colors duration-200",
+		className: "min-h-screen text-[var(--sv-text)] transition-colors duration-200",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-				className: "sticky top-0 z-30 border-b border-[var(--sv-border)] bg-[var(--sv-bg)]/95 px-4 py-3 backdrop-blur-sm sm:px-6",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
+				className: "sv-glass sticky top-0 z-30 border-b border-[var(--sv-border)]/70 px-4 py-2.5 sm:px-6",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "mx-auto flex max-w-6xl items-center justify-between gap-3",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex min-w-0 items-center gap-2.5",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrandLogo, {
-								size: 32,
+								size: 30,
 								className: "shrink-0"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "font-display text-lg font-bold tracking-tight whitespace-nowrap text-[var(--sv-text)]",
@@ -108071,24 +113980,20 @@ function App() {
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
 							"aria-label": "Primary sections",
-							className: "hidden items-center gap-1 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-1 md:flex",
+							className: "hidden items-center gap-1 rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/60 p-1 backdrop-blur-md md:flex",
 							children: navItems.map((tab) => {
 								const Icon = tab.icon;
 								const active = section === tab.id;
 								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									onClick: () => setSection(tab.id),
-									className: `inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${active ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "text-[var(--sv-muted)] hover:text-[var(--sv-text)]"}`,
+									className: `inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition active:scale-[0.97] ${active ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)]/70 hover:text-[var(--sv-text)]"}`,
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "h-3.5 w-3.5" }),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: tab.label }),
-										typeof tab.badge === "number" && tab.badge > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-											className: `font-mono text-[10px] tabular-nums ${active ? "opacity-85" : "text-[var(--sv-muted)]"}`,
-											children: [
-												"(",
-												tab.badge,
-												")"
-											]
+										typeof tab.badge === "number" && tab.badge > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: `inline-flex min-w-[16px] items-center justify-center rounded-full px-1 font-mono text-[10px] leading-4 font-semibold tabular-nums ${tab.id === "friends" ? active ? "bg-black/25 text-current" : "bg-rose-500 text-white" : active ? "bg-black/20 text-current" : "bg-[var(--sv-surface)] text-[var(--sv-muted)]"}`,
+											children: tab.badge > 99 ? "99+" : tab.badge
 										})
 									]
 								}, tab.id);
@@ -108119,7 +114024,7 @@ function App() {
 										if (profile && !needsUsernameSetup) setSection("friends");
 										else setAuthModalOpen(true);
 									},
-									className: "inline-flex items-center gap-1.5 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2.5 py-2 text-xs font-medium whitespace-nowrap text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] sm:px-3",
+									className: "inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/80 px-2.5 py-2 text-xs font-medium whitespace-nowrap text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97] sm:px-3",
 									title: profile ? `Signed in as @${profile.username}` : "Sign in with username & password",
 									children: [profile ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserAvatar, {
 										src: profile.avatarData,
@@ -108133,7 +114038,7 @@ function App() {
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									onClick: () => setSupportOpen(true),
-									className: "inline-flex items-center gap-1.5 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2.5 py-2 text-xs font-medium whitespace-nowrap text-[var(--sv-text)] transition hover:border-rose-500/50 sm:px-3",
+									className: "inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/80 px-2.5 py-2 text-xs font-medium whitespace-nowrap text-[var(--sv-text)] transition hover:border-rose-500/50 active:scale-[0.97] sm:px-3",
 									title: "Support StreamVault",
 									"aria-label": "Open support QR",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Heart, { className: "h-3.5 w-3.5 text-rose-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -108144,7 +114049,7 @@ function App() {
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									onClick: () => setSettingsOpen(true),
-									className: "inline-flex items-center gap-1.5 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2.5 py-2 text-xs font-medium whitespace-nowrap text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] sm:px-3",
+									className: "inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/80 px-2.5 py-2 text-xs font-medium whitespace-nowrap text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97] sm:px-3",
 									title: "Themes, banner art & interface settings",
 									"aria-label": "Open settings",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings$1, { className: "h-3.5 w-3.5 text-[var(--sv-muted)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -108155,444 +114060,625 @@ function App() {
 								section === "extractor" && activeVideo && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
 									onClick: () => openCastForVideo(activeVideo, videoElement),
-									className: "inline-flex items-center gap-1.5 rounded-lg bg-[var(--sv-accent)] px-3 py-2 text-xs font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] sm:px-3.5",
+									className: "inline-flex items-center gap-1.5 rounded-xl bg-[var(--sv-accent)] px-3 py-2 text-xs font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97] sm:px-3.5",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tv, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Cast" })]
 								})
 							]
 						})
 					]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
-					"aria-label": "Mobile sections",
-					className: "mx-auto mt-2.5 grid max-w-6xl grid-cols-4 gap-1 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-1 md:hidden",
-					children: navItems.map((tab) => {
-						const Icon = tab.icon;
-						const active = section === tab.id;
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => setSection(tab.id),
-							className: `flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold whitespace-nowrap transition ${active ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "text-[var(--sv-muted)] hover:text-[var(--sv-text)]"}`,
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "h-3.5 w-3.5 shrink-0" }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: tab.label }),
-								tab.id === "friends" && typeof tab.badge === "number" && tab.badge > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "inline-flex min-w-[15px] items-center justify-center rounded-full bg-rose-500 px-1 font-mono text-[9px] font-bold leading-4 text-white tabular-nums",
-									children: tab.badge > 9 ? "9+" : tab.badge
-								})
-							]
-						}, tab.id);
-					})
-				})]
+				})
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
-				className: "mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8",
-				children: [
-					section === "browse" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowseSection, {
-						useRelay: effectiveUseRelay,
-						theaterGlow: settings.theaterGlow,
-						defaultPlaybackRate: settings.defaultPlaybackRate,
-						onToggleRelay: handleToggleRelay,
-						onRelaySessionBind: handleRelaySessionBind,
-						onRelaySessionEnd: handleRelaySessionEnd,
-						onOpenCast: openCastForVideo,
-						onVideoElementReady: setVideoElement,
-						onRecordHistory: recordWatchedItem,
-						onOpenInExtractor: (url) => void inspectUrl(url),
-						onOpenHistory: () => setSection("history"),
-						onShareMovieToChat: (title, url) => {
-							setPendingShareMovie({
-								title,
-								url
-							});
-							setSection("friends");
-						},
-						favoriteTeams,
-						onToggleFavoriteTeam: handleToggleFavoriteTeam,
-						favoriteLeagues,
-						onToggleFavoriteLeague: handleToggleFavoriteLeague,
-						favoritePlayers,
-						onToggleFavoritePlayer: handleToggleFavoritePlayer,
-						rustPreferences,
-						onUpdateRustPreferences: handleUpdateRustPreferences,
-						browserPermission,
-						onRequestBrowserPermission: handleRequestBrowserPermission,
-						onSendTestNotification: handleSendTestNotification,
-						externalPlayRequest: browsePlayRequest,
-						onConsumeExternalPlayRequest: () => setBrowsePlayRequest(null),
-						externalRustMatchRequest,
-						onConsumeExternalRustMatchRequest: () => setExternalRustMatchRequest(null)
-					}),
-					section === "extractor" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-							className: "relative overflow-hidden rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-5 sm:p-6",
-							children: [activeBanner.imageUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-								src: activeBanner.imageUrl,
-								alt: "",
-								"aria-hidden": "true",
-								className: "pointer-events-none absolute inset-y-0 right-0 h-full w-48 object-cover opacity-20 sm:w-72 sm:opacity-25"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								"aria-hidden": "true",
-								className: "pointer-events-none absolute inset-0",
-								style: { background: "linear-gradient(90deg, var(--sv-surface) 0%, var(--sv-surface) 62%, transparent 100%)" }
-							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "relative z-10",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "max-w-2xl",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex items-center justify-between gap-3",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-												className: "font-display text-xl font-bold tracking-tight text-[var(--sv-text)] sm:text-2xl",
-												children: "Paste a link to get started"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												onClick: () => setHelpOpen((open) => !open),
-												"aria-expanded": helpOpen,
-												"aria-label": helpOpen ? "Hide help" : "Show help",
-												className: "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-muted)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)]",
-												title: "How StreamVault works",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleQuestionMark, { className: "h-4 w-4" })
-											})]
-										})
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-										onSubmit: handleSubmit,
-										className: "mt-5 flex flex-col gap-2.5 sm:flex-row",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "relative flex-1",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link2, { className: "pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--sv-muted)]" }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-													type: "text",
-													inputMode: "url",
-													autoCapitalize: "none",
-													autoCorrect: "off",
-													spellCheck: false,
-													value: urlInput,
-													onChange: (e) => setUrlInput(e.target.value),
-													placeholder: "Paste any video, movie, or stream link (https://...)",
-													"aria-label": "Media or webpage link",
-													className: "w-full rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] py-3 pr-24 pl-10 font-mono text-sm text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-1",
-													children: [urlInput && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-														type: "button",
-														onClick: () => setUrlInput(""),
-														className: "rounded p-1.5 text-[var(--sv-muted)] hover:bg-[var(--sv-surface-2)] hover:text-[var(--sv-text)]",
-														"aria-label": "Clear link",
-														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3.5 w-3.5" })
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-														type: "button",
-														onClick: handlePasteClipboard,
-														className: "inline-flex items-center gap-1 rounded border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2.5 py-1 text-xs font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]",
-														title: "Paste link from clipboard",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardPaste, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Paste" })]
-													})]
-												})
-											]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "submit",
-											disabled: loading,
-											className: "inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--sv-accent)] px-5 py-3 text-sm font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] disabled:opacity-60",
-											children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-4 w-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Inspecting…" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Fetch Media" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "h-4 w-4" })] })
-										})]
-									}),
-									helpOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "mt-4 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] p-3.5 text-xs leading-relaxed text-[var(--sv-muted)]",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
+				className: "mx-auto max-w-6xl space-y-5 px-4 pt-5 pb-24 sm:px-6 sm:pt-7 md:pb-10",
+				children: activeWatchPartyRoomId && profile && !needsUsernameSetup ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WatchPartyView, {
+					roomId: activeWatchPartyRoomId,
+					profile,
+					acceptedFriendships,
+					useRelay: effectiveUseRelay,
+					theaterGlow: settings.theaterGlow,
+					defaultPlaybackRate: settings.defaultPlaybackRate,
+					onToggleRelay: handleToggleRelay,
+					onRelaySessionBind: handleRelaySessionBind,
+					onRelaySessionEnd: handleRelaySessionEnd,
+					onOpenCast: openCastForVideo,
+					onVideoElementReady: setVideoElement,
+					onLeave: () => setActiveWatchPartyRoomId(null)
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [invitedWatchRooms.length > 0 && section !== "friends" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "sv-glass flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--sv-accent)]/40 px-4 py-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "min-w-0",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "truncate text-xs font-semibold text-[var(--sv-text)]",
+							children: [
+								"Watch Party invite from",
+								" ",
+								invitedWatchRooms[0].hostDisplayName || invitedWatchRooms[0].hostUsername
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "truncate text-[11px] text-[var(--sv-muted)]",
+							children: invitedWatchRooms[0].title
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex shrink-0 items-center gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setActiveWatchPartyRoomId(invitedWatchRooms[0].id),
+							className: "rounded-xl bg-[var(--sv-accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]",
+							children: "Join Party"
+						}), invitedWatchRooms.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => setSection("friends"),
+							className: "rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/80 px-2.5 py-1.5 text-[11px] font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97]",
+							children: [
+								"+",
+								invitedWatchRooms.length - 1,
+								" more"
+							]
+						})]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "sv-fade-up space-y-5",
+					children: [
+						section === "browse" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowseSection, {
+							useRelay: effectiveUseRelay,
+							theaterGlow: settings.theaterGlow,
+							defaultPlaybackRate: settings.defaultPlaybackRate,
+							onToggleRelay: handleToggleRelay,
+							onRelaySessionBind: handleRelaySessionBind,
+							onRelaySessionEnd: handleRelaySessionEnd,
+							onOpenCast: openCastForVideo,
+							onVideoElementReady: setVideoElement,
+							onRecordHistory: recordWatchedItem,
+							onOpenInExtractor: (url) => void inspectUrl(url),
+							onOpenHistory: () => setSection("history"),
+							onShareMovieToChat: (title, url) => {
+								setPendingShareMovie({
+									title,
+									url
+								});
+								setSection("friends");
+							},
+							onStartWatchParty: (seed) => {
+								if (!firebaseUser || !profile || needsUsernameSetup) {
+									setAuthModalOpen(true);
+									return;
+								}
+								setWatchPartySeed(seed);
+							},
+							favoriteTeams,
+							onToggleFavoriteTeam: handleToggleFavoriteTeam,
+							favoriteLeagues,
+							onToggleFavoriteLeague: handleToggleFavoriteLeague,
+							favoritePlayers,
+							onToggleFavoritePlayer: handleToggleFavoritePlayer,
+							rustPreferences,
+							onUpdateRustPreferences: handleUpdateRustPreferences,
+							browserPermission,
+							onRequestBrowserPermission: handleRequestBrowserPermission,
+							onSendTestNotification: handleSendTestNotification,
+							externalPlayRequest: browsePlayRequest,
+							onConsumeExternalPlayRequest: () => setBrowsePlayRequest(null),
+							externalRustMatchRequest,
+							onConsumeExternalRustMatchRequest: () => setExternalRustMatchRequest(null),
+							resumeItems: visibleResumeItems,
+							onResumeItem: handleResumeItem,
+							onDismissResume: handleDismissResume,
+							watchLaterUrls,
+							onToggleWatchLater: handleToggleWatchLater,
+							onMinimizeToMini: (video, currentTime) => {
+								const nw = lastNowWatchingRef.current;
+								setMiniPlayer({
+									video,
+									startTime: currentTime,
+									pageUrl: nw?.pageUrl,
+									title: nw?.title || video.title,
+									source: nw?.source || "horizon",
+									posterUrl: nw?.posterUrl || video.posterUrl
+								});
+							},
+							onProgressUpdate: handleProgressUpdate,
+							initialResumeTime,
+							onNowWatchingChange: handleNowWatchingChange,
+							predictions,
+							friendPredictions,
+							onSavePrediction: handleSavePrediction,
+							history,
+							watchLaterTitles
+						}),
+						section === "extractor" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+									className: "sv-glass relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--sv-border)] p-5 sm:p-6 lg:col-span-7",
+									children: [activeBanner.imageUrl && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+										src: activeBanner.imageUrl,
+										alt: "",
+										"aria-hidden": "true",
+										className: "pointer-events-none absolute inset-y-0 right-0 h-full w-48 object-cover opacity-20 sm:w-64 sm:opacity-25"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										"aria-hidden": "true",
+										className: "pointer-events-none absolute inset-0",
+										style: { background: "linear-gradient(90deg, var(--sv-surface) 0%, var(--sv-surface) 58%, transparent 100%)" }
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "relative z-10",
 										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "font-semibold text-[var(--sv-text)]",
-												children: "How it works"
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center justify-between gap-3",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+													className: "font-display text-xl font-bold tracking-tight text-[var(--sv-text)] sm:text-2xl",
+													children: "Link Extractor"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													className: "mt-0.5 text-xs text-[var(--sv-muted)]",
+													children: "Pull clean streams & media from any URL"
+												})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													onClick: () => setHelpOpen((open) => !open),
+													"aria-expanded": helpOpen,
+													"aria-label": helpOpen ? "Hide help" : "Show help",
+													className: "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 text-[var(--sv-muted)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)] active:scale-[0.97]",
+													title: "How StreamVault works",
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleQuestionMark, { className: "h-4 w-4" })
+												})]
 											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "mt-1",
-												children: "Paste a video page, embed, or direct stream URL, then tap Fetch Media. StreamVault scans the page for playable video and related images."
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+												onSubmit: handleSubmit,
+												className: "mt-4 flex flex-col gap-2.5 sm:flex-row",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "relative flex-1",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link2, { className: "pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--sv-muted)]" }),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+															type: "text",
+															inputMode: "url",
+															autoCapitalize: "none",
+															autoCorrect: "off",
+															spellCheck: false,
+															value: urlInput,
+															onChange: (e) => setUrlInput(e.target.value),
+															placeholder: "Paste any video or stream link (https://…)",
+															"aria-label": "Media or webpage link",
+															className: "w-full rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/90 py-3 pr-24 pl-10 font-mono text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none sm:text-sm"
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-1",
+															children: [urlInput && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+																type: "button",
+																onClick: () => setUrlInput(""),
+																className: "rounded-lg p-1.5 text-[var(--sv-muted)] hover:bg-[var(--sv-surface-2)] hover:text-[var(--sv-text)]",
+																"aria-label": "Clear link",
+																children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3.5 w-3.5" })
+															}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+																type: "button",
+																onClick: handlePasteClipboard,
+																className: "inline-flex items-center gap-1 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2.5 py-1 text-xs font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97]",
+																title: "Paste link from clipboard",
+																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClipboardPaste, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Paste" })]
+															})]
+														})
+													]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "submit",
+													disabled: loading,
+													className: "inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--sv-accent)] px-5 py-3 text-sm font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97] disabled:opacity-60",
+													children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-4 w-4 animate-spin" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Scanning…" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Fetch" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "h-4 w-4" })] })
+												})]
 											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-												className: "mt-2",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "font-semibold text-[var(--sv-text)]",
-													children: "Formats:"
-												}), " MP4, WebM, and HLS may be detected. Some sites restrict playback with DRM, sign-in, or other protections."]
+											helpOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "sv-msg-in mt-3 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/85 px-4 py-3 text-xs leading-relaxed text-[var(--sv-muted)]",
+												children: [
+													"Paste any video, embed, or stream link (MP4, WebM, HLS) and tap",
+													" ",
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "font-semibold text-[var(--sv-text)]",
+														children: "Fetch"
+													}),
+													". Then hit",
+													" ",
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "font-semibold text-[var(--sv-text)]",
+														children: "Party"
+													}),
+													" to watch with friends or",
+													" ",
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "font-semibold text-[var(--sv-text)]",
+														children: "Cast"
+													}),
+													" to send it to a TV."
+												]
 											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-												className: "mt-2",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "font-semibold text-[var(--sv-text)]",
-													children: "TV:"
-												}), " Use Cast after a playable video is found to open the available casting options."]
+											settings.showSampleLinks && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "mt-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-[var(--sv-muted)]",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Try:" }), SAMPLE_LINKS.map((sample, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "inline-flex items-center gap-2.5",
+													children: [idx > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														"aria-hidden": "true",
+														children: "·"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														onClick: () => void inspectUrl(sample.url),
+														disabled: loading,
+														className: "font-medium text-[var(--sv-text)]/85 underline-offset-4 transition hover:text-[var(--sv-accent)] hover:underline disabled:opacity-50",
+														children: sample.label
+													})]
+												}, sample.url))]
+											}),
+											errorMessage && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "mt-3.5 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-red-400",
+												children: errorMessage
 											})
 										]
-									}),
-									settings.showSampleLinks && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[var(--sv-muted)]",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Examples:" }), SAMPLE_LINKS.map((sample, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-											className: "inline-flex items-center gap-3",
-											children: [idx > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												"aria-hidden": "true",
-												children: "·"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												onClick: () => void inspectUrl(sample.url),
-												disabled: loading,
-												className: "font-medium text-[var(--sv-text)]/85 underline-offset-4 transition hover:text-[var(--sv-accent)] hover:underline disabled:opacity-50",
-												children: sample.label
-											})]
-										}, sample.url))]
-									}),
-									errorMessage && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "mt-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-500",
-										children: errorMessage
-									})
-								]
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-							className: "rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-5 sm:p-6",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "mb-3 flex flex-wrap items-center justify-between gap-3",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-										className: "font-display text-base font-semibold text-[var(--sv-text)]",
-										children: "Live Links"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "mt-1 text-xs text-[var(--sv-muted)]",
-										children: "Inspect a live match page, embedded player, or direct HLS stream separately."
-									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-mono text-[11px] font-medium whitespace-nowrap text-[var(--sv-muted)]",
-										children: "HLS · MP4 · Embeds"
 									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-									onSubmit: handleLiveLinkSubmit,
-									className: "flex flex-col gap-2.5 sm:flex-row",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "text",
-										inputMode: "url",
-										autoCapitalize: "none",
-										autoCorrect: "off",
-										spellCheck: false,
-										value: liveLinkInput,
-										onChange: (e) => setLiveLinkInput(e.target.value),
-										placeholder: "Paste a live stream page, match link, or .m3u8 URL",
-										"aria-label": "Direct live stream URL",
-										className: "min-w-0 flex-1 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3.5 py-3 font-mono text-sm text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "submit",
-										disabled: liveLinkLoading,
-										className: "inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--sv-accent)] bg-[var(--sv-accent)] px-5 py-3 text-sm font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] disabled:opacity-60",
-										children: liveLinkLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-4 w-4 animate-spin" }), " Checking…"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: ["Fetch Live Link ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "h-4 w-4" })] })
-									})]
-								}),
-								liveLinkError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									role: "alert",
-									className: "mt-3 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-400",
-									children: liveLinkError
-								}),
-								liveVideo && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "mt-5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "mb-2.5 flex flex-wrap items-center justify-between gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "flex min-w-0 flex-wrap items-center gap-2",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "truncate text-xs font-medium text-[var(--sv-text)]",
-												children: liveResult?.pageTitle || liveVideo.title
-											}), liveResult && liveResult.videos.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "flex flex-wrap items-center gap-1.5",
-												children: liveResult.videos.slice(0, 6).map((vid, idx) => {
-													const selected = vid.id === liveVideo.id;
-													return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-														type: "button",
-														onClick: () => setLiveVideo(vid),
-														className: `rounded-md border px-2 py-1 font-mono text-[11px] font-semibold whitespace-nowrap transition ${selected ? "border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-muted)] hover:text-[var(--sv-text)]"}`,
-														children: [
-															"Stream ",
-															idx + 1,
-															" · ",
-															vid.format.toUpperCase()
-														]
-													}, vid.id);
-												})
-											})]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => {
-												setLiveVideo(null);
-												setLiveResult(null);
-											},
-											className: "shrink-0 rounded-md border border-[var(--sv-border)] px-2.5 py-1 text-xs whitespace-nowrap text-[var(--sv-muted)] hover:text-[var(--sv-text)]",
-											children: "Close live player"
-										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VideoTheater, {
-										video: liveVideo,
-										useRelay: effectiveUseRelay,
-										theaterGlow: settings.theaterGlow,
-										defaultPlaybackRate: settings.defaultPlaybackRate,
-										onToggleRelay: handleToggleRelay,
-										onRelaySessionBind: handleRelaySessionBind,
-										onRelaySessionEnd: handleRelaySessionEnd,
-										onOpenCast: (el) => openCastForVideo(liveVideo, el),
-										onVideoElementReady: setVideoElement
-									})]
-								}),
-								liveResult && liveResult.embedCandidates.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "mt-4 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] p-3.5",
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+									className: "sv-glass flex flex-col justify-between rounded-2xl border border-[var(--sv-border)] p-5 sm:p-6 lg:col-span-5",
 									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-xs font-semibold text-[var(--sv-text)]",
-											children: "Detected Embedded Live Players"
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between gap-2",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+												className: "font-display text-lg font-bold tracking-tight text-[var(--sv-text)]",
+												children: "Live Links"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-mono text-[10px] font-semibold tracking-wider whitespace-nowrap text-[var(--sv-accent)] uppercase",
+												children: "HLS · MP4 · Embed"
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "mt-0.5 text-xs text-[var(--sv-muted)]",
+											children: "Direct match pages or live .m3u8 feeds"
+										})] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+											onSubmit: handleLiveLinkSubmit,
+											className: "mt-4 flex flex-col gap-2.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "text",
+												inputMode: "url",
+												autoCapitalize: "none",
+												autoCorrect: "off",
+												spellCheck: false,
+												value: liveLinkInput,
+												onChange: (e) => setLiveLinkInput(e.target.value),
+												placeholder: "Live stream page or .m3u8 URL",
+												"aria-label": "Direct live stream URL",
+												className: "w-full rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/90 px-3.5 py-3 font-mono text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none sm:text-sm"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "submit",
+												disabled: liveLinkLoading,
+												className: "inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--sv-accent)]/50 bg-[var(--sv-accent-soft)] px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-[var(--sv-text)] transition hover:bg-[var(--sv-accent)] hover:text-[var(--sv-accent-fg)] active:scale-[0.97] disabled:opacity-60",
+												children: liveLinkLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-4 w-4 animate-spin" }), " Checking…"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Open Live Stream" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "h-4 w-4" })] })
+											})]
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "mt-0.5 text-[11px] text-[var(--sv-muted)]",
-											children: "Tap any clean embed host below to inspect deeper if the main stream failed or expired."
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "mt-2.5 flex flex-wrap gap-2",
-											children: liveResult.embedCandidates.slice(0, 6).map((embedUrl) => {
-												let hostLabel = embedUrl;
-												try {
-													hostLabel = new URL(embedUrl).hostname;
-												} catch {}
+										liveLinkError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											role: "alert",
+											className: "mt-3 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-400",
+											children: liveLinkError
+										})
+									]
+								})]
+							}),
+							liveVideo && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+								className: "sv-glass rounded-2xl border border-[var(--sv-border)] p-4 sm:p-5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "mb-3 flex flex-wrap items-center justify-between gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex min-w-0 flex-wrap items-center gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "truncate font-display text-sm font-semibold text-[var(--sv-text)]",
+											children: liveResult?.pageTitle || liveVideo.title
+										}), liveResult && liveResult.videos.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "flex flex-wrap items-center gap-1.5",
+											children: liveResult.videos.slice(0, 6).map((vid, idx) => {
+												const selected = vid.id === liveVideo.id;
 												return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 													type: "button",
-													onClick: () => void inspectLiveUrl(embedUrl),
-													className: "max-w-xs truncate rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] px-3 py-1.5 font-mono text-xs text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]",
-													title: embedUrl,
-													children: ["Inspect ", hostLabel]
-												}, embedUrl);
+													onClick: () => setLiveVideo(vid),
+													className: `rounded-lg border px-2.5 py-1 font-mono text-[11px] font-semibold whitespace-nowrap transition active:scale-[0.97] ${selected ? "border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "border-[var(--sv-border)] bg-[var(--sv-bg)]/80 text-[var(--sv-muted)] hover:text-[var(--sv-text)]"}`,
+													children: [
+														"Stream ",
+														idx + 1,
+														" · ",
+														vid.format.toUpperCase()
+													]
+												}, vid.id);
 											})
-										})
-									]
-								})
-							]
-						}),
-						loading && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "space-y-4",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-16 animate-pulse rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "aspect-video animate-pulse rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]" })]
-						}),
-						!loading && result && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-								className: "flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] px-5 py-4",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "min-w-0 flex-1",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "truncate font-display text-base font-semibold text-[var(--sv-text)]",
-										children: result.pageTitle
-									}), result.description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "mt-0.5 line-clamp-1 text-xs text-[var(--sv-muted)]",
-										children: result.description
-									})]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-[var(--sv-muted)] tabular-nums",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-											className: "text-[var(--sv-accent)]",
-											children: [result.videos.length, " videos"]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "·" }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [result.images.length, " images"] }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "·" }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-											className: "text-emerald-500",
-											children: [result.blockedAdsCount, " ad/tracker URLs stripped"]
-										})
-									]
-								})]
-							}),
-							activeVideo && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VideoTheater, {
-								video: activeVideo,
-								useRelay: effectiveUseRelay,
-								theaterGlow: settings.theaterGlow,
-								defaultPlaybackRate: settings.defaultPlaybackRate,
-								onToggleRelay: handleToggleRelay,
-								onRelaySessionBind: handleRelaySessionBind,
-								onRelaySessionEnd: handleRelaySessionEnd,
-								onOpenCast: (el) => openCastForVideo(activeVideo, el),
-								onVideoElementReady: setVideoElement
-							}),
-							result.embedCandidates.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-								className: "rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-4",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									className: "font-display text-sm font-semibold text-[var(--sv-text)]",
-									children: "Detected Embedded Player Sources"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-xs text-[var(--sv-muted)]",
-									children: "Click any clean sub-link below to scan deeper without loading page ads."
-								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "mt-3 flex flex-wrap gap-2",
-									children: result.embedCandidates.map((embedUrl) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
-										onClick: () => void inspectUrl(embedUrl),
-										className: "max-w-xs truncate rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3 py-1.5 font-mono text-xs text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]",
-										title: embedUrl,
-										children: ["Inspect ", new URL(embedUrl).hostname]
-									}, embedUrl))
+										onClick: () => {
+											setLiveVideo(null);
+											setLiveResult(null);
+										},
+										className: "shrink-0 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/70 px-3 py-1.5 text-xs font-medium whitespace-nowrap text-[var(--sv-muted)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-text)] active:scale-[0.97]",
+										children: "Close"
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VideoTheater, {
+									video: liveVideo,
+									useRelay: effectiveUseRelay,
+									theaterGlow: settings.theaterGlow,
+									defaultPlaybackRate: settings.defaultPlaybackRate,
+									initialTime: initialResumeTime,
+									onToggleRelay: handleToggleRelay,
+									onRelaySessionBind: handleRelaySessionBind,
+									onRelaySessionEnd: handleRelaySessionEnd,
+									onOpenCast: (el) => openCastForVideo(liveVideo, el),
+									onVideoElementReady: setVideoElement,
+									onMinimizeToMini: (curTime) => {
+										setMiniPlayer({
+											video: liveVideo,
+											startTime: curTime,
+											pageUrl: liveResult?.finalUrl,
+											title: liveResult?.pageTitle || liveVideo.title,
+											source: "extractor",
+											posterUrl: liveVideo.posterUrl
+										});
+										setLiveVideo(null);
+									},
+									onOpenWatchParty: () => {
+										if (!firebaseUser || !profile || needsUsernameSetup) {
+											setAuthModalOpen(true);
+											return;
+										}
+										setWatchPartySeed({
+											title: liveResult?.pageTitle || liveVideo.title || "Live Watch Party",
+											streamUrl: liveVideo.url,
+											pageUrl: liveResult?.finalUrl || void 0,
+											posterUrl: liveVideo.posterUrl,
+											source: "extractor",
+											playbackKind: "video",
+											format: liveVideo.format === "mp4" || liveVideo.format === "webm" ? liveVideo.format : "hls"
+										});
+									}
 								})]
 							}),
-							result.videos.length > 0 || result.images.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MediaGallery, {
-								videos: result.videos,
-								images: result.images,
-								activeVideoId: activeVideo?.id || null,
-								filter,
-								onFilterChange: setFilter,
-								onSelectVideo: (vid) => {
-									setActiveVideo(vid);
-									window.scrollTo({
-										top: 0,
-										behavior: "smooth"
-									});
-								},
-								onCastVideo: (vid) => openCastForVideo(vid)
-							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-								className: "rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] px-6 py-10 text-center",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "text-sm font-medium text-[var(--sv-text)]",
-									children: "No playable media streams or images were exposed in the page markup."
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "mt-1 text-xs text-[var(--sv-muted)]",
-									children: "Some websites gate video behind interactive CAPTCHA challenges, login sessions, or DRM encryption. If an embedded player link appeared above, click it to scan deeper."
+							liveResult && liveResult.embedCandidates.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+								className: "sv-glass rounded-2xl border border-[var(--sv-border)] p-4",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center justify-between gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-xs font-semibold text-[var(--sv-text)]",
+										children: "Embedded Hosts"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[11px] text-[var(--sv-muted)]",
+										children: "Tap to inspect deeper"
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "mt-2.5 flex flex-wrap gap-2",
+									children: liveResult.embedCandidates.slice(0, 6).map((embedUrl) => {
+										let hostLabel = embedUrl;
+										try {
+											hostLabel = new URL(embedUrl).hostname;
+										} catch {}
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => void inspectLiveUrl(embedUrl),
+											className: "max-w-xs truncate rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 px-3 py-1.5 font-mono text-xs text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97]",
+											title: embedUrl,
+											children: hostLabel
+										}, embedUrl);
+									})
 								})]
+							}),
+							loading && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-4",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-16 animate-pulse rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/80" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "aspect-video animate-pulse rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/80" })]
+							}),
+							!loading && result && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+									className: "sv-glass flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--sv-border)] px-5 py-4",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "min-w-0 flex-1",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "truncate font-display text-base font-semibold text-[var(--sv-text)]",
+											children: result.pageTitle
+										}), result.description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+											className: "mt-0.5 line-clamp-1 text-xs text-[var(--sv-muted)]",
+											children: result.description
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-[var(--sv-muted)] tabular-nums",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "text-[var(--sv-accent)]",
+												children: [
+													result.videos.length,
+													" video",
+													result.videos.length === 1 ? "" : "s"
+												]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "·" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [result.images.length, " img"] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "·" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "text-emerald-400",
+												children: [result.blockedAdsCount, " blocked"]
+											})
+										]
+									})]
+								}),
+								activeVideo && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VideoTheater, {
+									video: activeVideo,
+									useRelay: effectiveUseRelay,
+									theaterGlow: settings.theaterGlow,
+									defaultPlaybackRate: settings.defaultPlaybackRate,
+									onToggleRelay: handleToggleRelay,
+									onRelaySessionBind: handleRelaySessionBind,
+									onRelaySessionEnd: handleRelaySessionEnd,
+									onOpenCast: (el) => openCastForVideo(activeVideo, el),
+									onVideoElementReady: setVideoElement,
+									initialTime: initialResumeTime,
+									onMinimizeToMini: (curTime) => {
+										setMiniPlayer({
+											video: activeVideo,
+											startTime: curTime,
+											pageUrl: result.finalUrl,
+											title: result.pageTitle || activeVideo.title,
+											source: "extractor",
+											posterUrl: activeVideo.posterUrl
+										});
+										setActiveVideo(null);
+									},
+									onProgressUpdate: (curTime, dur) => {
+										handleProgressUpdate({
+											key: result.finalUrl || activeVideo.url,
+											title: result.pageTitle || activeVideo.title,
+											pageUrl: result.finalUrl || activeVideo.url,
+											streamUrl: activeVideo.url,
+											posterUrl: activeVideo.posterUrl,
+											source: "extractor",
+											currentTime: curTime,
+											duration: dur
+										});
+									},
+									onOpenWatchParty: () => {
+										if (!firebaseUser || !profile || needsUsernameSetup) {
+											setAuthModalOpen(true);
+											return;
+										}
+										setWatchPartySeed({
+											title: result.pageTitle || activeVideo.title || "Watch Party",
+											streamUrl: activeVideo.url,
+											pageUrl: result.finalUrl || void 0,
+											posterUrl: activeVideo.posterUrl,
+											source: "extractor",
+											playbackKind: "video",
+											format: activeVideo.format === "mp4" || activeVideo.format === "webm" ? activeVideo.format : "hls"
+										});
+									}
+								}),
+								result.embedCandidates.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+									className: "rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-4",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+										className: "font-display text-sm font-semibold text-[var(--sv-text)]",
+										children: "Detected Embedded Player Sources"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-xs text-[var(--sv-muted)]",
+										children: "Click any clean sub-link below to scan deeper without loading page ads."
+									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "mt-3 flex flex-wrap gap-2",
+										children: result.embedCandidates.map((embedUrl) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => void inspectUrl(embedUrl),
+											className: "max-w-xs truncate rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3 py-1.5 font-mono text-xs text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]",
+											title: embedUrl,
+											children: ["Inspect ", new URL(embedUrl).hostname]
+										}, embedUrl))
+									})]
+								}),
+								result.videos.length > 0 || result.images.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MediaGallery, {
+									videos: result.videos,
+									images: result.images,
+									activeVideoId: activeVideo?.id || null,
+									filter,
+									onFilterChange: setFilter,
+									onSelectVideo: (vid) => {
+										setActiveVideo(vid);
+										window.scrollTo({
+											top: 0,
+											behavior: "smooth"
+										});
+									},
+									onCastVideo: (vid) => openCastForVideo(vid)
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+									className: "rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] px-6 py-10 text-center",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-sm font-medium text-[var(--sv-text)]",
+										children: "No playable media streams or images were exposed in the page markup."
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mt-1 text-xs text-[var(--sv-muted)]",
+										children: "Some websites gate video behind interactive CAPTCHA challenges, login sessions, or DRM encryption. If an embedded player link appeared above, click it to scan deeper."
+									})]
+								})
+							] })
+						] }),
+						section === "friends" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FriendsSection, {
+							firebaseUser,
+							authReady,
+							profile,
+							needsUsernameSetup,
+							onProfileChange: (next) => {
+								setProfile((prev) => next ? {
+									...next,
+									avatarData: "avatarData" in next ? next.avatarData : prev?.uid === next.uid ? prev.avatarData : void 0
+								} : null);
+								setNeedsUsernameSetup(false);
+							},
+							onWatchSharedMovie: (url, title, source, posterUrl) => handlePlayFromHistoryOrFriend(url, title, source, posterUrl),
+							pendingShareMovie,
+							onClearPendingShareMovie: () => setPendingShareMovie(null),
+							initialFriendshipId: pendingFriendshipId,
+							onClearInitialFriendshipId: () => setPendingFriendshipId(null),
+							onActiveFriendshipChange: (fid) => {
+								activeChatFriendshipIdRef.current = fid;
+							},
+							invitedRooms: invitedWatchRooms,
+							onJoinWatchParty: (roomId) => {
+								if (!firebaseUser || !profile || needsUsernameSetup) {
+									setAuthModalOpen(true);
+									return;
+								}
+								setActiveWatchPartyRoomId(roomId);
+							},
+							history,
+							favoriteTeamsCount: favoriteTeams.length,
+							watchLaterItems,
+							onRemoveWatchLater: handleRemoveWatchLater,
+							onShareWatchLater: (title, url) => {
+								setPendingShareMovie({
+									title,
+									url
+								});
+							},
+							myPredictions: predictions,
+							onPreviewReviewPrank: () => {
+								if (!profile) return;
+								setActiveReviewPrank({
+									id: `preview_${Date.now()}`,
+									senderId: profile.uid,
+									senderUsername: profile.username,
+									recipientUid: profile.uid,
+									recipientUsername: profile.username,
+									prompt: "Preview: How's StreamVault looking?",
+									status: "pending",
+									createdAtMs: Date.now()
+								});
+							}
+						}),
+						section === "history" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(HistorySection, {
+							history,
+							isSignedIn: Boolean(firebaseUser && profile),
+							onPlayEntry: (entry) => handlePlayFromHistoryOrFriend(entry.url, entry.pageTitle, entry.source, entry.thumbnailUrl),
+							onDeleteOne: (entry) => void handleDeleteOneHistory(entry),
+							onClearAll: () => void handleClearAllHistory(),
+							onShareMovie: (title, url) => {
+								setPendingShareMovie({
+									title,
+									url
+								});
+								setSection("friends");
+							},
+							onGoToBrowse: () => setSection("browse")
+						})
+					]
+				}, section)] })
+			}),
+			!activeWatchPartyRoomId && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
+				"aria-label": "Mobile sections",
+				className: "sv-mobile-dock sv-glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 grid grid-cols-4 gap-1 rounded-2xl border border-[var(--sv-border)] p-1.5 shadow-2xl shadow-black/40 md:hidden",
+				children: navItems.map((tab) => {
+					const Icon = tab.icon;
+					const active = section === tab.id;
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => setSection(tab.id),
+						className: `relative flex flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-2 text-[10px] font-semibold tracking-wide whitespace-nowrap transition active:scale-[0.95] ${active ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm" : "text-[var(--sv-muted)] hover:text-[var(--sv-text)]"}`,
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "h-4 w-4 shrink-0" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: tab.label }),
+							tab.id === "friends" && typeof tab.badge === "number" && tab.badge > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "absolute top-1 right-2.5 inline-flex min-w-[15px] items-center justify-center rounded-full bg-rose-500 px-1 font-mono text-[9px] font-bold leading-4 text-white tabular-nums",
+								children: tab.badge > 9 ? "9+" : tab.badge
 							})
-						] })
-					] }),
-					section === "friends" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FriendsSection, {
-						firebaseUser,
-						authReady,
-						profile,
-						needsUsernameSetup,
-						onProfileChange: (next) => {
-							setProfile((prev) => next ? {
-								...next,
-								avatarData: "avatarData" in next ? next.avatarData : prev?.uid === next.uid ? prev.avatarData : void 0
-							} : null);
-							setNeedsUsernameSetup(false);
-						},
-						onWatchSharedMovie: (url, title, source, posterUrl) => handlePlayFromHistoryOrFriend(url, title, source, posterUrl),
-						pendingShareMovie,
-						onClearPendingShareMovie: () => setPendingShareMovie(null),
-						initialFriendshipId: pendingFriendshipId,
-						onClearInitialFriendshipId: () => setPendingFriendshipId(null),
-						onActiveFriendshipChange: (fid) => {
-							activeChatFriendshipIdRef.current = fid;
-						}
-					}),
-					section === "history" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(HistorySection, {
-						history,
-						isSignedIn: Boolean(firebaseUser && profile),
-						onPlayEntry: (entry) => handlePlayFromHistoryOrFriend(entry.url, entry.pageTitle, entry.source, entry.thumbnailUrl),
-						onDeleteOne: (entry) => void handleDeleteOneHistory(entry),
-						onClearAll: () => void handleClearAllHistory(),
-						onShareMovie: (title, url) => {
-							setPendingShareMovie({
-								title,
-								url
-							});
-							setSection("friends");
-						},
-						onGoToBrowse: () => setSection("browse")
-					})
-				]
+						]
+					}, tab.id);
+				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AuthModal, {
 				isOpen: authModalOpen,
@@ -108681,6 +114767,28 @@ function App() {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppUpdateModal, {
 				update: showIntro ? null : pendingUpdate,
 				onClose: () => setPendingUpdate(null)
+			}),
+			profile && !needsUsernameSetup && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CreateWatchPartyModal, {
+				isOpen: Boolean(watchPartySeed),
+				onClose: () => setWatchPartySeed(null),
+				profile,
+				seed: watchPartySeed,
+				acceptedFriendships,
+				onRoomCreated: (room) => {
+					setWatchPartySeed(null);
+					setActiveWatchPartyRoomId(room.id);
+				}
+			}),
+			miniPlayer && !activeWatchPartyRoomId && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MiniPlayer, {
+				video: miniPlayer.video,
+				startTime: miniPlayer.startTime,
+				useRelay: effectiveUseRelay,
+				onExpand: handleExpandMiniPlayer,
+				onClose: () => setMiniPlayer(null)
+			}),
+			activeReviewPrank && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReviewPrankModal, {
+				prank: activeReviewPrank,
+				onClose: () => setActiveReviewPrank(null)
 			}),
 			showIntro && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NetflixIntro, { onComplete: () => setShowIntro(false) })
 		]

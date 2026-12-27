@@ -1,5 +1,6 @@
 {
   "name": "StreamVault",
   "description": "StreamVault (Vercel web + API backend with hybrid Android APK build).",
-  "requestFramePermissions": ["microphone"]
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

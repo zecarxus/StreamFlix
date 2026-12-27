@@ -7,6 +7,7 @@ import {
   Loader2,
   Maximize,
   Minimize,
+  Minimize2,
   Pause,
   PictureInPicture2,
   Play,
@@ -15,6 +16,7 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Tv,
+  Users,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -38,6 +40,23 @@ interface VideoTheaterProps {
   onRelaySessionEnd?: (videoUrl: string) => void;
   onOpenCast: (videoEl: HTMLVideoElement | null) => void;
   onVideoElementReady?: (videoEl: HTMLVideoElement | null) => void;
+  onOpenWatchParty?: () => void;
+  onMinimizeToMini?: (currentTime: number) => void;
+  initialTime?: number;
+  onProgressUpdate?: (currentTime: number, duration: number) => void;
+  partySync?: {
+    isPlaying: boolean;
+    playbackTime: number;
+    syncVersion: number;
+    canControl: boolean;
+  };
+  partySeekCommand?: { time: number; nonce: number } | null;
+  onPartyEvent?: (evt: {
+    isPlaying: boolean;
+    currentTime: number;
+    state: 'ready' | 'watching' | 'paused' | 'buffering';
+    force?: boolean;
+  }) => void;
 }
 
 interface HlsQualityOption {
@@ -75,6 +94,13 @@ export function VideoTheater({
   onRelaySessionEnd,
   onOpenCast,
   onVideoElementReady,
+  onOpenWatchParty,
+  onMinimizeToMini,
+  initialTime = 0,
+  onProgressUpdate,
+  partySync,
+  partySeekCommand,
+  onPartyEvent,
 }: VideoTheaterProps) {
   const safeDefaultRate =
     Number.isFinite(defaultPlaybackRate) && defaultPlaybackRate > 0 ? defaultPlaybackRate : 1;
@@ -126,6 +152,97 @@ export function VideoTheater({
   const nativeRelaySupported = hasNativeStreamRelay();
   const [nativeRelayUrl, setNativeRelayUrl] = useState<string | null>(null);
   const [nativeRelayFailed, setNativeRelayFailed] = useState(false);
+  const isRemoteSyncRef = useRef(false);
+  const lastAppliedSyncVersionRef = useRef<number>(0);
+  const appliedInitialTimeRef = useRef(false);
+  const lastProgressReportRef = useRef(0);
+  const [ambientRgb, setAmbientRgb] = useState<string | null>(null);
+  const ambientCanvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    appliedInitialTimeRef.current = false;
+  }, [video.url, initialTime]);
+
+  // Ambient Theater Glow 2.0: softly sample live frame color every 1.4s (CORS-safe fallback)
+  useEffect(() => {
+    if (!theaterGlow || !isPlaying || isStageFullscreen) {
+      return;
+    }
+    const sampleFrame = () => {
+      const el = videoRef.current;
+      if (!el || el.paused || el.readyState < 2) return;
+      try {
+        if (!ambientCanvasRef.current) {
+          const c = document.createElement('canvas');
+          c.width = 16;
+          c.height = 9;
+          ambientCanvasRef.current = c;
+        }
+        const ctx = ambientCanvasRef.current.getContext('2d', { willReadFrequently: true });
+        if (!ctx) return;
+        ctx.drawImage(el, 0, 0, 16, 9);
+        const data = ctx.getImageData(0, 0, 16, 9).data;
+        let r = 0;
+        let g = 0;
+        let b = 0;
+        let count = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          r += data[i];
+          g += data[i + 1];
+          b += data[i + 2];
+          count += 1;
+        }
+        if (count > 0) {
+          const avgR = Math.min(255, Math.round((r / count) * 1.15));
+          const avgG = Math.min(255, Math.round((g / count) * 1.15));
+          const avgB = Math.min(255, Math.round((b / count) * 1.15));
+          setAmbientRgb(`${avgR}, ${avgG}, ${avgB}`);
+        }
+      } catch {
+        // Cross-origin video taints canvas — fall back seamlessly to accent glow
+        setAmbientRgb(null);
+      }
+    };
+    const timer = window.setInterval(sampleFrame, 1400);
+    return () => window.clearInterval(timer);
+  }, [theaterGlow, isPlaying, isStageFullscreen]);
+
+  // Apply remote Watch Party playback commands without echoing them back
+  useEffect(() => {
+    if (!partySync) return;
+    if (partySync.syncVersion === lastAppliedSyncVersionRef.current) return;
+    lastAppliedSyncVersionRef.current = partySync.syncVersion;
+    const el = videoRef.current;
+    if (!el) return;
+
+    isRemoteSyncRef.current = true;
+    const drift = Math.abs(el.currentTime - partySync.playbackTime);
+    if (Number.isFinite(partySync.playbackTime) && drift > 2.2) {
+      el.currentTime = Math.max(0, partySync.playbackTime);
+      setCurrentTime(el.currentTime);
+    }
+    if (partySync.isPlaying && el.paused) {
+      el.play().catch(() => {});
+    } else if (!partySync.isPlaying && !el.paused) {
+      el.pause();
+    }
+    window.setTimeout(() => {
+      isRemoteSyncRef.current = false;
+    }, 350);
+  }, [partySync?.syncVersion, partySync?.isPlaying, partySync?.playbackTime]);
+
+  // One-shot Jump-to-Host or clickable chat timestamp seek
+  useEffect(() => {
+    if (!partySeekCommand) return;
+    const el = videoRef.current;
+    if (!el) return;
+    isRemoteSyncRef.current = true;
+    el.currentTime = Math.max(0, partySeekCommand.time);
+    setCurrentTime(el.currentTime);
+    window.setTimeout(() => {
+      isRemoteSyncRef.current = false;
+    }, 300);
+  }, [partySeekCommand?.nonce]);
 
   const isUsingNativeDirect = nativeRelaySupported && !useRelay && !autoFallbackUsed;
   const activeSourceUrl =
@@ -284,6 +401,7 @@ export function VideoTheater({
       const hls = new Hls({
         enableWorker: true,
         lowLatencyMode: false,
+        startPosition: initialTime > 1 ? initialTime : -1,
         maxBufferLength: 30,
         maxMaxBufferLength: 60,
         backBufferLength: 30,
@@ -1077,61 +1195,78 @@ export function VideoTheater({
       className={
         isStageFullscreen
           ? 'bg-black'
-          : 'overflow-hidden rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] transition-shadow'
+          : 'overflow-hidden rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/95 shadow-lg backdrop-blur-sm transition-shadow'
       }
-      style={!isStageFullscreen && theaterGlow ? { boxShadow: '0 0 30px var(--sv-accent-soft)' } : undefined}
+      style={
+        !isStageFullscreen && theaterGlow
+          ? {
+              boxShadow: ambientRgb
+                ? `0 0 42px -4px rgba(${ambientRgb}, 0.52), 0 0 90px -24px rgba(${ambientRgb}, 0.35)`
+                : '0 0 32px var(--sv-accent-soft)',
+              transition: 'box-shadow 900ms ease',
+            }
+          : undefined
+      }
       aria-label="Ad-free video player"
     >
       {/* Top Theater Header */}
-      <div className="flex flex-col gap-3 border-b border-[var(--sv-border)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2.5 border-b border-[var(--sv-border)]/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1">
           <h2 className="truncate font-display text-base font-semibold text-[var(--sv-text)] sm:text-lg">
             {video.title}
           </h2>
-          <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--sv-muted)]">
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-[var(--sv-muted)]">
             <span className="font-mono uppercase text-[var(--sv-accent)]">{video.format}</span>
             {video.qualityLabel && (
-              <span className="font-mono text-[var(--sv-text)]">{video.qualityLabel}</span>
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="font-mono text-[var(--sv-text)]/80">{video.qualityLabel}</span>
+              </>
             )}
-            <span className="inline-flex items-center gap-1 whitespace-nowrap text-emerald-500">
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-              <span>
-                {useRelay || autoFallbackUsed
-                  ? 'Ad-Free Server Relay'
-                  : isUsingNativeDirect
-                    ? 'Direct Device Stream'
-                    : 'Direct Clean Stream'}
-              </span>
-            </span>
+            {(useRelay || autoFallbackUsed) && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1 whitespace-nowrap text-emerald-400">
+                  <ShieldCheck className="h-3 w-3 shrink-0" />
+                  <span>Relay</span>
+                </span>
+              </>
+            )}
           </div>
         </div>
 
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              if (!useRelay && autoFallbackUsed) {
-                setAutoFallbackUsed(false);
-              }
-              onToggleRelay(video.url);
-            }}
-            className="rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3 py-1.5 text-xs font-medium whitespace-nowrap text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]"
-            title={
-              useRelay || autoFallbackUsed
-                ? 'Switch back to Direct mode'
-                : 'Switch to Server Relay (owner or 1-time code required)'
-            }
-          >
-            {useRelay || autoFallbackUsed ? 'Mode: Relay' : 'Mode: Direct'}
-          </button>
+        <div className="flex min-w-0 shrink-0 items-center gap-2">
+          {onMinimizeToMini && (
+            <button
+              type="button"
+              onClick={() => onMinimizeToMini(currentTime)}
+              className="inline-flex items-center justify-center rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] p-2 text-[var(--sv-muted)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)] active:scale-[0.97]"
+              title="Minimize to floating mini-player"
+              aria-label="Minimize to mini-player"
+            >
+              <Minimize2 className="h-3.5 w-3.5" />
+            </button>
+          )}
+
+          {onOpenWatchParty && (
+            <button
+              type="button"
+              onClick={onOpenWatchParty}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3 py-2 text-xs font-semibold whitespace-nowrap text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)] active:scale-[0.97]"
+              title="Watch together with friends"
+            >
+              <Users className="h-3.5 w-3.5 text-[var(--sv-accent)]" />
+              <span>Party</span>
+            </button>
+          )}
 
           <button
             type="button"
             onClick={() => onOpenCast(videoRef.current)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--sv-accent)] px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--sv-accent)] px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]"
           >
             <Tv className="h-3.5 w-3.5" />
-            <span>Cast to TV</span>
+            <span>Cast</span>
           </button>
         </div>
       </div>
@@ -1157,20 +1292,76 @@ export function VideoTheater({
           playsInline
           controls={isNativeVideoFullscreen}
           preload="metadata"
-          onPlay={() => setIsPlaying(true)}
-          onPlaying={() => {
+          onPlay={(e) => {
+            setIsPlaying(true);
+            if (onPartyEvent) {
+              onPartyEvent({
+                isPlaying: true,
+                currentTime: e.currentTarget.currentTime,
+                state: 'watching',
+                force: !isRemoteSyncRef.current,
+              });
+            }
+          }}
+          onPlaying={(e) => {
             setIsPlaying(true);
             setIsBuffering(false);
             setLoadError(null);
+            if (onPartyEvent) {
+              onPartyEvent({
+                isPlaying: true,
+                currentTime: e.currentTarget.currentTime,
+                state: 'watching',
+              });
+            }
           }}
-          onCanPlay={() => setIsBuffering(false)}
-          onWaiting={() => setIsBuffering(true)}
+          onCanPlay={(e) => {
+            setIsBuffering(false);
+            const d = e.currentTarget.duration || 0;
+            if (!appliedInitialTimeRef.current && initialTime > 1 && (!d || initialTime < d - 2)) {
+              appliedInitialTimeRef.current = true;
+              try {
+                e.currentTarget.currentTime = initialTime;
+                setCurrentTime(initialTime);
+              } catch {
+                // Ignore if stream blocks seeking
+              }
+            }
+          }}
+          onWaiting={(e) => {
+            setIsBuffering(true);
+            if (onPartyEvent) {
+              onPartyEvent({
+                isPlaying: !e.currentTarget.paused,
+                currentTime: e.currentTarget.currentTime,
+                state: 'buffering',
+              });
+            }
+          }}
           onStalled={() => {
             if (isPlaying) setIsBuffering(true);
           }}
-          onPause={() => {
+          onPause={(e) => {
             setIsPlaying(false);
             setIsBuffering(false);
+            if (onPartyEvent) {
+              onPartyEvent({
+                isPlaying: false,
+                currentTime: e.currentTarget.currentTime,
+                state: 'paused',
+                force: !isRemoteSyncRef.current,
+              });
+            }
+          }}
+          onSeeked={(e) => {
+            if (onPartyEvent && !isRemoteSyncRef.current) {
+              onPartyEvent({
+                isPlaying: !e.currentTarget.paused,
+                currentTime: e.currentTarget.currentTime,
+                state: e.currentTarget.paused ? 'paused' : 'watching',
+                force: true,
+              });
+            }
           }}
           onEnded={() => {
             setIsPlaying(false);
@@ -1180,10 +1371,39 @@ export function VideoTheater({
             setIsPlaying(false);
             setIsBuffering(false);
           }}
-          onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+          onTimeUpdate={(e) => {
+            const t = e.currentTarget.currentTime;
+            const d = e.currentTarget.duration || 0;
+            setCurrentTime(t);
+            if (onProgressUpdate) {
+              const now = Date.now();
+              if (now - lastProgressReportRef.current > 3000) {
+                lastProgressReportRef.current = now;
+                onProgressUpdate(t, d);
+              }
+            }
+            if (onPartyEvent) {
+              onPartyEvent({
+                isPlaying: !e.currentTarget.paused,
+                currentTime: t,
+                state: e.currentTarget.paused ? 'paused' : 'watching',
+              });
+            }
+          }}
           onLoadedMetadata={(e) => {
-            setDuration(e.currentTarget.duration || 0);
+            const d = e.currentTarget.duration || 0;
+            setDuration(d);
             e.currentTarget.playbackRate = safeDefaultRate;
+            if (!appliedInitialTimeRef.current && initialTime > 1 && (!d || initialTime < d - 2)) {
+              appliedInitialTimeRef.current = true;
+              try {
+                e.currentTarget.currentTime = initialTime;
+                setCurrentTime(initialTime);
+              } catch {
+                // Retry on canplay if seekable range is not ready yet
+                appliedInitialTimeRef.current = false;
+              }
+            }
           }}
           onDurationChange={(e) => setDuration(e.currentTarget.duration || 0)}
           onError={handleNativeError}

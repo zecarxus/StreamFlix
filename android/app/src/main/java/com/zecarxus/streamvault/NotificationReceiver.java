@@ -88,6 +88,7 @@ public class NotificationReceiver extends BroadcastReceiver {
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, resolvedChannel)
                 .setSmallIcon(R.drawable.ic_stat_streamvault)
+                .setColor(0xFFD9AE62)
                 .setContentTitle(title != null ? title : "StreamVault")
                 .setContentText(body != null ? body : "")
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(body != null ? body : ""))
@@ -96,6 +97,18 @@ public class NotificationReceiver extends BroadcastReceiver {
                         : NotificationCompat.PRIORITY_DEFAULT)
                 .setAutoCancel(true)
                 .setContentIntent(contentIntent);
+
+        try {
+            android.graphics.Bitmap large = android.graphics.BitmapFactory.decodeResource(
+                    context.getResources(),
+                    R.mipmap.ic_launcher
+            );
+            if (large != null) {
+                builder.setLargeIcon(large);
+            }
+        } catch (Throwable ignored) {
+            // Large icon is optional
+        }
 
         try {
             NotificationManagerCompat.from(context).notify(id, builder.build());

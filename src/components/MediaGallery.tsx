@@ -141,12 +141,12 @@ export function MediaGallery({
     <section className="space-y-6" aria-label="Extracted media results">
       {/* Filter + Search Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--sv-border)] pb-4">
-        <div className="inline-flex rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] p-1">
+        <div className="inline-flex rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/90 p-1">
           {(
             [
-              { id: 'all', label: `All Media (${videos.length + images.length})` },
-              { id: 'videos', label: `Videos (${videos.length})` },
-              { id: 'images', label: `Images (${images.length})` },
+              { id: 'all', label: 'All', count: videos.length + images.length },
+              { id: 'videos', label: 'Videos', count: videos.length },
+              { id: 'images', label: 'Images', count: images.length },
             ] as const
           ).map((tab) => {
             const active = filter === tab.id;
@@ -155,13 +155,14 @@ export function MediaGallery({
                 key={tab.id}
                 type="button"
                 onClick={() => onFilterChange(tab.id)}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition active:scale-[0.97] ${
                   active
-                    ? 'bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]'
+                    ? 'bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm'
                     : 'text-[var(--sv-muted)] hover:text-[var(--sv-text)]'
                 }`}
               >
-                {tab.label}
+                <span>{tab.label}</span>
+                <span className="font-mono text-[10px] opacity-80 tabular-nums">{tab.count}</span>
               </button>
             );
           })}
@@ -197,10 +198,10 @@ export function MediaGallery({
               return (
                 <div
                   key={vid.id}
-                  className={`flex flex-col justify-between gap-4 rounded-xl border p-4 transition ${
+                  className={`sv-poster-card flex flex-col justify-between gap-4 rounded-2xl border p-4 ${
                     isSelected
                       ? 'border-[var(--sv-accent)] bg-[var(--sv-surface-2)]'
-                      : 'border-[var(--sv-border)] bg-[var(--sv-surface)] hover:border-[var(--sv-muted)]'
+                      : 'border-[var(--sv-border)] bg-[var(--sv-surface)]/90 hover:border-[var(--sv-accent)]/60'
                   }`}
                 >
                   <div className="flex items-start gap-3">
@@ -309,7 +310,7 @@ export function MediaGallery({
             {filteredImages.map((img, idx) => (
               <div
                 key={img.id}
-                className="group overflow-hidden rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] transition hover:border-[var(--sv-accent)]"
+                className="sv-poster-card group overflow-hidden rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/90 hover:border-[var(--sv-accent)]/60"
               >
                 <button
                   type="button"

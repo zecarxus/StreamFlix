@@ -313,7 +313,26 @@ export function leagueMatchesSelectedIds(
   return competitionNameMatchesSelected(league.name, selectedIds);
 }
 
-const CLUB_NOISE_WORDS = new Set(['fc', 'cf', 'sc', 'ac', 'fk', 'cd', 'afc', 'club', 'de', 'la', 'the', 'sv', 'rb']);
+const CLUB_NOISE_WORDS = new Set([
+  'fc',
+  'cf',
+  'sc',
+  'ac',
+  'fk',
+  'cd',
+  'afc',
+  'club',
+  'de',
+  'la',
+  'the',
+  'sv',
+  'rb',
+  'ec',
+  'cr',
+  'ca',
+  'se',
+  'gr',
+]);
 
 function normalizeClubTokens(raw: string): string {
   return raw
@@ -335,15 +354,7 @@ export function doesFavoriteTeamMatch(favTeamOrClub: string, candidateTeam: stri
   const aNorm = normalizeClubTokens(favTeamOrClub);
   const bNorm = normalizeClubTokens(candidateTeam);
   if (!aNorm || !bNorm) return false;
-  if (aNorm === bNorm) return true;
-
-  if (aNorm.length >= 4 && bNorm.length >= 4) {
-    // Allow prefix / phrase containment (e.g. "al nassr" <-> "al nassr riyadh", "inter miami" <-> "inter miami cf")
-    if (aNorm.includes(bNorm) || bNorm.includes(aNorm)) {
-      return true;
-    }
-  }
-  return false;
+  return aNorm === bNorm;
 }
 
 export interface MatchFavoriteSummary {

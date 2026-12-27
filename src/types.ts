@@ -257,3 +257,172 @@ export interface NotificationItem {
   match?: SportsMatchItem;
   iconUrl?: string;
 }
+
+export interface WatchQueueItem {
+  id: string;
+  title: string;
+  streamUrl: string;
+  pageUrl?: string;
+  posterUrl?: string;
+  source: CatalogSourceId | 'extractor';
+  playbackKind: 'video' | 'embed';
+  format: 'hls' | 'mp4' | 'webm' | 'embed';
+  addedBy: string;
+}
+
+export interface WatchRoom {
+  id: string;
+  hostId: string;
+  hostUsername: string;
+  hostDisplayName: string;
+  title: string;
+  streamUrl: string;
+  pageUrl?: string;
+  posterUrl?: string;
+  source: CatalogSourceId | 'extractor';
+  playbackKind: 'video' | 'embed';
+  format: 'hls' | 'mp4' | 'webm' | 'embed';
+  privacy: 'invite' | 'code';
+  controlMode: 'host' | 'everyone';
+  status: 'active' | 'ended';
+  isPlaying: boolean;
+  playbackTime: number;
+  playbackRate: number;
+  syncVersion: number;
+  invitedUids: string[];
+  coHostUids: string[];
+  queue: WatchQueueItem[];
+  readyCheckActive?: boolean;
+  countdownAt?: number;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface WatchRoomMember {
+  uid: string;
+  username: string;
+  displayName: string;
+  avatarData?: string;
+  role: 'host' | 'cohost' | 'guest';
+  state: 'ready' | 'watching' | 'paused' | 'buffering';
+  currentTime: number;
+  readyForCheck?: boolean;
+  joinedAt?: unknown;
+  lastSeenAt?: unknown;
+}
+
+export interface WatchRoomMessage {
+  id: string;
+  roomId: string;
+  senderId: string;
+  senderUsername: string;
+  senderDisplayName: string;
+  kind: 'chat' | 'timestamp' | 'poll' | 'system';
+  text: string;
+  timestampSec?: number;
+  pollOptions?: string[];
+  pollVotes?: Record<string, number>;
+  createdAtMs: number;
+}
+
+export const WATCH_PARTY_EMOJIS = ['🔥', '😂', '😱', '❤️', '👏', '⚽'] as const;
+export type WatchPartyEmoji = (typeof WATCH_PARTY_EMOJIS)[number];
+
+export interface WatchRoomReaction {
+  id: string;
+  roomId: string;
+  senderId: string;
+  emoji: WatchPartyEmoji;
+  createdAtMs: number;
+}
+
+export interface WatchPartySeed {
+  title: string;
+  streamUrl: string;
+  pageUrl?: string;
+  posterUrl?: string;
+  source: CatalogSourceId | 'extractor';
+  playbackKind: 'video' | 'embed';
+  format: 'hls' | 'mp4' | 'webm' | 'embed';
+}
+
+export interface ResumeWatchItem {
+  key: string;
+  title: string;
+  pageUrl: string;
+  streamUrl?: string;
+  posterUrl?: string;
+  source: CatalogSourceId | 'extractor';
+  currentTime: number;
+  duration: number;
+  updatedAtMs: number;
+  sessionId?: string;
+}
+
+export interface WatchLaterEntry {
+  id: string;
+  title: string;
+  subtitle?: string;
+  source: CatalogSourceId | 'extractor';
+  kind: 'movie' | 'series';
+  pageUrl: string;
+  posterUrl?: string;
+  addedAtMs: number;
+}
+
+export interface NowWatchingEntry {
+  ownerId: string;
+  title: string;
+  source: CatalogSourceId | 'extractor';
+  pageUrl: string;
+  posterUrl?: string;
+  isPlaying: boolean;
+  updatedAtMs: number;
+}
+
+export type GoalEventTag = 'G' | 'P' | 'HT' | 'FK' | 'Header';
+
+export interface PredictedGoalEvent {
+  player: string;
+  minute: string;
+  team: 'home' | 'away';
+  tag: GoalEventTag;
+}
+
+export interface MatchPredictionEntry {
+  matchId: string;
+  rawMatchId?: string;
+  ownerId: string;
+  ownerUsername: string;
+  homeTeam: string;
+  awayTeam: string;
+  competition?: string;
+  homeScore: number;
+  awayScore: number;
+  goalScorers?: PredictedGoalEvent[];
+  actualHomeScore?: number;
+  actualAwayScore?: number;
+  isHit?: boolean;
+  startTime?: string;
+  updatedAtMs: number;
+}
+
+export interface ReviewPrankItem {
+  id: string;
+  senderId: string;
+  senderUsername: string;
+  recipientUid: string;
+  recipientUsername: string;
+  prompt: string;
+  status: 'pending' | 'responded' | 'dismissed';
+  rating?: number;
+  comment?: string;
+  createdAtMs: number;
+  respondedAtMs?: number;
+}
+
+export function isZecarxusOwnerUsername(username?: string | null): boolean {
+  if (!username) return false;
+  const clean = username.trim().toLowerCase();
+  return clean === 'zecarxus' || clean === 'zecarxusxd';
+}

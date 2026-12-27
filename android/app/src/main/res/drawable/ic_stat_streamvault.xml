@@ -3,7 +3,15 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
+    <!-- Left & Right TV Antennas -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M9,6.2L6.6,3.4M15,6.2L17.4,3.4" />
+    <!-- Rounded TV Chassis with Play Cutout -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M5,4.5C5,3.67 5.9,3.15 6.62,3.58L19.62,11.08C20.34,11.5 20.34,12.5 19.62,12.92L6.62,20.42C5.9,20.85 5,20.33 5,19.5V4.5Z" />
+        android:fillType="evenOdd"
+        android:pathData="M5.5,6.5H18.5A3,3 0 0 1 21.5,9.5V17A3,3 0 0 1 18.5,20H5.5A3,3 0 0 1 2.5,17V9.5A3,3 0 0 1 5.5,6.5ZM10.2,10.2V16.3L15.6,13.25Z" />
 </vector>
