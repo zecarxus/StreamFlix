@@ -75,15 +75,19 @@ export function RustEmbedPlayer({
   // Hide the sticky app header and lock scroll while fullscreen (matches VideoTheater)
   useEffect(() => {
     if (!isFullscreen) return;
+    const savedScrollX = window.scrollX;
+    const savedScrollY = window.scrollY;
     const prevBodyOverflow = document.body.style.overflow;
     const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
     document.documentElement.dataset.svFullscreen = 'true';
+    window.scrollTo(0, 0);
     return () => {
       document.body.style.overflow = prevBodyOverflow;
       document.documentElement.style.overflow = prevHtmlOverflow;
       delete document.documentElement.dataset.svFullscreen;
+      window.scrollTo(savedScrollX, savedScrollY);
     };
   }, [isFullscreen]);
 
@@ -228,7 +232,7 @@ export function RustEmbedPlayer({
       ref={stageRef}
       className={
         isFullscreen
-          ? 'fixed inset-0 z-[100] h-dvh w-screen overflow-hidden bg-black'
+          ? 'fixed inset-0 z-[9999] h-dvh w-screen overflow-hidden bg-black'
           : 'relative aspect-video w-full overflow-hidden rounded-xl border border-[#34245C] bg-black'
       }
     >

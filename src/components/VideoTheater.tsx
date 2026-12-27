@@ -286,15 +286,19 @@ export function VideoTheater({
 
   useEffect(() => {
     if (!isStageFullscreen) return;
+    const savedScrollX = window.scrollX;
+    const savedScrollY = window.scrollY;
     const prevBodyOverflow = document.body.style.overflow;
     const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
     document.documentElement.dataset.svFullscreen = 'true';
+    window.scrollTo(0, 0);
     return () => {
       document.body.style.overflow = prevBodyOverflow;
       document.documentElement.style.overflow = prevHtmlOverflow;
       delete document.documentElement.dataset.svFullscreen;
+      window.scrollTo(savedScrollX, savedScrollY);
     };
   }, [isStageFullscreen]);
 
@@ -1210,7 +1214,8 @@ export function VideoTheater({
       aria-label="Ad-free video player"
     >
       {/* Top Theater Header */}
-      <div className="flex flex-col gap-2.5 border-b border-[var(--sv-border)]/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      {!isStageFullscreen && (
+        <div className="flex flex-col gap-2.5 border-b border-[var(--sv-border)]/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1">
           <h2 className="truncate font-display text-base font-semibold text-[var(--sv-text)] sm:text-lg">
             {video.title}
@@ -1269,7 +1274,8 @@ export function VideoTheater({
             <span>Cast</span>
           </button>
         </div>
-      </div>
+        </div>
+      )}
 
       {/* Video Stage (Fullscreened wrapper keeps our Language & Quality controls visible!) */}
       <div
@@ -1282,7 +1288,7 @@ export function VideoTheater({
         }}
         className={
           isStageFullscreen
-            ? 'fixed inset-0 z-[9999] flex h-full w-full select-none items-center justify-center bg-black'
+            ? 'fixed inset-0 z-[9999] flex h-dvh w-screen overflow-hidden select-none items-center justify-center bg-black'
             : 'relative aspect-video w-full select-none bg-black'
         }
       >
@@ -1447,7 +1453,7 @@ export function VideoTheater({
         {isStageFullscreen && (
           <>
             <div
-              className={`absolute inset-x-0 top-0 flex items-center justify-between gap-3 bg-gradient-to-b from-black/85 via-black/45 to-transparent pt-[max(0.75rem,env(safe-area-inset-top))] pb-6 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] transition-opacity duration-200 ${
+              className={`absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 bg-gradient-to-b from-black/85 via-black/45 to-transparent pt-[max(0.75rem,env(safe-area-inset-top))] pb-6 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] transition-opacity duration-200 ${
                 controlsVisible ? 'opacity-100' : 'pointer-events-none opacity-0'
               }`}
             >
@@ -1460,7 +1466,7 @@ export function VideoTheater({
                   e.stopPropagation();
                   handleFullscreen();
                 }}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/25 bg-black/60 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:border-[var(--sv-accent)]"
+                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-white/25 bg-black/70 px-3.5 text-xs font-semibold text-white transition hover:border-[var(--sv-accent)]"
               >
                 <Minimize className="h-3.5 w-3.5" />
                 <span>Exit</span>
@@ -1470,7 +1476,7 @@ export function VideoTheater({
             {/* Center Cinema Play / Pause Button */}
             {!isBuffering && !loadError && (
               <div
-                className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-all duration-200 ${
+                className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center transition-all duration-200 ${
                   controlsVisible ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
                 }`}
               >
@@ -1497,7 +1503,7 @@ export function VideoTheater({
 
             <div
               onClick={(e) => e.stopPropagation()}
-              className={`absolute inset-x-0 bottom-0 transition-opacity duration-200 ${
+              className={`absolute inset-x-0 bottom-0 z-20 transition-opacity duration-200 ${
                 controlsVisible ? 'opacity-100' : 'pointer-events-none opacity-0'
               }`}
             >

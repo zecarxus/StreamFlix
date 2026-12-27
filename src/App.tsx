@@ -2699,7 +2699,7 @@ export function App() {
 
             {/* Full-Width Live Stream Theater (outside the 5-col Bento card) */}
             {liveVideo && (
-              <section className="sv-glass rounded-2xl border border-[var(--sv-border)] p-4 sm:p-5">
+              <section className="rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/95 p-4 sm:p-5">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex min-w-0 flex-wrap items-center gap-2">
                     <p className="truncate font-display text-sm font-semibold text-[var(--sv-text)]">

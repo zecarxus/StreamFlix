@@ -131,6 +131,7 @@ export function WatchPartyView({
   const [copiedCode, setCopiedCode] = useState(false);
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarGlassMode, setSidebarGlassMode] = useState<'window' | 'tinted'>('window');
   const [sideTab, setSideTab] = useState<SideTab>('chat');
   const [unreadChatCount, setUnreadChatCount] = useState(0);
   const [incomingToast, setIncomingToast] = useState<{ sender: string; text: string } | null>(null);
@@ -945,7 +946,7 @@ export function WatchPartyView({
 
             {/* Floating Reactions Overlay */}
             {showReactions && floatingReactions.length > 0 && (
-              <div className="pointer-events-none absolute inset-x-0 bottom-14 z-30 h-52 overflow-hidden">
+              <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[10000] h-52 overflow-hidden">
                 {floatingReactions.map((rx) => (
                   <span
                     key={rx.id}
@@ -967,8 +968,9 @@ export function WatchPartyView({
                   setSideTab('chat');
                   setUnreadChatCount(0);
                   setIncomingToast(null);
+                  bumpDrawerCooldown();
                 }}
-                className="sv-toast-in absolute top-16 right-4 z-30 flex max-w-[260px] items-center gap-2 rounded-2xl border border-rose-400/70 bg-rose-600/95 px-3 py-2 text-left text-white shadow-xl backdrop-blur-md transition hover:bg-rose-500"
+                className="sv-toast-in fixed top-16 right-4 z-[10001] flex max-w-[260px] items-center gap-2 rounded-2xl border border-rose-400/70 bg-rose-600/90 px-3 py-2 text-left text-white shadow-xl backdrop-blur-md transition hover:bg-rose-500"
               >
                 <MessageSquare className="h-3.5 w-3.5 shrink-0" />
                 <span className="min-w-0">
@@ -987,12 +989,13 @@ export function WatchPartyView({
                 onClick={() => {
                   setSidebarOpen(true);
                   setSideTab('chat');
+                  bumpDrawerCooldown();
                 }}
                 title="Open party chat"
-                className={`absolute right-3 bottom-16 z-30 inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold shadow-xl backdrop-blur-md transition hover:scale-105 active:scale-95 ${
+                className={`fixed right-3 bottom-20 z-[10001] inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold shadow-xl backdrop-blur-md transition hover:scale-105 active:scale-95 ${
                   unreadChatCount > 0
-                    ? 'sv-unread-ping border-rose-300 bg-rose-500 text-white'
-                    : 'border-white/20 bg-black/70 text-white hover:border-[var(--sv-accent)]'
+                    ? 'sv-unread-ping border-rose-300 bg-rose-500/90 text-white'
+                    : 'border-white/25 bg-black/45 text-white hover:border-[var(--sv-accent)] hover:bg-black/65'
                 }`}
               >
                 <MessageSquare className="h-3.5 w-3.5" />
@@ -1015,7 +1018,7 @@ export function WatchPartyView({
                     nonce: Date.now(),
                   })
                 }
-                className="absolute top-16 left-4 z-30 inline-flex items-center gap-1.5 rounded-full border border-[var(--sv-accent)] bg-black/80 px-3 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur-md transition hover:scale-105"
+                className="fixed top-16 left-4 z-[10000] inline-flex items-center gap-1.5 rounded-full border border-[var(--sv-accent)] bg-black/65 px-3 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur-md transition hover:scale-105"
               >
                 <Crown className="h-3.5 w-3.5 text-[var(--sv-accent)]" />
                 <span>
@@ -1026,7 +1029,7 @@ export function WatchPartyView({
 
             {/* Ready Check Interactive Banner */}
             {room.readyCheckActive && (
-              <div className="sv-sheet-up absolute inset-x-3 bottom-16 z-30 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-400/50 bg-black/90 px-4 py-2.5 text-white shadow-2xl backdrop-blur-md sm:inset-x-auto sm:left-1/2 sm:min-w-[340px] sm:-translate-x-1/2">
+              <div className="sv-sheet-up fixed inset-x-3 bottom-20 z-[10000] flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-400/50 bg-black/75 px-4 py-2.5 text-white shadow-2xl backdrop-blur-md sm:inset-x-auto sm:left-1/2 sm:min-w-[340px] sm:-translate-x-1/2">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-400" />
                   <span className="text-xs font-bold">
@@ -1071,7 +1074,7 @@ export function WatchPartyView({
 
             {/* Giant Synchronized 3-2-1-GO Countdown Overlay */}
             {countdownLabel && (
-              <div className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center bg-black/45 backdrop-blur-[2px]">
+              <div className="pointer-events-none fixed inset-0 z-[10000] flex items-center justify-center bg-black/45 backdrop-blur-[2px]">
                 <span
                   key={countdownLabel}
                   className={`sv-countdown-pop font-display text-7xl font-black tracking-tight drop-shadow-[0_0_32px_rgba(0,0,0,0.9)] sm:text-9xl ${
@@ -1126,10 +1129,10 @@ export function WatchPartyView({
         </div>
       </div>
 
-      {/* Right-Edge Invisible Swipe Zone + Peek Handle (Swipe left to open Black Drawer) */}
+      {/* Right-Edge Invisible Swipe Zone + Peek Handle (Swipe left to open Transparent Chat Window) */}
       {!sidebarOpen && (
         <div
-          className="fixed inset-y-20 right-0 z-30 flex w-7 items-center justify-end touch-pan-y"
+          className="fixed inset-y-20 right-0 z-[10001] flex w-7 items-center justify-end touch-pan-y"
           onTouchStart={(e) => {
             edgeSwipeStartXRef.current = e.touches[0]?.clientX ?? null;
           }}
@@ -1154,13 +1157,13 @@ export function WatchPartyView({
               bumpDrawerCooldown();
             }}
             aria-label="Swipe or tap to open party chat"
-            className={`mr-0 flex flex-col items-center gap-1 rounded-l-xl border border-r-0 px-1.5 py-3 shadow-2xl transition ${
+            className={`mr-0 flex flex-col items-center gap-1 rounded-l-xl border border-r-0 px-1.5 py-3 shadow-2xl backdrop-blur-md transition ${
               unreadChatCount > 0
-                ? 'sv-unread-ping border-rose-400 bg-rose-600 text-white'
-                : 'border-white/20 bg-black/88 text-zinc-200 hover:border-white/40 hover:text-white'
+                ? 'sv-unread-ping border-rose-400 bg-rose-600/90 text-white'
+                : 'border-white/20 bg-black/40 text-zinc-100 hover:border-white/40 hover:bg-black/60'
             }`}
           >
-            <span className="h-8 w-1 rounded-full bg-current opacity-60" />
+            <span className="h-8 w-1 rounded-full bg-current opacity-70" />
             {unreadChatCount > 0 && (
               <span className="font-mono text-[9px] font-bold tabular-nums">
                 {unreadChatCount > 99 ? '99+' : unreadChatCount}
@@ -1170,7 +1173,7 @@ export function WatchPartyView({
         </div>
       )}
 
-      {/* BLACK Swipeable Auto-Hiding Chat / Members / Queue Drawer */}
+      {/* One-Sided Transparent Glass Window Sidebar (movie visible right through left edge & messages) */}
       <aside
         aria-label="Watch party sidebar"
         onPointerDown={bumpDrawerCooldown}
@@ -1190,7 +1193,15 @@ export function WatchPartyView({
         onTouchEnd={() => {
           drawerSwipeStartXRef.current = null;
         }}
-        className={`fixed inset-y-0 right-0 z-40 flex w-[min(360px,92vw)] flex-col border-l border-white/15 bg-black/92 text-white shadow-2xl shadow-black/80 backdrop-blur-xl transition-transform duration-300 ease-out ${
+        style={{
+          background:
+            sidebarGlassMode === 'window'
+              ? 'linear-gradient(to left, rgba(6, 8, 14, 0.62) 0%, rgba(6, 8, 14, 0.34) 60%, rgba(6, 8, 14, 0.04) 100%)'
+              : 'linear-gradient(to left, rgba(6, 8, 14, 0.86) 0%, rgba(6, 8, 14, 0.68) 65%, rgba(6, 8, 14, 0.28) 100%)',
+        }}
+        className={`fixed inset-y-0 right-0 z-[10002] flex w-[min(360px,88vw)] flex-col border-l border-white/10 text-white shadow-[-16px_0_48px_rgba(0,0,0,0.45)] transition-transform duration-300 ease-out ${
+          sidebarGlassMode === 'window' ? 'backdrop-blur-[5px]' : 'backdrop-blur-md'
+        } ${
           sidebarOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none'
         }`}
       >
@@ -1199,7 +1210,7 @@ export function WatchPartyView({
           {sidebarOpen && !pauseAutoHide && (
             <div
               key={cooldownKey}
-              className="h-full origin-left bg-white/45"
+              className="h-full origin-left bg-white/55"
               style={{
                 animation: `sv-cooldown-shrink ${AUTO_HIDE_COOLDOWN_MS}ms linear forwards`,
               }}
@@ -1207,7 +1218,7 @@ export function WatchPartyView({
           )}
         </div>
 
-        <div className="flex items-center gap-1 border-b border-white/12 bg-black/60 p-2">
+        <div className="flex items-center gap-1 border-b border-white/10 bg-gradient-to-b from-black/45 to-transparent p-2">
           <div className="grid flex-1 grid-cols-3 gap-1">
             {(
               [
@@ -1228,10 +1239,10 @@ export function WatchPartyView({
                   }}
                   className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition active:scale-[0.97] ${
                     active
-                      ? 'bg-white text-black shadow-sm'
+                      ? 'bg-white/90 text-black shadow-sm backdrop-blur-sm'
                       : tab.alert
-                        ? 'sv-unread-ping bg-rose-500 text-white'
-                        : 'text-zinc-400 hover:bg-white/10 hover:text-white'
+                        ? 'sv-unread-ping bg-rose-500/90 text-white'
+                        : 'text-zinc-200/90 [text-shadow:0_1px_2px_rgba(0,0,0,0.85)] hover:bg-white/12 hover:text-white'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -1243,7 +1254,7 @@ export function WatchPartyView({
                           ? 'text-black/70'
                           : tab.alert
                             ? 'rounded-full bg-white px-1 font-bold text-rose-600'
-                            : 'text-zinc-500'
+                            : 'text-zinc-300/80'
                       }`}
                     >
                       {tab.count}
@@ -1255,10 +1266,30 @@ export function WatchPartyView({
           </div>
           <button
             type="button"
+            onClick={() => {
+              setSidebarGlassMode((m) => (m === 'window' ? 'tinted' : 'window'));
+              bumpDrawerCooldown();
+            }}
+            title={
+              sidebarGlassMode === 'window'
+                ? 'Switch to darker tint for bright scenes'
+                : 'Switch to clear transparent window'
+            }
+            aria-label="Toggle chat window transparency"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-black/25 text-zinc-200 transition hover:bg-white/15 hover:text-white"
+          >
+            {sidebarGlassMode === 'window' ? (
+              <Eye className="h-3.5 w-3.5" />
+            ) : (
+              <EyeOff className="h-3.5 w-3.5" />
+            )}
+          </button>
+          <button
+            type="button"
             onClick={() => setSidebarOpen(false)}
             title="Slide away (auto-hides when quiet)"
             aria-label="Close chat sidebar"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-zinc-400 transition hover:bg-white/10 hover:text-white"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-zinc-200 transition hover:bg-white/15 hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
@@ -1299,7 +1330,7 @@ export function WatchPartyView({
                       return (
                         <div
                           key={msg.id}
-                          className="rounded-2xl border border-white/15 bg-zinc-900/90 p-3"
+                          className="rounded-2xl border border-white/15 bg-black/38 p-3 backdrop-blur-[4px]"
                         >
                           <div className="mb-1.5 flex items-center justify-between text-[10px] text-zinc-400">
                             <span className="inline-flex items-center gap-1.5 font-semibold text-white">
@@ -1377,18 +1408,18 @@ export function WatchPartyView({
                             e.preventDefault();
                             setHoldMenuMsg(msg);
                           }}
-                          className={`max-w-[84%] select-none px-3 py-2 text-xs transition ${
+                          className={`max-w-[84%] select-none px-3 py-2 text-xs backdrop-blur-[4px] transition ${
                             pressingMsgId === msg.id ? 'scale-[0.97] ring-2 ring-rose-500/45' : ''
                           } ${
                             isMine
-                              ? 'rounded-2xl rounded-br-sm border border-white/25 bg-white/12 text-white'
-                              : 'rounded-2xl rounded-bl-sm border border-white/12 bg-zinc-900/95 text-zinc-100'
+                              ? 'rounded-2xl rounded-br-sm border border-white/25 bg-white/16 text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.85)]'
+                              : 'rounded-2xl rounded-bl-sm border border-white/14 bg-black/34 text-zinc-50 [text-shadow:0_1px_2px_rgba(0,0,0,0.85)]'
                           }`}
                         >
-                          <div className="mb-0.5 flex items-center justify-between gap-2 font-mono text-[10px] text-zinc-400">
+                          <div className="mb-0.5 flex items-center justify-between gap-2 font-mono text-[10px] text-zinc-200/85">
                             <span className="inline-flex items-center gap-1.5">
                               {typeof msgNumber === 'number' && (
-                                <span className="rounded bg-white/12 px-1 py-0.5 text-[9px] font-bold text-zinc-200 tabular-nums">
+                                <span className="rounded bg-white/15 px-1 py-0.5 text-[9px] font-bold text-white tabular-nums">
                                   #{msgNumber}
                                 </span>
                               )}
@@ -1411,7 +1442,7 @@ export function WatchPartyView({
                               )}
                             </span>
                           </div>
-                          <p className="text-zinc-100">
+                          <p className="text-white">
                             <SpoilerText text={msg.text} />
                           </p>
                         </div>
@@ -1425,14 +1456,14 @@ export function WatchPartyView({
               {pollOpen && (
                 <form
                   onSubmit={(e) => void handleCreatePoll(e)}
-                  className="space-y-2 border-t border-white/12 bg-zinc-950 p-3"
+                  className="space-y-2 border-t border-white/12 bg-black/48 p-3 backdrop-blur-sm"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-white">Quick Poll</span>
                     <button
                       type="button"
                       onClick={() => setPollOpen(false)}
-                      className="text-zinc-400 hover:text-white"
+                      className="text-zinc-300 hover:text-white"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -1442,7 +1473,7 @@ export function WatchPartyView({
                     value={pollQuestion}
                     onChange={(e) => setPollQuestion(e.target.value)}
                     placeholder="Ask everyone…"
-                    className="w-full rounded-lg border border-white/15 bg-black px-2.5 py-1.5 text-xs text-white focus:border-[var(--sv-accent)] focus:outline-none"
+                    className="w-full rounded-lg border border-white/20 bg-black/45 px-2.5 py-1.5 text-xs text-white placeholder:text-zinc-400 focus:border-[var(--sv-accent)] focus:outline-none"
                   />
                   <div className="grid grid-cols-2 gap-1.5">
                     <input
@@ -1450,14 +1481,14 @@ export function WatchPartyView({
                       value={pollOpt1}
                       onChange={(e) => setPollOpt1(e.target.value)}
                       placeholder="Option 1"
-                      className="rounded-lg border border-white/15 bg-black px-2.5 py-1.5 text-xs text-white focus:border-[var(--sv-accent)] focus:outline-none"
+                      className="rounded-lg border border-white/20 bg-black/45 px-2.5 py-1.5 text-xs text-white placeholder:text-zinc-400 focus:border-[var(--sv-accent)] focus:outline-none"
                     />
                     <input
                       type="text"
                       value={pollOpt2}
                       onChange={(e) => setPollOpt2(e.target.value)}
                       placeholder="Option 2"
-                      className="rounded-lg border border-white/15 bg-black px-2.5 py-1.5 text-xs text-white focus:border-[var(--sv-accent)] focus:outline-none"
+                      className="rounded-lg border border-white/20 bg-black/45 px-2.5 py-1.5 text-xs text-white placeholder:text-zinc-400 focus:border-[var(--sv-accent)] focus:outline-none"
                     />
                   </div>
                   <button
@@ -1471,7 +1502,7 @@ export function WatchPartyView({
 
               <form
                 onSubmit={(e) => void handleSendChat(e)}
-                className="flex items-center gap-1.5 border-t border-white/12 bg-black p-2.5"
+                className="flex items-center gap-1.5 border-t border-white/10 bg-gradient-to-t from-black/60 via-black/35 to-transparent p-2.5"
               >
                 <button
                   type="button"
@@ -1480,7 +1511,7 @@ export function WatchPartyView({
                     bumpDrawerCooldown();
                   }}
                   title="Create poll"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-zinc-900 text-zinc-300 transition hover:border-white/40 hover:text-white"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-black/38 text-zinc-200 backdrop-blur-[4px] transition hover:border-white/45 hover:text-white"
                 >
                   <BarChart3 className="h-4 w-4" />
                 </button>
@@ -1489,7 +1520,7 @@ export function WatchPartyView({
                   onClick={handleInsertSpoiler}
                   title="Wrap spoiler text (||spoiler||)"
                   aria-label="Add spoiler blur"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-zinc-900 text-zinc-300 transition hover:border-white/40 hover:text-white"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-black/38 text-zinc-200 backdrop-blur-[4px] transition hover:border-white/45 hover:text-white"
                 >
                   <EyeOff className="h-3.5 w-3.5" />
                 </button>
@@ -1502,12 +1533,12 @@ export function WatchPartyView({
                     bumpDrawerCooldown();
                   }}
                   placeholder="Say something…"
-                  className="min-w-0 flex-1 rounded-xl border border-white/15 bg-zinc-900 px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-white/45 focus:outline-none"
+                  className="min-w-0 flex-1 rounded-xl border border-white/20 bg-black/38 px-3 py-2 text-xs text-white placeholder:text-zinc-300/70 backdrop-blur-[4px] focus:border-white/50 focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={sendingChat}
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-black transition hover:bg-zinc-200 disabled:opacity-60"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/90 text-black transition hover:bg-white disabled:opacity-60"
                   aria-label="Send message"
                 >
                   <Send className="h-4 w-4" />
@@ -1519,8 +1550,8 @@ export function WatchPartyView({
           {sideTab === 'members' && (
             <div className="flex flex-1 flex-col overflow-hidden">
               {isHost && (
-                <div className="flex items-center justify-between gap-2 border-b border-white/12 bg-black/70 px-3 py-2">
-                  <span className="flex items-center gap-1.5 text-[11px] text-zinc-400">
+                <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-black/28 px-3 py-2">
+                  <span className="flex items-center gap-1.5 text-[11px] text-zinc-200">
                     {room.privacy === 'invite' ? (
                       <Lock className="h-3 w-3 text-[var(--sv-accent)]" />
                     ) : (
@@ -1535,7 +1566,7 @@ export function WatchPartyView({
                         privacy: room.privacy === 'invite' ? 'code' : 'invite',
                       })
                     }
-                    className="rounded-lg border border-white/15 bg-zinc-900 px-2 py-1 text-[10px] font-semibold text-white hover:border-white/40"
+                    className="rounded-lg border border-white/20 bg-black/38 px-2 py-1 text-[10px] font-semibold text-white hover:border-white/45"
                   >
                     Switch
                   </button>
@@ -1546,7 +1577,7 @@ export function WatchPartyView({
                 {members.map((m) => (
                   <div
                     key={m.uid}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-zinc-900/90 px-3 py-2"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-black/34 px-3 py-2 backdrop-blur-[4px]"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
                       <UserAvatar src={m.avatarData} name={m.displayName} size="sm" />
@@ -1641,13 +1672,13 @@ export function WatchPartyView({
                         invitableFriends.map((fr) => (
                           <div
                             key={fr.uid}
-                            className="flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-zinc-900 px-3 py-2"
+                            className="flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-black/34 px-3 py-2 backdrop-blur-[4px]"
                           >
                             <div className="min-w-0">
                               <div className="truncate text-xs font-medium text-white">
                                 {fr.displayName}
                               </div>
-                              <div className="font-mono text-[10px] text-zinc-400">
+                              <div className="font-mono text-[10px] text-zinc-300/85">
                                 @{fr.username}
                               </div>
                             </div>
@@ -1655,7 +1686,7 @@ export function WatchPartyView({
                               type="button"
                               disabled={invitingBusy === fr.uid}
                               onClick={() => void handleInviteOne(fr.uid, fr.displayName)}
-                              className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-black disabled:opacity-60"
+                              className="rounded-lg bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-black disabled:opacity-60"
                             >
                               {invitingBusy === fr.uid ? '…' : 'Invite'}
                             </button>
@@ -1673,21 +1704,21 @@ export function WatchPartyView({
             <div className="flex flex-1 flex-col overflow-hidden">
               <div className="flex-1 space-y-2 overflow-y-auto p-3">
                 {room.queue.length === 0 ? (
-                  <div className="flex h-full flex-col items-center justify-center text-center text-xs text-zinc-400">
-                    <ListVideo className="mb-2 h-7 w-7 opacity-40" />
+                  <div className="flex h-full flex-col items-center justify-center text-center text-xs text-zinc-300/85">
+                    <ListVideo className="mb-2 h-7 w-7 opacity-45" />
                     <p>Queue the next movie or stream link below so the party never stops.</p>
                   </div>
                 ) : (
                   room.queue.map((item) => (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-zinc-900/90 px-3 py-2.5"
+                      className="flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-black/34 px-3 py-2.5 backdrop-blur-[4px]"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-xs font-semibold text-white">
                           {item.title}
                         </div>
-                        <div className="font-mono text-[10px] text-zinc-400">
+                        <div className="font-mono text-[10px] text-zinc-300/85">
                           added by @{item.addedBy}
                         </div>
                       </div>
@@ -1698,14 +1729,14 @@ export function WatchPartyView({
                             onClick={() =>
                               void playQueueItemInRoom(room.id, room.queue, item, room.syncVersion)
                             }
-                            className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-black"
+                            className="rounded-lg bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-black"
                           >
                             Play
                           </button>
                           <button
                             type="button"
                             onClick={() => void removeQueueItemFromRoom(room.id, room.queue, item.id)}
-                            className="rounded-lg border border-white/15 p-1 text-zinc-400 hover:text-red-400"
+                            className="rounded-lg border border-white/20 p-1 text-zinc-300 hover:text-red-400"
                           >
                             <Trash2 className="h-3 w-3" />
                           </button>
@@ -1718,14 +1749,14 @@ export function WatchPartyView({
 
               <form
                 onSubmit={(e) => void handleAddQueue(e)}
-                className="space-y-1.5 border-t border-white/12 bg-black p-3"
+                className="space-y-1.5 border-t border-white/10 bg-gradient-to-t from-black/60 via-black/35 to-transparent p-3"
               >
                 <input
                   type="text"
                   value={queueTitle}
                   onChange={(e) => setQueueTitle(e.target.value)}
                   placeholder="Title (Up Next)"
-                  className="w-full rounded-xl border border-white/15 bg-zinc-900 px-3 py-1.5 text-xs text-white placeholder:text-zinc-500 focus:border-white/45 focus:outline-none"
+                  className="w-full rounded-xl border border-white/20 bg-black/38 px-3 py-1.5 text-xs text-white placeholder:text-zinc-300/70 backdrop-blur-[4px] focus:border-white/50 focus:outline-none"
                 />
                 <div className="flex gap-1.5">
                   <input
@@ -1733,11 +1764,11 @@ export function WatchPartyView({
                     value={queueUrl}
                     onChange={(e) => setQueueUrl(e.target.value)}
                     placeholder="Direct video or embed URL"
-                    className="min-w-0 flex-1 rounded-xl border border-white/15 bg-zinc-900 px-3 py-1.5 font-mono text-[11px] text-white placeholder:text-zinc-500 focus:border-white/45 focus:outline-none"
+                    className="min-w-0 flex-1 rounded-xl border border-white/20 bg-black/38 px-3 py-1.5 font-mono text-[11px] text-white placeholder:text-zinc-300/70 backdrop-blur-[4px] focus:border-white/50 focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="inline-flex shrink-0 items-center justify-center rounded-xl bg-white px-3 py-1.5 text-xs font-semibold text-black"
+                    className="inline-flex shrink-0 items-center justify-center rounded-xl bg-white/90 px-3 py-1.5 text-xs font-semibold text-black"
                   >
                     <Plus className="h-3.5 w-3.5" />
                   </button>
@@ -1750,7 +1781,7 @@ export function WatchPartyView({
       {/* Hold-to-Delete / Message Action Sheet */}
       {holdMenuMsg && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-4 backdrop-blur-xs sm:items-center"
+          className="fixed inset-0 z-[10010] flex items-end justify-center bg-black/55 p-4 backdrop-blur-xs sm:items-center"
           onClick={() => setHoldMenuMsg(null)}
           role="dialog"
           aria-modal="true"

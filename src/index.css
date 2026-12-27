@@ -52,9 +52,28 @@
   }
 }
 
+html[data-sv-fullscreen='true'],
+html[data-sv-fullscreen='true'] body {
+  overflow: hidden !important;
+}
+
 html[data-sv-fullscreen='true'] header,
 html[data-sv-fullscreen='true'] .sv-mobile-dock {
-  display: none;
+  display: none !important;
+}
+
+html[data-sv-fullscreen='true'] main {
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: none !important;
+}
+
+html[data-sv-fullscreen='true'] .sv-fade-up,
+html[data-sv-fullscreen='true'] .sv-glass {
+  animation: none !important;
+  transform: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 .sv-glass {
@@ -81,16 +100,14 @@ html[data-sv-fullscreen='true'] .sv-mobile-dock {
 @keyframes sv-fade-up {
   from {
     opacity: 0;
-    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
 .sv-fade-up {
-  animation: sv-fade-up 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: sv-fade-up 200ms ease-out;
 }
 
 ::selection {
