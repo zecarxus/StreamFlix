@@ -1,4 +1,4 @@
-import { Bell, BellOff, BellRing, CheckCheck, MessageSquare, Radio, Trash2, Trophy, X } from 'lucide-react';
+import { Bell, BellOff, BellRing, CheckCheck, MessageSquare, Radio, Trash2, Trophy, Users, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { NotificationItem } from '../types';
 import {
@@ -277,13 +277,14 @@ export function NotificationBell({
                   You&apos;re all caught up
                 </p>
                 <p className="mt-1 text-[11px] text-[var(--sv-muted)]">
-                  New chat messages and favorite team kickoffs will appear here.
+                  New chat messages, watch party invites, and favorite kickoffs will appear here.
                 </p>
               </div>
             ) : (
               <ul className="divide-y divide-[var(--sv-border)]/70">
                 {notifications.map((item) => {
                   const isMessage = item.kind === 'message';
+                  const isParty = item.kind === 'party';
                   const isLive = item.kind === 'match-live';
                   const isSystem = item.kind === 'system';
                   return (
@@ -302,11 +303,13 @@ export function NotificationBell({
                           className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border ${
                             isMessage
                               ? 'border-sky-500/40 bg-sky-500/15 text-sky-300'
-                              : isLive
-                                ? 'border-red-500/50 bg-red-500/15 text-red-300'
-                                : isSystem
-                                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                                  : 'border-purple-500/40 bg-purple-500/15 text-purple-300'
+                              : isParty
+                                ? 'border-fuchsia-500/45 bg-fuchsia-500/15 text-fuchsia-300'
+                                : isLive
+                                  ? 'border-red-500/50 bg-red-500/15 text-red-300'
+                                  : isSystem
+                                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                                    : 'border-purple-500/40 bg-purple-500/15 text-purple-300'
                           }`}
                         >
                           {item.iconUrl ? (
@@ -318,6 +321,8 @@ export function NotificationBell({
                             />
                           ) : isMessage ? (
                             <MessageSquare className="h-3.5 w-3.5" />
+                          ) : isParty ? (
+                            <Users className="h-3.5 w-3.5" />
                           ) : isLive ? (
                             <Radio className="h-3.5 w-3.5" />
                           ) : isSystem ? (
@@ -373,6 +378,7 @@ export function NotificationToasts({ toasts, onOpen, onDismiss }: NotificationTo
     >
       {toasts.slice(0, 3).map((item) => {
         const isMessage = item.kind === 'message';
+        const isParty = item.kind === 'party';
         const isLive = item.kind === 'match-live';
         const isSystem = item.kind === 'system';
         return (
@@ -383,9 +389,11 @@ export function NotificationToasts({ toasts, onOpen, onDismiss }: NotificationTo
                 ? 'border-red-500/50 bg-[#1B0E24]/95'
                 : isMessage
                   ? 'border-sky-500/40 bg-[#0D1626]/95'
-                  : isSystem
-                    ? 'border-emerald-500/40 bg-[#0B1C19]/95'
-                    : 'border-purple-500/45 bg-[#160F29]/95'
+                  : isParty
+                    ? 'border-fuchsia-500/45 bg-[#1B0E2A]/95'
+                    : isSystem
+                      ? 'border-emerald-500/40 bg-[#0B1C19]/95'
+                      : 'border-purple-500/45 bg-[#160F29]/95'
             }`}
           >
             <button
@@ -397,11 +405,13 @@ export function NotificationToasts({ toasts, onOpen, onDismiss }: NotificationTo
                 className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
                   isMessage
                     ? 'bg-sky-500/20 text-sky-300'
-                    : isLive
-                      ? 'bg-red-500/20 text-red-300'
-                      : isSystem
-                        ? 'bg-emerald-500/20 text-emerald-300'
-                        : 'bg-purple-500/20 text-purple-300'
+                    : isParty
+                      ? 'bg-fuchsia-500/20 text-fuchsia-300'
+                      : isLive
+                        ? 'bg-red-500/20 text-red-300'
+                        : isSystem
+                          ? 'bg-emerald-500/20 text-emerald-300'
+                          : 'bg-purple-500/20 text-purple-300'
                 }`}
               >
                 {item.iconUrl ? (
@@ -413,6 +423,8 @@ export function NotificationToasts({ toasts, onOpen, onDismiss }: NotificationTo
                   />
                 ) : isMessage ? (
                   <MessageSquare className="h-4 w-4" />
+                ) : isParty ? (
+                  <Users className="h-4 w-4" />
                 ) : isLive ? (
                   <Radio className="h-4 w-4" />
                 ) : isSystem ? (
@@ -430,9 +442,11 @@ export function NotificationToasts({ toasts, onOpen, onDismiss }: NotificationTo
                 <span className="mt-1 inline-block text-[10px] font-semibold text-[var(--sv-accent)]">
                   {isMessage
                     ? 'Tap to chat →'
-                    : isSystem
-                      ? 'Tap to dismiss'
-                      : 'Tap to watch live →'}
+                    : isParty
+                      ? 'Tap to join party →'
+                      : isSystem
+                        ? 'Tap to dismiss'
+                        : 'Tap to watch live →'}
                 </span>
               </div>
             </button>

@@ -6,6 +6,7 @@ import {
   Languages,
   Loader2,
   Maximize,
+  MessageSquare,
   Minimize,
   Minimize2,
   Pause,
@@ -41,6 +42,8 @@ interface VideoTheaterProps {
   onOpenCast: (videoEl: HTMLVideoElement | null) => void;
   onVideoElementReady?: (videoEl: HTMLVideoElement | null) => void;
   onOpenWatchParty?: () => void;
+  onOpenPartyChat?: () => void;
+  partyUnreadCount?: number;
   onMinimizeToMini?: (currentTime: number) => void;
   initialTime?: number;
   onProgressUpdate?: (currentTime: number, duration: number) => void;
@@ -95,6 +98,8 @@ export function VideoTheater({
   onOpenCast,
   onVideoElementReady,
   onOpenWatchParty,
+  onOpenPartyChat,
+  partyUnreadCount = 0,
   onMinimizeToMini,
   initialTime = 0,
   onProgressUpdate,
@@ -1253,6 +1258,27 @@ export function VideoTheater({
             </button>
           )}
 
+          {onOpenPartyChat && (
+            <button
+              type="button"
+              onClick={onOpenPartyChat}
+              className={`relative inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold whitespace-nowrap transition active:scale-[0.97] ${
+                partyUnreadCount > 0
+                  ? 'border-rose-400 bg-rose-500 text-white hover:bg-rose-400'
+                  : 'border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-text)] hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)]'
+              }`}
+              title="Open party chat"
+            >
+              <MessageSquare className="h-3.5 w-3.5" />
+              <span>Chat</span>
+              {partyUnreadCount > 0 && (
+                <span className="inline-flex min-w-[16px] items-center justify-center rounded-full bg-white px-1 font-mono text-[10px] leading-4 font-bold text-rose-600 tabular-nums">
+                  {partyUnreadCount > 99 ? '99+' : partyUnreadCount}
+                </span>
+              )}
+            </button>
+          )}
+
           {onOpenWatchParty && (
             <button
               type="button"
@@ -1460,17 +1486,41 @@ export function VideoTheater({
               <span className="truncate font-display text-sm font-semibold text-white sm:text-base">
                 {video.title}
               </span>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleFullscreen();
-                }}
-                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-white/25 bg-black/70 px-3.5 text-xs font-semibold text-white transition hover:border-[var(--sv-accent)]"
-              >
-                <Minimize className="h-3.5 w-3.5" />
-                <span>Exit</span>
-              </button>
+              <div className="flex shrink-0 items-center gap-2">
+                {onOpenPartyChat && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpenPartyChat();
+                    }}
+                    className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition ${
+                      partyUnreadCount > 0
+                        ? 'border-rose-300 bg-rose-500/90 text-white hover:bg-rose-500'
+                        : 'border-white/25 bg-black/70 text-white hover:border-[var(--sv-accent)]'
+                    }`}
+                  >
+                    <MessageSquare className="h-3.5 w-3.5" />
+                    <span>Chat</span>
+                    {partyUnreadCount > 0 && (
+                      <span className="inline-flex min-w-[16px] items-center justify-center rounded-full bg-white px-1 font-mono text-[10px] leading-4 font-bold text-rose-600 tabular-nums">
+                        {partyUnreadCount > 99 ? '99+' : partyUnreadCount}
+                      </span>
+                    )}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleFullscreen();
+                  }}
+                  className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-white/25 bg-black/70 px-3.5 text-xs font-semibold text-white transition hover:border-[var(--sv-accent)]"
+                >
+                  <Minimize className="h-3.5 w-3.5" />
+                  <span>Exit</span>
+                </button>
+              </div>
             </div>
 
             {/* Center Cinema Play / Pause Button */}

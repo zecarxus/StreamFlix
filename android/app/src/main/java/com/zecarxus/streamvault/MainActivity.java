@@ -70,6 +70,9 @@ public class MainActivity extends BridgeActivity {
             WebView webView = this.bridge.getWebView();
             if (webView != null) {
                 webView.setBackgroundColor(APP_BG_COLOR);
+                webView.setVerticalScrollBarEnabled(false);
+                webView.setHorizontalScrollBarEnabled(false);
+                webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
                 WebSettings settings = webView.getSettings();
                 settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
                 settings.setMediaPlaybackRequiresUserGesture(false);

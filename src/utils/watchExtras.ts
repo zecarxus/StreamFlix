@@ -150,7 +150,27 @@ export async function updateNowWatchingCloud(
 
 /* ---------- Match Predictions ---------- */
 
-const VALID_GOAL_TAGS = new Set<GoalEventTag>(['G', 'P', 'HT', 'FK', 'Header']);
+export const GOAL_EVENT_TYPE_OPTIONS: Array<{ id: GoalEventTag; label: string }> = [
+  { id: 'G', label: 'Goal (Open Play)' },
+  { id: 'P', label: 'Penalty (P)' },
+  { id: 'FK', label: 'Free-Kick (FK)' },
+  { id: 'Header', label: 'Header' },
+  { id: 'Volley', label: 'Volley' },
+  { id: 'Brace', label: 'Brace (2 Goals)' },
+  { id: 'HT', label: 'Hat-Trick (HT)' },
+  { id: 'OG', label: 'Own Goal (OG)' },
+];
+
+const VALID_GOAL_TAGS = new Set<GoalEventTag>([
+  'G',
+  'P',
+  'FK',
+  'Header',
+  'Volley',
+  'Brace',
+  'HT',
+  'OG',
+]);
 
 export function sanitizeGoalScorers(raw: unknown): PredictedGoalEvent[] {
   if (!Array.isArray(raw)) return [];
@@ -165,7 +185,10 @@ export function sanitizeGoalScorers(raw: unknown): PredictedGoalEvent[] {
     const team: 'home' | 'away' = obj.team === 'away' ? 'away' : 'home';
     const rawTag = String(obj.tag || 'G') as GoalEventTag;
     const tag: GoalEventTag = VALID_GOAL_TAGS.has(rawTag) ? rawTag : 'G';
-    cleaned.push({ player, minute, team, tag });
+    const assist = typeof obj.assist === 'string' ? obj.assist.trim().slice(0, 40) : '';
+    const entry: PredictedGoalEvent = { player, minute, team, tag };
+    if (assist) entry.assist = assist;
+    cleaned.push(entry);
     if (cleaned.length >= 10) break;
   }
   return cleaned;
@@ -173,9 +196,11 @@ export function sanitizeGoalScorers(raw: unknown): PredictedGoalEvent[] {
 
 export function formatGoalEventBadge(ev: PredictedGoalEvent): string {
   const minPart = ev.minute ? ` ${ev.minute}` : '';
-  if (ev.tag === 'HT') return `${ev.player} HT${ev.minute ? ` (${ev.minute})` : ''}`;
-  if (ev.tag === 'G') return `${ev.player}${minPart}`;
-  return `${ev.player}${minPart} (${ev.tag})`;
+  const assistPart = ev.assist ? ` · ast. ${ev.assist}` : '';
+  if (ev.tag === 'HT') return `${ev.player} HT${ev.minute ? ` (${ev.minute})` : ''}${assistPart}`;
+  if (ev.tag === 'Brace') return `${ev.player} x2${ev.minute ? ` (${ev.minute})` : ''}${assistPart}`;
+  if (ev.tag === 'G') return `${ev.player}${minPart}${assistPart}`;
+  return `${ev.player}${minPart} (${ev.tag})${assistPart}`;
 }
 
 export function loadLocalPredictions(): Record<string, MatchPredictionEntry> {

@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, Maximize2, Minimize2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, Maximize2, MessageSquare, Minimize2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   hasNativeStreamRelay,
@@ -10,6 +10,8 @@ interface RustEmbedPlayerProps {
   title: string;
   channelLabel?: string;
   isLive?: boolean;
+  onOpenPartyChat?: () => void;
+  partyUnreadCount?: number;
 }
 
 /**
@@ -24,6 +26,8 @@ export function RustEmbedPlayer({
   title,
   channelLabel,
   isLive = false,
+  onOpenPartyChat,
+  partyUnreadCount = 0,
 }: RustEmbedPlayerProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const hideTimerRef = useRef<number | null>(null);
@@ -287,6 +291,29 @@ export function RustEmbedPlayer({
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
+              {onOpenPartyChat && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenPartyChat();
+                  }}
+                  aria-label="Open party chat"
+                  className={`inline-flex h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold backdrop-blur-sm transition ${
+                    partyUnreadCount > 0
+                      ? 'border-rose-300 bg-rose-500/90 text-white hover:bg-rose-500'
+                      : 'border-white/25 bg-black/70 text-white hover:border-[#A855F7] hover:bg-black/90'
+                  }`}
+                >
+                  <MessageSquare className="h-3.5 w-3.5" />
+                  <span>Chat</span>
+                  {partyUnreadCount > 0 && (
+                    <span className="inline-flex min-w-[16px] items-center justify-center rounded-full bg-white px-1 font-mono text-[10px] leading-4 font-bold text-rose-600 tabular-nums">
+                      {partyUnreadCount > 99 ? '99+' : partyUnreadCount}
+                    </span>
+                  )}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={(e) => {

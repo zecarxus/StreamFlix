@@ -661,8 +661,9 @@ service cloud.firestore {
           'id', 'hostId', 'hostUsername', 'hostDisplayName', 'title', 'streamUrl',
           'pageUrl', 'posterUrl', 'source', 'playbackKind', 'format', 'privacy',
           'controlMode', 'status', 'isPlaying', 'playbackTime', 'playbackRate',
-          'syncVersion', 'invitedUids', 'coHostUids', 'queue',
-          'readyCheckActive', 'countdownAt', 'createdAt', 'updatedAt'
+          'syncVersion', 'invitedUids', 'inviteExpiresAt', 'inviteExpiresMap',
+          'coHostUids', 'queue', 'readyCheckActive', 'countdownAt',
+          'createdAt', 'updatedAt'
         ])
         && isValidRoomCode(data.id)
         && data.id == roomId
@@ -684,6 +685,8 @@ service cloud.firestore {
         && data.playbackRate is number && data.playbackRate >= 0.5 && data.playbackRate <= 2.5
         && data.syncVersion is number && data.syncVersion >= 0
         && data.invitedUids is list && data.invitedUids.size() <= 50
+        && (!('inviteExpiresAt' in data) || (data.inviteExpiresAt is number && data.inviteExpiresAt >= 0))
+        && (!('inviteExpiresMap' in data) || (data.inviteExpiresMap is map && data.inviteExpiresMap.size() <= 50))
         && data.coHostUids is list && data.coHostUids.size() <= 10
         && data.queue is list && data.queue.size() <= 20
         && (!('readyCheckActive' in data) || data.readyCheckActive is bool)

@@ -35,8 +35,9 @@ export interface DiscoveredTvDevice {
 }
 
 export interface NativeNotificationPayload {
-  kind?: 'message' | 'match-live' | 'match-soon';
+  kind?: 'message' | 'party' | 'match-live' | 'match-soon';
   friendshipId?: string;
+  watchRoomId?: string;
   matchId?: string;
   homeTeam?: string;
   awayTeam?: string;

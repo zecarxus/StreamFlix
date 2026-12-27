@@ -1,12 +1,16 @@
-import { Check, Eye, Lock, Minus, Plus, Target, Users, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Check, ChevronDown, Eye, Loader2, Lock, Minus, Plus, Target, Users, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import type {
   GoalEventTag,
   MatchPredictionEntry,
   PredictedGoalEvent,
   SportsMatchItem,
 } from '../types';
-import { formatGoalEventBadge, sanitizeGoalScorers } from '../utils/watchExtras';
+import {
+  formatGoalEventBadge,
+  GOAL_EVENT_TYPE_OPTIONS,
+  sanitizeGoalScorers,
+} from '../utils/watchExtras';
 
 interface MatchPredictionModalProps {
   match: SportsMatchItem | null;
@@ -19,17 +23,9 @@ interface MatchPredictionModalProps {
     homeScore: number,
     awayScore: number,
     goalScorers?: PredictedGoalEvent[],
-  ) => void;
+  ) => void | Promise<{ ok: boolean; error?: string } | void>;
   onClose: () => void;
 }
-
-const EVENT_TAG_OPTIONS: Array<{ id: GoalEventTag; label: string }> = [
-  { id: 'G', label: 'Goal' },
-  { id: 'P', label: 'Penalty (P)' },
-  { id: 'HT', label: 'Hat-Trick (HT)' },
-  { id: 'FK', label: 'Free-Kick' },
-  { id: 'Header', label: 'Header' },
-];
 
 export function MatchPredictionModal({
   match,
@@ -47,20 +43,33 @@ export function MatchPredictionModal({
     savedPrediction?.goalScorers ? [...savedPrediction.goalScorers] : [],
   );
   const [playerInput, setPlayerInput] = useState('');
+  const [assistInput, setAssistInput] = useState('');
   const [minInput, setMinInput] = useState('');
   const [team, setTeam] = useState<'home' | 'away'>('home');
   const [tag, setTag] = useState<GoalEventTag>('G');
+  const [saving, setSaving] = useState(false);
+  const [saveNotice, setSaveNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const lastOpenedKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!match) return;
+    if (!match) {
+      lastOpenedKeyRef.current = null;
+      return;
+    }
+    const openKey = `${match.id}:${initialTab}`;
+    if (lastOpenedKeyRef.current === openKey) return;
+    lastOpenedKeyRef.current = openKey;
     setTab(initialTab);
     setHomeScore(savedPrediction?.homeScore ?? 1);
     setAwayScore(savedPrediction?.awayScore ?? 1);
     setScorers(savedPrediction?.goalScorers ? [...savedPrediction.goalScorers] : []);
     setPlayerInput('');
+    setAssistInput('');
     setMinInput('');
     setTeam('home');
     setTag('G');
+    setSaving(false);
+    setSaveNotice(null);
   }, [match, initialTab, savedPrediction]);
 
   useEffect(() => {
@@ -100,6 +109,7 @@ export function MatchPredictionModal({
   const handleAddScorer = () => {
     const player = playerInput.trim().slice(0, 40);
     if (!player || scorers.length >= 10) return;
+    const assist = assistInput.trim().slice(0, 40);
     const next = sanitizeGoalScorers([
       ...scorers,
       {
@@ -107,17 +117,39 @@ export function MatchPredictionModal({
         minute: minInput.trim().slice(0, 12),
         team,
         tag,
+        ...(assist ? { assist } : {}),
       },
     ]);
     setScorers(next);
     setPlayerInput('');
+    setAssistInput('');
     setMinInput('');
   };
 
-  const handleSave = () => {
-    if (!onSavePrediction || !isUpcoming) return;
-    onSavePrediction(match, homeScore, awayScore, scorers);
-    setTab('circle');
+  const handleSave = async () => {
+    if (!onSavePrediction || !isUpcoming || saving) return;
+    setSaving(true);
+    setSaveNotice(null);
+    try {
+      const result = await onSavePrediction(match, homeScore, awayScore, scorers);
+      if (result && !result.ok) {
+        setSaveNotice({
+          type: 'err',
+          text: result.error || 'Saved locally, but could not sync to friends right now.',
+        });
+      } else {
+        setSaveNotice({ type: 'ok', text: 'Prediction saved!' });
+      }
+      setTab('circle');
+    } catch {
+      setSaveNotice({
+        type: 'err',
+        text: 'Saved locally, but could not sync to friends right now.',
+      });
+      setTab('circle');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -201,6 +233,25 @@ export function MatchPredictionModal({
 
         {/* Modal Body */}
         <div className="flex-1 overflow-y-auto px-5 py-4">
+          {saveNotice && (
+            <div
+              className={`mb-3 flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs font-medium ${
+                saveNotice.type === 'ok'
+                  ? 'border-emerald-400/45 bg-emerald-500/15 text-emerald-200'
+                  : 'border-amber-400/45 bg-amber-500/15 text-amber-200'
+              }`}
+            >
+              <span>{saveNotice.text}</span>
+              <button
+                type="button"
+                onClick={() => setSaveNotice(null)}
+                aria-label="Dismiss message"
+                className="shrink-0 opacity-75 hover:opacity-100"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
           {tab === 'circle' ? (
             combinedCalls.length === 0 ? (
               <div className="py-10 text-center">
@@ -293,11 +344,13 @@ export function MatchPredictionModal({
                               )}
                               <span
                                 className={
-                                  ev.tag === 'HT'
+                                  ev.tag === 'HT' || ev.tag === 'Brace'
                                     ? 'font-semibold text-amber-300'
-                                    : ev.team === 'away'
-                                      ? 'text-sky-300'
-                                      : 'text-purple-100'
+                                    : ev.tag === 'OG'
+                                      ? 'font-semibold text-rose-300'
+                                      : ev.team === 'away'
+                                        ? 'text-sky-300'
+                                        : 'text-purple-100'
                                 }
                               >
                                 {formatGoalEventBadge(ev)}
@@ -416,7 +469,7 @@ export function MatchPredictionModal({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="grid grid-cols-[1fr_92px] gap-2">
                   <input
                     type="text"
                     value={playerInput}
@@ -427,9 +480,9 @@ export function MatchPredictionModal({
                         handleAddScorer();
                       }
                     }}
-                    placeholder="Player (e.g. Ronaldo)"
+                    placeholder="Scorer (e.g. Ronaldo)"
                     maxLength={40}
-                    className="min-h-[40px] min-w-[140px] flex-1 rounded-xl border border-[#3E2B6B] bg-[#0B0714] px-3 py-2 text-xs text-white placeholder-purple-300/45 outline-none focus:border-[#A855F7]"
+                    className="min-h-[40px] min-w-0 rounded-xl border border-[#3E2B6B] bg-[#0B0714] px-3 py-2 text-xs text-white placeholder-purple-300/45 outline-none focus:border-[#A855F7]"
                   />
                   <input
                     type="text"
@@ -443,40 +496,56 @@ export function MatchPredictionModal({
                     }}
                     placeholder="Min (67')"
                     maxLength={12}
-                    className="min-h-[40px] w-24 rounded-xl border border-[#3E2B6B] bg-[#0B0714] px-3 py-2 font-mono text-xs text-white placeholder-purple-300/45 outline-none focus:border-[#A855F7]"
+                    className="min-h-[40px] rounded-xl border border-[#3E2B6B] bg-[#0B0714] px-3 py-2 font-mono text-xs text-white placeholder-purple-300/45 outline-none focus:border-[#A855F7]"
                   />
-                  <button
-                    type="button"
-                    onClick={handleAddScorer}
-                    disabled={!playerInput.trim() || scorers.length >= 10}
-                    className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[#A855F7]/60 bg-[#A855F7]/20 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#A855F7] disabled:opacity-40"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    <span>Add</span>
-                  </button>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5">
-                  {EVENT_TAG_OPTIONS.map((opt) => {
-                    const active = tag === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setTag(opt.id)}
-                        className={`min-h-[34px] rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
-                          active
-                            ? opt.id === 'HT'
-                              ? 'border-amber-400/70 bg-amber-400/20 text-amber-200'
-                              : 'border-[#A855F7] bg-[#A855F7]/30 text-white'
-                            : 'border-[#3E2B6B] bg-[#0B0714] text-purple-200/75 hover:text-white'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div className="relative">
+                    <select
+                      value={tag}
+                      onChange={(e) => setTag(e.target.value as GoalEventTag)}
+                      aria-label="Goal type"
+                      className="min-h-[40px] w-full appearance-none rounded-xl border border-[#3E2B6B] bg-[#0B0714] py-2 pr-9 pl-3 text-xs font-medium text-white outline-none focus:border-[#A855F7]"
+                    >
+                      {GOAL_EVENT_TYPE_OPTIONS.map((opt) => (
+                        <option key={opt.id} value={opt.id} className="bg-[#120D21] text-white">
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-purple-300/75" />
+                  </div>
+
+                  <input
+                    type="text"
+                    value={assistInput}
+                    onChange={(e) => setAssistInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddScorer();
+                      }
+                    }}
+                    placeholder={
+                      tag === 'P' || tag === 'OG'
+                        ? 'Assist (optional / N/A)'
+                        : 'Assist by (optional)'
+                    }
+                    maxLength={40}
+                    className="min-h-[40px] min-w-0 rounded-xl border border-[#3E2B6B] bg-[#0B0714] px-3 py-2 text-xs text-white placeholder-purple-300/45 outline-none focus:border-[#A855F7]"
+                  />
                 </div>
+
+                <button
+                  type="button"
+                  onClick={handleAddScorer}
+                  disabled={!playerInput.trim() || scorers.length >= 10}
+                  className="inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#A855F7]/60 bg-[#A855F7]/20 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#A855F7] disabled:opacity-40"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Add Goal Event</span>
+                </button>
 
                 {scorers.length > 0 && (
                   <ul className="divide-y divide-[#2E1F52] rounded-xl border border-[#2E1F52] bg-[#0B0714]/70">
@@ -489,7 +558,15 @@ export function MatchPredictionModal({
                           <span className="mr-2 text-[11px] text-purple-300/75">
                             {ev.team === 'home' ? match.homeTeam : match.awayTeam}
                           </span>
-                          <span className={ev.tag === 'HT' ? 'font-bold text-amber-300' : ''}>
+                          <span
+                            className={
+                              ev.tag === 'HT' || ev.tag === 'Brace'
+                                ? 'font-bold text-amber-300'
+                                : ev.tag === 'OG'
+                                  ? 'font-semibold text-rose-300'
+                                  : ''
+                            }
+                          >
                             {formatGoalEventBadge(ev)}
                           </span>
                         </span>
@@ -522,11 +599,16 @@ export function MatchPredictionModal({
             </button>
             <button
               type="button"
-              onClick={handleSave}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#A855F7] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#C084FC]"
+              onClick={() => void handleSave()}
+              disabled={saving}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#A855F7] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#C084FC] disabled:opacity-65"
             >
-              <Check className="h-4 w-4" />
-              <span>Save Prediction</span>
+              {saving ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Check className="h-4 w-4" />
+              )}
+              <span>{saving ? 'Saving…' : 'Save Prediction'}</span>
             </button>
           </div>
         )}

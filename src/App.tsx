@@ -25,6 +25,7 @@ import {
   Settings,
   Tv,
   UserCircle2,
+  Users,
   X,
 } from 'lucide-react';
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -59,6 +60,7 @@ import { SettingsModal } from './components/SettingsModal';
 import { SupportModal } from './components/SupportModal';
 import { UserAvatar } from './components/UserAvatar';
 import { VideoTheater } from './components/VideoTheater';
+import { WatchPartyHub } from './components/WatchPartyHub';
 import { WatchPartyView } from './components/WatchPartyView';
 import { WatchReceiver } from './components/WatchReceiver';
 import {
@@ -117,6 +119,7 @@ import {
 } from './utils/nativeBridge';
 import { checkForAppUpdate, type AppUpdateInfo } from './utils/appUpdate';
 import { isRelayOwnerProfile } from './utils/relayCodes';
+import { getWatchInviteExpiryMs, isWatchInviteActive } from './utils/watchParty';
 import {
   APP_SESSION_ID,
   countCorrectPredictions,
@@ -485,6 +488,7 @@ export function App() {
   const [watchPartySeed, setWatchPartySeed] = useState<WatchPartySeed | null>(null);
   const [activeWatchPartyRoomId, setActiveWatchPartyRoomId] = useState<string | null>(null);
   const [invitedWatchRooms, setInvitedWatchRooms] = useState<WatchRoom[]>([]);
+  const [inviteNowMs, setInviteNowMs] = useState(() => Date.now());
   const [relayPass, setRelayPass] = useState<{ active: boolean; boundUrl: string | null }>({
     active: false,
     boundUrl: null,
@@ -574,10 +578,17 @@ export function App() {
   const [acceptedFriendships, setAcceptedFriendships] = useState<FriendshipItem[]>([]);
   const seenMessageIdsRef = useRef<Set<string>>(new Set());
   const initializedChatIdsRef = useRef<Set<string>>(new Set());
+  const seenWatchInviteIdsRef = useRef<Set<string>>(new Set());
+  const initializedWatchInvitesRef = useRef(false);
+  const activeWatchPartyRoomIdRef = useRef<string | null>(null);
   const notifiedMatchKeysRef = useRef<Set<string>>(loadNotifiedMatchKeys());
   const sportsPrefsHydratedUidRef = useRef<string | null>(null);
   const sportsPrefsSaveTimerRef = useRef<number | null>(null);
   const suppressNextSportsPrefsSyncRef = useRef(false);
+
+  useEffect(() => {
+    activeWatchPartyRoomIdRef.current = activeWatchPartyRoomId;
+  }, [activeWatchPartyRoomId]);
 
   useEffect(() => {
     saveNotifications(notifications);
@@ -663,6 +674,8 @@ export function App() {
           setPendingFriendshipId(payload.friendshipId);
         }
         setSection('friends');
+      } else if (payload.kind === 'party' && payload.watchRoomId) {
+        setActiveWatchPartyRoomId(payload.watchRoomId);
       } else if (payload.matchId && payload.homeTeam && payload.awayTeam) {
         setSection('browse');
         setExternalRustMatchRequest({
@@ -740,6 +753,8 @@ export function App() {
         setPendingFriendshipId(item.friendshipId);
       }
       setSection('friends');
+    } else if (item.kind === 'party' && item.watchRoomId) {
+      setActiveWatchPartyRoomId(item.watchRoomId);
     } else if (item.match) {
       setSection('browse');
       setExternalRustMatchRequest({ match: item.match, nonce: Date.now() });
@@ -1120,10 +1135,12 @@ export function App() {
     };
   }, [authReady, firebaseUser, profile]);
 
-  // Watch active Watch Party rooms where the signed-in user is invited
+  // Watch active Watch Party rooms where the signed-in user is invited + send alerts for new invites
   useEffect(() => {
     if (!authReady || !firebaseUser || !profile) {
       setInvitedWatchRooms([]);
+      initializedWatchInvitesRef.current = false;
+      seenWatchInviteIdsRef.current.clear();
       return;
     }
 
@@ -1140,6 +1157,45 @@ export function App() {
           .map((d) => ({ ...(d.data() as WatchRoom), id: d.id }))
           .filter((room) => room.status === 'active');
         setInvitedWatchRooms(activeRooms);
+
+        if (!initializedWatchInvitesRef.current) {
+          for (const room of activeRooms) {
+            const expiryMs = getWatchInviteExpiryMs(room, firebaseUser.uid);
+            seenWatchInviteIdsRef.current.add(`${room.id}:${expiryMs}`);
+          }
+          initializedWatchInvitesRef.current = true;
+          return;
+        }
+
+        for (const room of activeRooms) {
+          const expiryMs = getWatchInviteExpiryMs(room, firebaseUser.uid);
+          if (expiryMs <= Date.now()) continue;
+          const seenKey = `${room.id}:${expiryMs}`;
+          if (seenWatchInviteIdsRef.current.has(seenKey)) continue;
+          seenWatchInviteIdsRef.current.add(seenKey);
+          if (room.hostId === firebaseUser.uid) continue;
+          if (activeWatchPartyRoomIdRef.current === room.id) continue;
+
+          const hostLabel = room.hostDisplayName || `@${room.hostUsername}`;
+          const title = `Watch Party Invite (30s)`;
+          const body = `${hostLabel} invited you to watch ${room.title}`;
+          pushNotification({
+            id: `party_${room.id}_${expiryMs}`,
+            kind: 'party',
+            title,
+            body,
+            createdAtMs: Date.now(),
+            watchRoomId: room.id,
+          });
+          showBrowserNotification(title, body, {
+            tag: `sv_party_${room.id}`,
+            channel: 'streamvault_alerts',
+            payload: { kind: 'party', watchRoomId: room.id },
+            onClick: () => {
+              setActiveWatchPartyRoomId(room.id);
+            },
+          });
+        }
       },
       () => {
         // Ignore background listener errors silently
@@ -1147,7 +1203,22 @@ export function App() {
     );
 
     return () => unsub();
-  }, [authReady, firebaseUser, profile]);
+  }, [authReady, firebaseUser, profile, pushNotification]);
+
+  const activeInvitedWatchRooms = useMemo(() => {
+    const uid = firebaseUser?.uid || profile?.uid || '';
+    if (!uid) return [];
+    return invitedWatchRooms.filter((room) => isWatchInviteActive(room, uid, inviteNowMs));
+  }, [invitedWatchRooms, firebaseUser?.uid, profile?.uid, inviteNowMs]);
+
+  useEffect(() => {
+    if (invitedWatchRooms.length === 0) return;
+    setInviteNowMs(Date.now());
+    const timer = window.setInterval(() => {
+      setInviteNowMs(Date.now());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [invitedWatchRooms.length]);
 
   // Listen for pending Zecarxus-only custom review popup sent to the signed-in user
   useEffect(() => {
@@ -2170,13 +2241,70 @@ export function App() {
     [firebaseUser],
   );
 
+  // Keep Now Watching presence alive with a heartbeat and clear it when going offline/backgrounded
+  useEffect(() => {
+    if (!firebaseUser) return;
+    const uid = firebaseUser.uid;
+    let hideTimer: number | null = null;
+
+    const sendInactive = () => {
+      const prev = lastNowWatchingRef.current;
+      if (!prev || !prev.isPlaying) return;
+      void updateNowWatchingCloud(uid, {
+        title: prev.title || 'Idle',
+        source: prev.source || 'horizon',
+        pageUrl: prev.pageUrl || '',
+        posterUrl: prev.posterUrl,
+        isPlaying: false,
+      });
+    };
+
+    const sendHeartbeat = () => {
+      const current = lastNowWatchingRef.current;
+      if (!current || !current.isPlaying || document.hidden) return;
+      void updateNowWatchingCloud(uid, current);
+    };
+
+    const heartbeatId = window.setInterval(sendHeartbeat, 50_000);
+
+    const onVisibilityChange = () => {
+      if (hideTimer !== null) {
+        window.clearTimeout(hideTimer);
+        hideTimer = null;
+      }
+      if (document.hidden) {
+        hideTimer = window.setTimeout(() => {
+          sendInactive();
+        }, 15_000);
+      } else {
+        sendHeartbeat();
+      }
+    };
+
+    const onPageHide = () => {
+      sendInactive();
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('beforeunload', onPageHide);
+
+    return () => {
+      window.clearInterval(heartbeatId);
+      if (hideTimer !== null) window.clearTimeout(hideTimer);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('beforeunload', onPageHide);
+    };
+  }, [firebaseUser]);
+
   const handleSavePrediction = useCallback(
-    (
+    async (
       match: SportsMatchItem,
       homeScore: number,
       awayScore: number,
       goalScorers?: PredictedGoalEvent[],
-    ) => {
+    ): Promise<{ ok: boolean; error?: string }> => {
       const matchDocId = makeSafeDocId('m', match.id);
       const cleanScorers = sanitizeGoalScorers(goalScorers);
       const localEntry: MatchPredictionEntry = {
@@ -2199,8 +2327,20 @@ export function App() {
         return next;
       });
       if (firebaseUser && profile) {
-        void savePredictionCloud(profile, match, homeScore, awayScore, cleanScorers).catch(() => {});
+        try {
+          await savePredictionCloud(profile, match, homeScore, awayScore, cleanScorers);
+          return { ok: true };
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : '';
+          return {
+            ok: false,
+            error: msg.includes('permission')
+              ? 'Saved on this device, but cloud sync was denied.'
+              : 'Saved on this device, but cloud sync failed. Check your connection.',
+          };
+        }
       }
+      return { ok: true };
     },
     [firebaseUser, profile],
   );
@@ -2243,9 +2383,10 @@ export function App() {
     );
   }
 
-  const navItems: Array<{ id: AppSection; label: string; icon: typeof Compass; badge?: number }> = [
+  const navItems: Array<{ id: AppSection; label: string; shortLabel?: string; icon: typeof Compass; badge?: number }> = [
     { id: 'browse', label: 'Browse', icon: Compass },
-    { id: 'extractor', label: 'Extractor', icon: Link2 },
+    { id: 'extractor', label: 'Extractor', shortLabel: 'Extract', icon: Link2 },
+    { id: 'party', label: 'Party', icon: Users, badge: activeInvitedWatchRooms.length },
     { id: 'friends', label: 'Friends', icon: MessageSquare, badge: unreadChatCount },
     { id: 'history', label: 'History', icon: History, badge: history.length },
   ];
@@ -2286,7 +2427,7 @@ export function App() {
                   {typeof tab.badge === 'number' && tab.badge > 0 && (
                     <span
                       className={`inline-flex min-w-[16px] items-center justify-center rounded-full px-1 font-mono text-[10px] leading-4 font-semibold tabular-nums ${
-                        tab.id === 'friends'
+                        tab.id === 'friends' || tab.id === 'party'
                           ? active
                             ? 'bg-black/25 text-current'
                             : 'bg-rose-500 text-white'
@@ -2348,7 +2489,7 @@ export function App() {
               onClick={() => setSupportOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/80 px-2.5 py-2 text-xs font-medium whitespace-nowrap text-[var(--sv-text)] transition hover:border-rose-500/50 active:scale-[0.97] sm:px-3"
               title="Support StreamVault"
-              aria-label="Open support QR"
+              aria-label="Open support message"
             >
               <Heart className="h-3.5 w-3.5 text-rose-400" />
               <span className="hidden lg:inline">Support</span>
@@ -2394,41 +2535,11 @@ export function App() {
             onRelaySessionEnd={handleRelaySessionEnd}
             onOpenCast={openCastForVideo}
             onVideoElementReady={setVideoElement}
+            onNowWatchingChange={handleNowWatchingChange}
             onLeave={() => setActiveWatchPartyRoomId(null)}
           />
         ) : (
           <>
-            {invitedWatchRooms.length > 0 && section !== 'friends' && (
-              <div className="sv-glass flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--sv-accent)]/40 px-4 py-3">
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-[var(--sv-text)]">
-                    Watch Party invite from{' '}
-                    {invitedWatchRooms[0].hostDisplayName || invitedWatchRooms[0].hostUsername}
-                  </p>
-                  <p className="truncate text-[11px] text-[var(--sv-muted)]">
-                    {invitedWatchRooms[0].title}
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setActiveWatchPartyRoomId(invitedWatchRooms[0].id)}
-                    className="rounded-xl bg-[var(--sv-accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]"
-                  >
-                    Join Party
-                  </button>
-                  {invitedWatchRooms.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => setSection('friends')}
-                      className="rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/80 px-2.5 py-1.5 text-[11px] font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97]"
-                    >
-                      +{invitedWatchRooms.length - 1} more
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
         <div key={section} className="sv-fade-up space-y-5">
         {/* SECTION 1 (MAIN): Horizon & Sodium Catalog Browser */}
         {section === 'browse' && (
@@ -2962,6 +3073,25 @@ export function App() {
           </>
         )}
 
+        {/* Dedicated Watch Party Section */}
+        {section === 'party' && (
+          <WatchPartyHub
+            profile={profile}
+            needsUsernameSetup={needsUsernameSetup}
+            invitedRooms={activeInvitedWatchRooms}
+            nowMs={inviteNowMs}
+            onJoinWatchParty={(roomId) => {
+              if (!firebaseUser || !profile || needsUsernameSetup) {
+                setAuthModalOpen(true);
+                return;
+              }
+              setActiveWatchPartyRoomId(roomId);
+            }}
+            onOpenAuth={() => setAuthModalOpen(true)}
+            onGoToBrowse={() => setSection('browse')}
+          />
+        )}
+
         {/* SECTION 3: Friends, Chat & Movies Watched by Friends */}
         {section === 'friends' && (
           <FriendsSection
@@ -2995,7 +3125,7 @@ export function App() {
             onActiveFriendshipChange={(fid) => {
               activeChatFriendshipIdRef.current = fid;
             }}
-            invitedRooms={invitedWatchRooms}
+            invitedRooms={activeInvitedWatchRooms}
             onJoinWatchParty={(roomId) => {
               if (!firebaseUser || !profile || needsUsernameSetup) {
                 setAuthModalOpen(true);
@@ -3058,27 +3188,28 @@ export function App() {
       {!activeWatchPartyRoomId && (
         <nav
           aria-label="Mobile sections"
-          className="sv-mobile-dock sv-glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 grid grid-cols-4 gap-1 rounded-2xl border border-[var(--sv-border)] p-1.5 shadow-2xl shadow-black/40 md:hidden"
+          className="sv-mobile-dock sv-glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 grid grid-cols-5 gap-1 rounded-2xl border border-[var(--sv-border)] p-1.5 shadow-2xl shadow-black/40 md:hidden"
         >
           {navItems.map((tab) => {
             const Icon = tab.icon;
             const active = section === tab.id;
+            const showDot = (tab.id === 'friends' || tab.id === 'party') && typeof tab.badge === 'number' && tab.badge > 0;
             return (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setSection(tab.id)}
-                className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-2 text-[10px] font-semibold tracking-wide whitespace-nowrap transition active:scale-[0.95] ${
+                className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-2 text-[10px] font-semibold tracking-wide whitespace-nowrap transition active:scale-[0.95] ${
                   active
                     ? 'bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm'
                     : 'text-[var(--sv-muted)] hover:text-[var(--sv-text)]'
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
-                <span>{tab.label}</span>
-                {tab.id === 'friends' && typeof tab.badge === 'number' && tab.badge > 0 && (
-                  <span className="absolute top-1 right-2.5 inline-flex min-w-[15px] items-center justify-center rounded-full bg-rose-500 px-1 font-mono text-[9px] font-bold leading-4 text-white tabular-nums">
-                    {tab.badge > 9 ? '9+' : tab.badge}
+                <span>{tab.shortLabel || tab.label}</span>
+                {showDot && (
+                  <span className="absolute top-1 right-1.5 inline-flex min-w-[15px] items-center justify-center rounded-full bg-rose-500 px-1 font-mono text-[9px] font-bold leading-4 text-white tabular-nums">
+                    {tab.badge && tab.badge > 9 ? '9+' : tab.badge}
                   </span>
                 )}
               </button>

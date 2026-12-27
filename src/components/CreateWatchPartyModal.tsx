@@ -248,7 +248,7 @@ export function CreateWatchPartyModal({
             <div className="mb-2 flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--sv-text)]">
                 <UserPlus className="h-3.5 w-3.5 text-[var(--sv-accent)]" />
-                <span>Invite Friends</span>
+                <span>Invite Friends <span className="font-normal text-[var(--sv-muted)]">(valid 30s)</span></span>
               </span>
               {friends.length > 0 && (
                 <button

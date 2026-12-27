@@ -63,7 +63,7 @@ interface RustSportsViewProps {
     homeScore: number,
     awayScore: number,
     goalScorers?: PredictedGoalEvent[],
-  ) => void;
+  ) => void | Promise<{ ok: boolean; error?: string } | void>;
 }
 
 function TeamCrest({

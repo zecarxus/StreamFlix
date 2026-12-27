@@ -150,7 +150,7 @@ interface BrowseSectionProps {
     homeScore: number,
     awayScore: number,
     goalScorers?: PredictedGoalEvent[],
-  ) => void;
+  ) => void | Promise<{ ok: boolean; error?: string } | void>;
   history?: HistoryEntry[];
   watchLaterTitles?: string[];
 }
@@ -624,6 +624,8 @@ export function BrowseSection({
         posterUrl: selectedMatch.competitionLogo || selectedMatch.homeLogo,
         isPlaying: true,
       });
+    } else {
+      onNowWatchingChange?.(null);
     }
   }, [
     activeVideo,
@@ -635,6 +637,12 @@ export function BrowseSection({
     selectedTitle,
     onNowWatchingChange,
   ]);
+
+  useEffect(() => {
+    return () => {
+      onNowWatchingChange?.(null);
+    };
+  }, [onNowWatchingChange]);
 
   const availableTeams = useMemo<FavoriteTeam[]>(() => {
     const map = new Map<string, FavoriteTeam>();
@@ -1024,7 +1032,7 @@ export function BrowseSection({
   );
 
   return (
-    <div style={sourceStyle} className="relative space-y-5 text-[var(--sv-text)]">
+    <div style={sourceStyle} className="relative text-[var(--sv-text)]">
       {/* Full-viewport purple atmospheric background photo when Rust is active */}
       {isRust && (
         <div
@@ -1053,8 +1061,7 @@ export function BrowseSection({
         </div>
       )}
 
-      <div className="relative space-y-5">
-      {/* Slide-out Horizon / Sodium Navigation Drawer */}
+      {/* Slide-out Horizon / Sodium Navigation Drawer (kept outside space-y-5 to avoid layout jump) */}
       {drawerOpen && (
         <div
           className="fixed inset-0 z-50 flex bg-black/75 backdrop-blur-xs"
@@ -1675,6 +1682,7 @@ export function BrowseSection({
         </div>
       )}
 
+      <div className="relative space-y-5">
       {/* Direct Rust Live Match Player (Language / Channel Selector) */}
       {selectedMatch && (
         <section className="overflow-hidden rounded-2xl border border-[#5B36A8]/80 bg-[#140E24]/95 p-4 shadow-xl shadow-purple-950/40 sm:p-5">

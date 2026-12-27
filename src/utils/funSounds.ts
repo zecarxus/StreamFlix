@@ -19,6 +19,10 @@ function getAudioContext(): AudioContext | null {
   }
 }
 
+export function unlockSoundAudio(): void {
+  getAudioContext();
+}
+
 export function playSpinTick(): void {
   const ctx = getAudioContext();
   if (!ctx) return;

@@ -1,6 +1,6 @@
 export type MediaFilter = 'all' | 'videos' | 'images';
 
-export type AppSection = 'browse' | 'extractor' | 'friends' | 'history';
+export type AppSection = 'browse' | 'extractor' | 'party' | 'friends' | 'history';
 
 export type CatalogSourceId = 'horizon' | 'sodium' | 'rust';
 
@@ -248,12 +248,13 @@ export interface FavoritePlayer {
 
 export interface NotificationItem {
   id: string;
-  kind: 'message' | 'match-live' | 'match-soon' | 'system';
+  kind: 'message' | 'party' | 'match-live' | 'match-soon' | 'system';
   title: string;
   body: string;
   createdAtMs: number;
   read: boolean;
   friendshipId?: string;
+  watchRoomId?: string;
   match?: SportsMatchItem;
   iconUrl?: string;
 }
@@ -290,6 +291,8 @@ export interface WatchRoom {
   playbackRate: number;
   syncVersion: number;
   invitedUids: string[];
+  inviteExpiresAt?: number;
+  inviteExpiresMap?: Record<string, number>;
   coHostUids: string[];
   queue: WatchQueueItem[];
   readyCheckActive?: boolean;
@@ -380,13 +383,14 @@ export interface NowWatchingEntry {
   updatedAtMs: number;
 }
 
-export type GoalEventTag = 'G' | 'P' | 'HT' | 'FK' | 'Header';
+export type GoalEventTag = 'G' | 'P' | 'FK' | 'Header' | 'Volley' | 'Brace' | 'HT' | 'OG';
 
 export interface PredictedGoalEvent {
   player: string;
   minute: string;
   team: 'home' | 'away';
   tag: GoalEventTag;
+  assist?: string;
 }
 
 export interface MatchPredictionEntry {

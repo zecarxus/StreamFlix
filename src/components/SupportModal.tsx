@@ -1,5 +1,5 @@
-import { Coffee, Heart, QrCode, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Heart, X } from 'lucide-react';
+import { useEffect } from 'react';
 
 interface SupportModalProps {
   isOpen: boolean;
@@ -7,11 +7,8 @@ interface SupportModalProps {
 }
 
 export function SupportModal({ isOpen, onClose }: SupportModalProps) {
-  const [imgFailed, setImgFailed] = useState(false);
-
   useEffect(() => {
     if (!isOpen) return;
-    setImgFailed(false);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -35,18 +32,18 @@ export function SupportModal({ isOpen, onClose }: SupportModalProps) {
       >
         <div className="flex items-start justify-between gap-3 border-b border-[var(--sv-border)] pb-4">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-400">
-              <Coffee className="h-4 w-4" />
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-400">
+              <Heart className="h-4 w-4 fill-rose-400" />
             </span>
             <div>
               <h2
                 id="support-modal-title"
                 className="font-display text-lg font-bold text-[var(--sv-text)]"
               >
-                Buy me a cawfee!
+                No Coin Asked, Gentle Friend
               </h2>
               <p className="text-xs text-[var(--sv-muted)]">
-                Scan the QR code below to chip in
+                StreamVault is wholly free, now and evermore
               </p>
             </div>
           </div>
@@ -62,41 +59,31 @@ export function SupportModal({ isOpen, onClose }: SupportModalProps) {
         </div>
 
         <div className="mt-5 flex flex-col items-center text-center">
-          <div className="relative flex h-64 w-64 items-center justify-center overflow-hidden rounded-xl border border-[var(--sv-border)] bg-[#0e0e0e] p-2">
-            {!imgFailed ? (
-              <img
-                src="/assets/aistudio/IMG_20261217_134325_121_fdb749bd.jpg"
-                alt="Buy me a cawfee QR code"
-                onError={() => setImgFailed(true)}
-                className="h-full w-full rounded-lg object-contain"
-              />
-            ) : (
-              <div className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-lg bg-[var(--sv-surface-2)] p-4 text-[var(--sv-muted)]">
-                <QrCode className="h-10 w-10 text-[var(--sv-accent)]" />
-                <span className="font-display text-sm font-bold text-[var(--sv-text)]">
-                  Buy me a cawfee!
-                </span>
-                <span className="text-xs">Thank you for supporting the project</span>
-              </div>
-            )}
+          <div className="rounded-2xl border border-[var(--sv-accent)]/30 bg-[var(--sv-bg)]/70 px-5 py-6">
+            <p className="text-sm leading-relaxed text-[var(--sv-text)] italic">
+              &ldquo;Hark, noble watcher! Put away thy purse, for this hall asketh not a single
+              farthing of thee. Yet should thy heart swell with gratitude, seek out some weary,
+              needy soul upon thy path and bestow upon them what kindness thou canst spare.
+              By God&apos;s good grace, thy mercy unto them shall surely smile back upon me as
+              well—and keep our lanterns burning bright!&rdquo;
+            </p>
+            <p className="mt-3 font-mono text-[10px] tracking-widest text-[var(--sv-accent)] uppercase">
+              — Keep thy gold, share thy grace
+            </p>
           </div>
 
-          <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--sv-text)]">
+          <p className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--sv-muted)]">
             <Heart className="h-3.5 w-3.5 fill-rose-400 text-rose-400" />
-            <span>Truly appreciate any help!</span>
-          </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-[var(--sv-muted)]">
-            Every little tip helps keep StreamVault fast, clean, and ad-free. Thanks a ton for
-            watching and supporting!
+            <span>Fare thee well, and watch in joy!</span>
           </p>
 
           <div className="mt-5 flex w-full items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="w-full rounded-lg bg-[var(--sv-accent)] px-4 py-2.5 text-xs font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)]"
+              className="w-full rounded-xl bg-[var(--sv-accent)] px-4 py-2.5 text-xs font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.98]"
             >
-              Done
+              Fare Thee Well
             </button>
           </div>
         </div>

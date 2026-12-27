@@ -18,6 +18,38 @@ import type {
 
 const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
+export const WATCH_INVITE_TTL_MS = 30_000;
+
+export function getWatchInviteExpiryMs(room: WatchRoom, uid: string): number {
+  const perUser = room.inviteExpiresMap?.[uid];
+  if (typeof perUser === 'number' && Number.isFinite(perUser) && perUser > 0) {
+    return perUser;
+  }
+  if (
+    typeof room.inviteExpiresAt === 'number' &&
+    Number.isFinite(room.inviteExpiresAt) &&
+    room.inviteExpiresAt > 0
+  ) {
+    return room.inviteExpiresAt;
+  }
+  // Legacy rooms without expiry timestamp fall back to createdAt + 30s
+  const rawCreated = (room as unknown as { createdAt?: { toMillis?: () => number; seconds?: number } }).createdAt;
+  if (rawCreated && typeof rawCreated.toMillis === 'function') {
+    return rawCreated.toMillis() + WATCH_INVITE_TTL_MS;
+  }
+  if (rawCreated && typeof rawCreated.seconds === 'number') {
+    return rawCreated.seconds * 1000 + WATCH_INVITE_TTL_MS;
+  }
+  return 0;
+}
+
+export function isWatchInviteActive(room: WatchRoom, uid: string, nowMs = Date.now()): boolean {
+  if (room.status !== 'active') return false;
+  if (!room.invitedUids.includes(uid)) return false;
+  const expiry = getWatchInviteExpiryMs(room, uid);
+  return expiry > nowMs;
+}
+
 export function generateWatchRoomCode(): string {
   const bytes = new Uint8Array(6);
   if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
@@ -86,6 +118,12 @@ export async function createWatchRoom(opts: {
     }
   }
 
+  const inviteExpiresAt = Date.now() + WATCH_INVITE_TTL_MS;
+  const inviteExpiresMap: Record<string, number> = {};
+  for (const invUid of cleanInvites) {
+    inviteExpiresMap[invUid] = inviteExpiresAt;
+  }
+
   const cleanTitle = seed.title.trim().slice(0, 200) || 'Watch Party';
   const cleanStreamUrl = seed.streamUrl.trim().slice(0, 1500);
   const payload: Record<string, unknown> = {
@@ -106,6 +144,8 @@ export async function createWatchRoom(opts: {
     playbackRate: 1,
     syncVersion: 1,
     invitedUids: cleanInvites,
+    inviteExpiresAt: cleanInvites.length > 0 ? inviteExpiresAt : 0,
+    inviteExpiresMap,
     coHostUids: [],
     queue: [],
     createdAt: serverTimestamp(),
@@ -147,6 +187,8 @@ export async function createWatchRoom(opts: {
     playbackRate: 1,
     syncVersion: 1,
     invitedUids: cleanInvites,
+    inviteExpiresAt: cleanInvites.length > 0 ? inviteExpiresAt : 0,
+    inviteExpiresMap,
     coHostUids: [],
     queue: [],
   };
@@ -229,10 +271,18 @@ export async function inviteFriendsToRoom(
   roomId: string,
   currentInvited: string[],
   addUids: string[],
+  currentInviteExpiresMap?: Record<string, number>,
 ): Promise<void> {
   const next = Array.from(new Set([...currentInvited, ...addUids])).slice(0, 50);
+  const expiresAt = Date.now() + WATCH_INVITE_TTL_MS;
+  const nextMap: Record<string, number> = { ...(currentInviteExpiresMap || {}) };
+  for (const uid of addUids) {
+    if (uid) nextMap[uid] = expiresAt;
+  }
   await updateDoc(doc(db, 'watchRooms', roomId), {
     invitedUids: next,
+    inviteExpiresAt: expiresAt,
+    inviteExpiresMap: nextMap,
     updatedAt: serverTimestamp(),
   });
 }
@@ -384,7 +434,9 @@ export async function sendRoomPoll(
 ): Promise<void> {
   const cleanQ = question.trim().slice(0, 200);
   const cleanOpts = options.map((o) => o.trim().slice(0, 80)).filter(Boolean).slice(0, 4);
-  if (!cleanQ || cleanOpts.length < 2) return;
+  if (!cleanQ || cleanOpts.length < 2) {
+    throw new Error('Enter a question and at least 2 options.');
+  }
   const msgId = makeId('poll');
   await setDoc(doc(db, 'watchRooms', roomId, 'messages', msgId), {
     id: msgId,
@@ -405,10 +457,10 @@ export async function voteOnRoomPoll(
   msgId: string,
   uid: string,
   optionIndex: number,
-  currentVotes: Record<string, number>,
+  _currentVotes?: Record<string, number>,
 ): Promise<void> {
   await updateDoc(doc(db, 'watchRooms', roomId, 'messages', msgId), {
-    pollVotes: { ...currentVotes, [uid]: optionIndex },
+    [`pollVotes.${uid}`]: optionIndex,
   });
 }
 

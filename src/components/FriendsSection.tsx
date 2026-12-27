@@ -76,7 +76,6 @@ import {
   sanitizeGoalScorers,
   scorePrediction,
 } from '../utils/watchExtras';
-import { isValidWatchRoomCode, normalizeRoomCode } from '../utils/watchParty';
 import { AuthPanel } from './AuthModal';
 import { SpoilerText } from './SpoilerText';
 import { AvatarUploader, UserAvatar } from './UserAvatar';
@@ -170,8 +169,6 @@ export function FriendsSection({
   myPredictions = {},
   onPreviewReviewPrank,
 }: FriendsSectionProps) {
-  const [partyCodeInput, setPartyCodeInput] = useState('');
-  const [partyJoinError, setPartyJoinError] = useState<string | null>(null);
   const [friendUsernameInput, setFriendUsernameInput] = useState('');
   const [addingFriend, setAddingFriend] = useState(false);
   const [friendActionMsg, setFriendActionMsg] = useState<{
@@ -209,6 +206,7 @@ export function FriendsSection({
   const [activityFeed, setActivityFeed] = useState<SharedWatchActivity[]>([]);
   const [activityLoading, setActivityLoading] = useState(false);
   const [friendPresence, setFriendPresence] = useState<Record<string, NowWatchingEntry>>({});
+  const [presenceNowMs, setPresenceNowMs] = useState(() => Date.now());
   const [friendPredictions, setFriendPredictions] = useState<MatchPredictionEntry[]>([]);
   const [prankModalTarget, setPrankModalTarget] = useState<{
     uid: string;
@@ -664,6 +662,58 @@ export function FriendsSection({
     void refreshFriendActivity();
   }, [refreshFriendActivity]);
 
+  // Periodically tick local clock so stale "Watching" entries expire even without new snapshots
+  useEffect(() => {
+    const id = window.setInterval(() => setPresenceNowMs(Date.now()), 20_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  // Real-time listeners for accepted friends' live Now Watching presence
+  useEffect(() => {
+    if (!authReady || !firebaseUser || !profile || acceptedFriends.length === 0) {
+      setFriendPresence({});
+      return;
+    }
+    const target = acceptedFriends.slice(0, 15);
+    const unsubs = target.map((f) => {
+      const friend = getFriendMeta(f);
+      return onSnapshot(
+        doc(db, 'users', friend.uid, 'presence', 'now'),
+        (pSnap) => {
+          setFriendPresence((prev) => {
+            if (!pSnap.exists()) {
+              if (!(friend.uid in prev)) return prev;
+              const next = { ...prev };
+              delete next[friend.uid];
+              return next;
+            }
+            const d = pSnap.data() as Record<string, unknown>;
+            const ts = d.updatedAt as { toMillis?: () => number } | undefined;
+            const entry: NowWatchingEntry = {
+              ownerId: friend.uid,
+              title: String(d.title || 'Watching'),
+              source:
+                d.source === 'horizon' || d.source === 'sodium' || d.source === 'rust'
+                  ? d.source
+                  : 'extractor',
+              pageUrl: String(d.pageUrl || ''),
+              posterUrl: typeof d.posterUrl === 'string' ? d.posterUrl : undefined,
+              isPlaying: Boolean(d.isPlaying),
+              updatedAtMs: ts?.toMillis ? ts.toMillis() : Date.now(),
+            };
+            return { ...prev, [friend.uid]: entry };
+          });
+        },
+        () => {
+          // Ignore transient permission errors if unfriended
+        },
+      );
+    });
+    return () => {
+      unsubs.forEach((u) => u());
+    };
+  }, [authReady, firebaseUser, profile, acceptedFriends, getFriendMeta]);
+
   const handleCopyHandle = useCallback(async () => {
     if (!profile) return;
     try {
@@ -939,22 +989,33 @@ export function FriendsSection({
 
   const handleInsertSpoiler = () => {
     const input = chatInputRef.current;
-    if (input && input.selectionStart !== null && input.selectionEnd !== null) {
-      const start = input.selectionStart;
-      const end = input.selectionEnd;
-      if (end > start) {
-        const selected = chatInput.slice(start, end);
-        const next = `${chatInput.slice(0, start)}||${selected}||${chatInput.slice(end)}`;
-        setChatInput(next);
-        window.requestAnimationFrame(() => input.focus());
-        return;
-      }
+    const start = input?.selectionStart ?? chatInput.length;
+    const end = input?.selectionEnd ?? chatInput.length;
+    if (end > start) {
+      const selected = chatInput.slice(start, end);
+      const next = `${chatInput.slice(0, start)}||${selected}||${chatInput.slice(end)}`;
+      const caret = end + 4;
+      setChatInput(next);
+      window.requestAnimationFrame(() => {
+        if (!chatInputRef.current) return;
+        chatInputRef.current.focus();
+        chatInputRef.current.setSelectionRange(caret, caret);
+      });
+      return;
     }
-    setChatInput((prev) => {
-      const sep = prev && !prev.endsWith(' ') ? ' ' : '';
-      return `${prev}${sep}||spoiler text||`;
+    const next = `${chatInput.slice(0, start)}||||${chatInput.slice(end)}`;
+    const caret = start + 2;
+    setChatInput(next);
+    window.requestAnimationFrame(() => {
+      if (!chatInputRef.current) return;
+      chatInputRef.current.focus();
+      chatInputRef.current.setSelectionRange(caret, caret);
     });
-    window.requestAnimationFrame(() => chatInputRef.current?.focus());
+    window.setTimeout(() => {
+      if (!chatInputRef.current) return;
+      chatInputRef.current.focus();
+      chatInputRef.current.setSelectionRange(caret, caret);
+    }, 25);
   };
 
   const canSendReviewPrank = Boolean(profile && isZecarxusOwnerUsername(profile.username));
@@ -1080,7 +1141,7 @@ export function FriendsSection({
   const isLivePresence = (uid: string): NowWatchingEntry | null => {
     const entry = friendPresence[uid];
     if (!entry || !entry.isPlaying) return null;
-    if (Date.now() - entry.updatedAtMs > 15 * 60_000) return null;
+    if (!entry.updatedAtMs || presenceNowMs - entry.updatedAtMs > 2 * 60_000) return null;
     return entry;
   };
 
@@ -2123,7 +2184,13 @@ export function FriendsSection({
                           {entry.goalScorers.map((ev, i) => (
                             <span
                               key={`${entry.ownerId}_${entry.matchId}_sc_${i}`}
-                              className={ev.tag === 'HT' ? 'font-semibold text-amber-300' : ''}
+                              className={
+                                ev.tag === 'HT' || ev.tag === 'Brace'
+                                  ? 'font-semibold text-amber-300'
+                                  : ev.tag === 'OG'
+                                    ? 'font-semibold text-rose-300'
+                                    : ''
+                              }
                             >
                               {i > 0 && <span className="mr-2 opacity-40">·</span>}
                               {formatGoalEventBadge(ev)}
@@ -2161,14 +2228,9 @@ export function FriendsSection({
         </div>
       )}
 
-      {/* 2-Column Bento Header: Identity Card + Watch Party Hub */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch">
-        {/* Futuristic Identity Command Card */}
-        <section
-          className={`sv-glass relative overflow-hidden rounded-2xl border border-[var(--sv-border)] p-5 ${
-            onJoinWatchParty ? 'lg:col-span-8' : 'lg:col-span-12'
-          }`}
-        >
+      {/* Profile Identity Command Card */}
+      <div className="grid grid-cols-1 gap-4">
+        <section className="sv-glass relative overflow-hidden rounded-2xl border border-[var(--sv-border)] p-5">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-[var(--sv-accent)]/12 blur-3xl"
@@ -2408,92 +2470,7 @@ export function FriendsSection({
             })}
           </div>
         </section>
-
-        {/* Compact Watch Party Join-by-Code Hub */}
-        {onJoinWatchParty && (
-          <section className="sv-glass flex flex-col justify-between rounded-2xl border border-[var(--sv-border)] p-4 sm:p-5 lg:col-span-4">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--sv-accent)]/35 bg-[var(--sv-accent-soft)]">
-                <Sparkles className="h-4 w-4 text-[var(--sv-accent)]" />
-              </span>
-              <div className="min-w-0">
-                <div className="font-display text-sm font-bold text-[var(--sv-text)]">
-                  Watch Party
-                </div>
-                <div className="truncate text-[11px] text-[var(--sv-muted)]">
-                  {invitedRooms.length > 0
-                    ? `${invitedRooms.length} live invite${invitedRooms.length > 1 ? 's' : ''}`
-                    : 'Join with a 6-letter code'}
-                </div>
-              </div>
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const cleaned = normalizeRoomCode(partyCodeInput);
-                if (!isValidWatchRoomCode(cleaned)) {
-                  setPartyJoinError('Enter a 6-character code (e.g. SV7K4P).');
-                  return;
-                }
-                setPartyJoinError(null);
-                setPartyCodeInput('');
-                onJoinWatchParty(cleaned);
-              }}
-              className="mt-3 flex gap-2"
-            >
-              <input
-                type="text"
-                value={partyCodeInput}
-                onChange={(e) => {
-                  setPartyCodeInput(normalizeRoomCode(e.target.value));
-                  setPartyJoinError(null);
-                }}
-                maxLength={6}
-                placeholder="ROOM CODE"
-                className="min-w-0 flex-1 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/90 px-3 py-2 text-center font-mono text-xs font-semibold tracking-widest text-[var(--sv-text)] uppercase placeholder:text-[var(--sv-muted)]/60 focus:border-[var(--sv-accent)] focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[var(--sv-accent)] px-4 py-2 text-xs font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]"
-              >
-                <Play className="h-3 w-3 fill-current" />
-                <span>Join</span>
-              </button>
-            </form>
-
-            {partyJoinError && (
-              <p className="mt-2 text-[11px] text-red-400">{partyJoinError}</p>
-            )}
-          </section>
-        )}
       </div>
-
-      {/* Live Watch Party Invites Strip */}
-      {onJoinWatchParty && invitedRooms.length > 0 && (
-        <section className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          {invitedRooms.map((r) => (
-            <button
-              key={r.id}
-              type="button"
-              onClick={() => onJoinWatchParty(r.id)}
-              className="sv-glass sv-poster-card flex items-center justify-between gap-2.5 rounded-2xl border border-[var(--sv-accent)]/40 px-4 py-3 text-left transition active:scale-[0.98]"
-            >
-              <div className="min-w-0">
-                <div className="truncate text-xs font-semibold text-[var(--sv-text)]">
-                  {r.title}
-                </div>
-                <div className="font-mono text-[10px] text-[var(--sv-muted)]">
-                  @{r.hostUsername} · {r.id}
-                </div>
-              </div>
-              <span className="shrink-0 rounded-xl bg-[var(--sv-accent)] px-3 py-1.5 text-[11px] font-bold text-[var(--sv-accent-fg)]">
-                Join
-              </span>
-            </button>
-          ))}
-        </section>
-      )}
 
       {/* Mobile Segmented Switcher */}
       <div

@@ -50013,30 +50013,6 @@ var Clock = createLucideIcon("clock", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var Coffee = createLucideIcon("coffee", [
-	["path", {
-		d: "M10 2v2",
-		key: "7u0qdc"
-	}],
-	["path", {
-		d: "M14 2v2",
-		key: "6buw04"
-	}],
-	["path", {
-		d: "M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1",
-		key: "pwadti"
-	}],
-	["path", {
-		d: "M6 2v2",
-		key: "colzsn"
-	}]
-]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
 var Compass = createLucideIcon("compass", [["path", {
 	d: "m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z",
 	key: "9ktpf1"
@@ -51282,6 +51258,34 @@ var Target = createLucideIcon("target", [
 		cy: "12",
 		r: "2",
 		key: "1c9p78"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Timer = createLucideIcon("timer", [
+	["line", {
+		x1: "10",
+		x2: "14",
+		y1: "2",
+		y2: "2",
+		key: "14vaq8"
+	}],
+	["line", {
+		x1: "12",
+		x2: "15",
+		y1: "14",
+		y2: "11",
+		key: "17fdiu"
+	}],
+	["circle", {
+		cx: "12",
+		cy: "14",
+		r: "8",
+		key: "1e1u0o"
 	}]
 ]);
 /**
@@ -62684,6 +62688,9 @@ function getAudioContext() {
 		return null;
 	}
 }
+function unlockSoundAudio() {
+	getAudioContext();
+}
 function playSpinTick() {
 	const ctx = getAudioContext();
 	if (!ctx) return;
@@ -63424,6 +63431,21 @@ async function safeFetchJson(input, init, fallbackError = "Request failed. Pleas
 }
 // src/utils/watchParty.ts
 var ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+var WATCH_INVITE_TTL_MS = 3e4;
+function getWatchInviteExpiryMs(room, uid) {
+	const perUser = room.inviteExpiresMap?.[uid];
+	if (typeof perUser === "number" && Number.isFinite(perUser) && perUser > 0) return perUser;
+	if (typeof room.inviteExpiresAt === "number" && Number.isFinite(room.inviteExpiresAt) && room.inviteExpiresAt > 0) return room.inviteExpiresAt;
+	const rawCreated = room.createdAt;
+	if (rawCreated && typeof rawCreated.toMillis === "function") return rawCreated.toMillis() + WATCH_INVITE_TTL_MS;
+	if (rawCreated && typeof rawCreated.seconds === "number") return rawCreated.seconds * 1e3 + WATCH_INVITE_TTL_MS;
+	return 0;
+}
+function isWatchInviteActive(room, uid, nowMs = Date.now()) {
+	if (room.status !== "active") return false;
+	if (!room.invitedUids.includes(uid)) return false;
+	return getWatchInviteExpiryMs(room, uid) > nowMs;
+}
 function generateWatchRoomCode() {
 	const bytes = /* @__PURE__ */ new Uint8Array(6);
 	if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") crypto.getRandomValues(bytes);
@@ -63460,6 +63482,9 @@ async function createWatchRoom(opts) {
 	} catch {
 		roomId = generateWatchRoomCode();
 	}
+	const inviteExpiresAt = Date.now() + WATCH_INVITE_TTL_MS;
+	const inviteExpiresMap = {};
+	for (const invUid of cleanInvites) inviteExpiresMap[invUid] = inviteExpiresAt;
 	const cleanTitle = seed.title.trim().slice(0, 200) || "Watch Party";
 	const cleanStreamUrl = seed.streamUrl.trim().slice(0, 1500);
 	const payload = {
@@ -63480,6 +63505,8 @@ async function createWatchRoom(opts) {
 		playbackRate: 1,
 		syncVersion: 1,
 		invitedUids: cleanInvites,
+		inviteExpiresAt: cleanInvites.length > 0 ? inviteExpiresAt : 0,
+		inviteExpiresMap,
 		coHostUids: [],
 		queue: [],
 		createdAt: serverTimestamp(),
@@ -63510,6 +63537,8 @@ async function createWatchRoom(opts) {
 		playbackRate: 1,
 		syncVersion: 1,
 		invitedUids: cleanInvites,
+		inviteExpiresAt: cleanInvites.length > 0 ? inviteExpiresAt : 0,
+		inviteExpiresMap,
 		coHostUids: [],
 		queue: []
 	};
@@ -63557,10 +63586,15 @@ async function updateRoomPlayback(roomId, patch) {
 		updatedAt: serverTimestamp()
 	});
 }
-async function inviteFriendsToRoom(roomId, currentInvited, addUids) {
+async function inviteFriendsToRoom(roomId, currentInvited, addUids, currentInviteExpiresMap) {
 	const next = Array.from(/* @__PURE__ */ new Set([...currentInvited, ...addUids])).slice(0, 50);
+	const expiresAt = Date.now() + WATCH_INVITE_TTL_MS;
+	const nextMap = { ...currentInviteExpiresMap || {} };
+	for (const uid of addUids) if (uid) nextMap[uid] = expiresAt;
 	await updateDoc(Ye(db, "watchRooms", roomId), {
 		invitedUids: next,
+		inviteExpiresAt: expiresAt,
+		inviteExpiresMap: nextMap,
 		updatedAt: serverTimestamp()
 	});
 }
@@ -63660,7 +63694,7 @@ async function sendRoomSystemMessage(roomId, profile, text) {
 async function sendRoomPoll(roomId, profile, question, options) {
 	const cleanQ = question.trim().slice(0, 200);
 	const cleanOpts = options.map((o) => o.trim().slice(0, 80)).filter(Boolean).slice(0, 4);
-	if (!cleanQ || cleanOpts.length < 2) return;
+	if (!cleanQ || cleanOpts.length < 2) throw new Error("Enter a question and at least 2 options.");
 	const msgId = makeId("poll");
 	await setDoc(Ye(db, "watchRooms", roomId, "messages", msgId), {
 		id: msgId,
@@ -63675,11 +63709,8 @@ async function sendRoomPoll(roomId, profile, question, options) {
 		createdAt: serverTimestamp()
 	});
 }
-async function voteOnRoomPoll(roomId, msgId, uid, optionIndex, currentVotes) {
-	await updateDoc(Ye(db, "watchRooms", roomId, "messages", msgId), { pollVotes: {
-		...currentVotes,
-		[uid]: optionIndex
-	} });
+async function voteOnRoomPoll(roomId, msgId, uid, optionIndex, _currentVotes) {
+	await updateDoc(Ye(db, "watchRooms", roomId, "messages", msgId), { [`pollVotes.${uid}`]: optionIndex });
 }
 async function sendRoomReaction(roomId, uid, emoji) {
 	const reactionId = makeId("rx");
@@ -64119,7 +64150,7 @@ function MysterySpinModal({ isOpen, initialSource, seedItems, history = [], watc
 * and provides a one-tap show/hide top control bar without blocking the
 * embedded player's own controls.
 */
-function RustEmbedPlayer({ src, title, channelLabel, isLive = false }) {
+function RustEmbedPlayer({ src, title, channelLabel, isLive = false, onOpenPartyChat, partyUnreadCount = 0 }) {
 	const stageRef = (0, import_react.useRef)(null);
 	const hideTimerRef = (0, import_react.useRef)(null);
 	const nativeImmersiveRef = (0, import_react.useRef)(false);
@@ -64296,25 +64327,45 @@ function RustEmbedPlayer({ src, title, channelLabel, isLive = false }) {
 				]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex shrink-0 items-center gap-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: (e) => {
-						e.stopPropagation();
-						toggleBar();
-					},
-					"aria-label": "Hide controls",
-					className: "inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/25 bg-black/70 text-white backdrop-blur-sm transition hover:border-white/50 hover:bg-black/90",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronUp, { className: "h-4 w-4" })
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: (e) => {
-						e.stopPropagation();
-						exitFullscreen();
-					},
-					"aria-label": "Exit fullscreen",
-					className: "inline-flex h-10 items-center gap-1.5 rounded-xl border border-white/25 bg-black/75 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-sm transition hover:border-[#A855F7] hover:bg-black/90",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Minimize2, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Exit" })]
-				})]
+				children: [
+					onOpenPartyChat && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: (e) => {
+							e.stopPropagation();
+							onOpenPartyChat();
+						},
+						"aria-label": "Open party chat",
+						className: `inline-flex h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold backdrop-blur-sm transition ${partyUnreadCount > 0 ? "border-rose-300 bg-rose-500/90 text-white hover:bg-rose-500" : "border-white/25 bg-black/70 text-white hover:border-[#A855F7] hover:bg-black/90"}`,
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "h-3.5 w-3.5" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Chat" }),
+							partyUnreadCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "inline-flex min-w-[16px] items-center justify-center rounded-full bg-white px-1 font-mono text-[10px] leading-4 font-bold text-rose-600 tabular-nums",
+								children: partyUnreadCount > 99 ? "99+" : partyUnreadCount
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: (e) => {
+							e.stopPropagation();
+							toggleBar();
+						},
+						"aria-label": "Hide controls",
+						className: "inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/25 bg-black/70 text-white backdrop-blur-sm transition hover:border-white/50 hover:bg-black/90",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronUp, { className: "h-4 w-4" })
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: (e) => {
+							e.stopPropagation();
+							exitFullscreen();
+						},
+						"aria-label": "Exit fullscreen",
+						className: "inline-flex h-10 items-center gap-1.5 rounded-xl border border-white/25 bg-black/75 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-sm transition hover:border-[#A855F7] hover:bg-black/90",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Minimize2, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Exit" })]
+					})
+				]
 			})]
 		}), !barVisible && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 			type: "button",
@@ -64670,12 +64721,49 @@ async function updateNowWatchingCloud(uid, entry) {
 	if (entry.posterUrl) payload.posterUrl = entry.posterUrl.slice(0, 1e3);
 	await setDoc(Ye(db, "users", uid, "presence", "now"), payload).catch(() => {});
 }
+var GOAL_EVENT_TYPE_OPTIONS = [
+	{
+		id: "G",
+		label: "Goal (Open Play)"
+	},
+	{
+		id: "P",
+		label: "Penalty (P)"
+	},
+	{
+		id: "FK",
+		label: "Free-Kick (FK)"
+	},
+	{
+		id: "Header",
+		label: "Header"
+	},
+	{
+		id: "Volley",
+		label: "Volley"
+	},
+	{
+		id: "Brace",
+		label: "Brace (2 Goals)"
+	},
+	{
+		id: "HT",
+		label: "Hat-Trick (HT)"
+	},
+	{
+		id: "OG",
+		label: "Own Goal (OG)"
+	}
+];
 var VALID_GOAL_TAGS = /* @__PURE__ */ new Set([
 	"G",
 	"P",
-	"HT",
 	"FK",
-	"Header"
+	"Header",
+	"Volley",
+	"Brace",
+	"HT",
+	"OG"
 ]);
 function sanitizeGoalScorers(raw) {
 	if (!Array.isArray(raw)) return [];
@@ -64690,21 +64778,26 @@ function sanitizeGoalScorers(raw) {
 		const team = obj.team === "away" ? "away" : "home";
 		const rawTag = String(obj.tag || "G");
 		const tag = VALID_GOAL_TAGS.has(rawTag) ? rawTag : "G";
-		cleaned.push({
+		const assist = typeof obj.assist === "string" ? obj.assist.trim().slice(0, 40) : "";
+		const entry = {
 			player,
 			minute,
 			team,
 			tag
-		});
+		};
+		if (assist) entry.assist = assist;
+		cleaned.push(entry);
 		if (cleaned.length >= 10) break;
 	}
 	return cleaned;
 }
 function formatGoalEventBadge(ev) {
 	const minPart = ev.minute ? ` ${ev.minute}` : "";
-	if (ev.tag === "HT") return `${ev.player} HT${ev.minute ? ` (${ev.minute})` : ""}`;
-	if (ev.tag === "G") return `${ev.player}${minPart}`;
-	return `${ev.player}${minPart} (${ev.tag})`;
+	const assistPart = ev.assist ? ` · ast. ${ev.assist}` : "";
+	if (ev.tag === "HT") return `${ev.player} HT${ev.minute ? ` (${ev.minute})` : ""}${assistPart}`;
+	if (ev.tag === "Brace") return `${ev.player} x2${ev.minute ? ` (${ev.minute})` : ""}${assistPart}`;
+	if (ev.tag === "G") return `${ev.player}${minPart}${assistPart}`;
+	return `${ev.player}${minPart} (${ev.tag})${assistPart}`;
 }
 function loadLocalPredictions() {
 	try {
@@ -64850,47 +64943,38 @@ function computeWatchStreakAndBadges(opts) {
 	};
 }
 // src/components/MatchPredictionModal.tsx
-var EVENT_TAG_OPTIONS = [
-	{
-		id: "G",
-		label: "Goal"
-	},
-	{
-		id: "P",
-		label: "Penalty (P)"
-	},
-	{
-		id: "HT",
-		label: "Hat-Trick (HT)"
-	},
-	{
-		id: "FK",
-		label: "Free-Kick"
-	},
-	{
-		id: "Header",
-		label: "Header"
-	}
-];
 function MatchPredictionModal({ match, initialTab = "circle", savedPrediction, friendPredictions, canPredict, onSavePrediction, onClose }) {
 	const [tab, setTab] = (0, import_react.useState)(initialTab);
 	const [homeScore, setHomeScore] = (0, import_react.useState)(savedPrediction?.homeScore ?? 1);
 	const [awayScore, setAwayScore] = (0, import_react.useState)(savedPrediction?.awayScore ?? 1);
 	const [scorers, setScorers] = (0, import_react.useState)(savedPrediction?.goalScorers ? [...savedPrediction.goalScorers] : []);
 	const [playerInput, setPlayerInput] = (0, import_react.useState)("");
+	const [assistInput, setAssistInput] = (0, import_react.useState)("");
 	const [minInput, setMinInput] = (0, import_react.useState)("");
 	const [team, setTeam] = (0, import_react.useState)("home");
 	const [tag, setTag] = (0, import_react.useState)("G");
+	const [saving, setSaving] = (0, import_react.useState)(false);
+	const [saveNotice, setSaveNotice] = (0, import_react.useState)(null);
+	const lastOpenedKeyRef = (0, import_react.useRef)(null);
 	(0, import_react.useEffect)(() => {
-		if (!match) return;
+		if (!match) {
+			lastOpenedKeyRef.current = null;
+			return;
+		}
+		const openKey = `${match.id}:${initialTab}`;
+		if (lastOpenedKeyRef.current === openKey) return;
+		lastOpenedKeyRef.current = openKey;
 		setTab(initialTab);
 		setHomeScore(savedPrediction?.homeScore ?? 1);
 		setAwayScore(savedPrediction?.awayScore ?? 1);
 		setScorers(savedPrediction?.goalScorers ? [...savedPrediction.goalScorers] : []);
 		setPlayerInput("");
+		setAssistInput("");
 		setMinInput("");
 		setTeam("home");
 		setTag("G");
+		setSaving(false);
+		setSaveNotice(null);
 	}, [
 		match,
 		initialTab,
@@ -64931,20 +65015,43 @@ function MatchPredictionModal({ match, initialTab = "circle", savedPrediction, f
 	const handleAddScorer = () => {
 		const player = playerInput.trim().slice(0, 40);
 		if (!player || scorers.length >= 10) return;
+		const assist = assistInput.trim().slice(0, 40);
 		const next = sanitizeGoalScorers([...scorers, {
 			player,
 			minute: minInput.trim().slice(0, 12),
 			team,
-			tag
+			tag,
+			...assist ? { assist } : {}
 		}]);
 		setScorers(next);
 		setPlayerInput("");
+		setAssistInput("");
 		setMinInput("");
 	};
-	const handleSave = () => {
-		if (!onSavePrediction || !isUpcoming) return;
-		onSavePrediction(match, homeScore, awayScore, scorers);
-		setTab("circle");
+	const handleSave = async () => {
+		if (!onSavePrediction || !isUpcoming || saving) return;
+		setSaving(true);
+		setSaveNotice(null);
+		try {
+			const result = await onSavePrediction(match, homeScore, awayScore, scorers);
+			if (result && !result.ok) setSaveNotice({
+				type: "err",
+				text: result.error || "Saved locally, but could not sync to friends right now."
+			});
+			else setSaveNotice({
+				type: "ok",
+				text: "Prediction saved!"
+			});
+			setTab("circle");
+		} catch {
+			setSaveNotice({
+				type: "err",
+				text: "Saved locally, but could not sync to friends right now."
+			});
+			setTab("circle");
+		} finally {
+			setSaving(false);
+		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		className: "fixed inset-0 z-[70] flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4",
@@ -65013,9 +65120,18 @@ function MatchPredictionModal({ match, initialTab = "circle", savedPrediction, f
 						})]
 					})
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex-1 overflow-y-auto px-5 py-4",
-					children: tab === "circle" ? combinedCalls.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					children: [saveNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: `mb-3 flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs font-medium ${saveNotice.type === "ok" ? "border-emerald-400/45 bg-emerald-500/15 text-emerald-200" : "border-amber-400/45 bg-amber-500/15 text-amber-200"}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: saveNotice.text }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setSaveNotice(null),
+							"aria-label": "Dismiss message",
+							className: "shrink-0 opacity-75 hover:opacity-100",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3.5 w-3.5" })
+						})]
+					}), tab === "circle" ? combinedCalls.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "py-10 text-center",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "mx-auto h-8 w-8 text-purple-300/45" }),
@@ -65080,7 +65196,7 @@ function MatchPredictionModal({ match, initialTab = "circle", savedPrediction, f
 										className: "mx-1.5 text-purple-400/50",
 										children: "·"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: ev.tag === "HT" ? "font-semibold text-amber-300" : ev.team === "away" ? "text-sky-300" : "text-purple-100",
+										className: ev.tag === "HT" || ev.tag === "Brace" ? "font-semibold text-amber-300" : ev.tag === "OG" ? "font-semibold text-rose-300" : ev.team === "away" ? "text-sky-300" : "text-purple-100",
 										children: formatGoalEventBadge(ev)
 									})] }, `${entry.ownerId}_sc_${idx}`))
 								})]
@@ -65195,56 +65311,71 @@ function MatchPredictionModal({ match, initialTab = "circle", savedPrediction, f
 									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center gap-2",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "text",
-											value: playerInput,
-											onChange: (e) => setPlayerInput(e.target.value),
-											onKeyDown: (e) => {
-												if (e.key === "Enter") {
-													e.preventDefault();
-													handleAddScorer();
-												}
-											},
-											placeholder: "Player (e.g. Ronaldo)",
-											maxLength: 40,
-											className: "min-h-[40px] min-w-[140px] flex-1 rounded-xl border border-[#3E2B6B] bg-[#0B0714] px-3 py-2 text-xs text-white placeholder-purple-300/45 outline-none focus:border-[#A855F7]"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "text",
-											value: minInput,
-											onChange: (e) => setMinInput(e.target.value),
-											onKeyDown: (e) => {
-												if (e.key === "Enter") {
-													e.preventDefault();
-													handleAddScorer();
-												}
-											},
-											placeholder: "Min (67')",
-											maxLength: 12,
-											className: "min-h-[40px] w-24 rounded-xl border border-[#3E2B6B] bg-[#0B0714] px-3 py-2 font-mono text-xs text-white placeholder-purple-300/45 outline-none focus:border-[#A855F7]"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: handleAddScorer,
-											disabled: !playerInput.trim() || scorers.length >= 10,
-											className: "inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[#A855F7]/60 bg-[#A855F7]/20 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#A855F7] disabled:opacity-40",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Add" })]
-										})
-									]
+									className: "grid grid-cols-[1fr_92px] gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "text",
+										value: playerInput,
+										onChange: (e) => setPlayerInput(e.target.value),
+										onKeyDown: (e) => {
+											if (e.key === "Enter") {
+												e.preventDefault();
+												handleAddScorer();
+											}
+										},
+										placeholder: "Scorer (e.g. Ronaldo)",
+										maxLength: 40,
+										className: "min-h-[40px] min-w-0 rounded-xl border border-[#3E2B6B] bg-[#0B0714] px-3 py-2 text-xs text-white placeholder-purple-300/45 outline-none focus:border-[#A855F7]"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "text",
+										value: minInput,
+										onChange: (e) => setMinInput(e.target.value),
+										onKeyDown: (e) => {
+											if (e.key === "Enter") {
+												e.preventDefault();
+												handleAddScorer();
+											}
+										},
+										placeholder: "Min (67')",
+										maxLength: 12,
+										className: "min-h-[40px] rounded-xl border border-[#3E2B6B] bg-[#0B0714] px-3 py-2 font-mono text-xs text-white placeholder-purple-300/45 outline-none focus:border-[#A855F7]"
+									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "flex flex-wrap gap-1.5",
-									children: EVENT_TAG_OPTIONS.map((opt) => {
-										const active = tag === opt.id;
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => setTag(opt.id),
-											className: `min-h-[34px] rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${active ? opt.id === "HT" ? "border-amber-400/70 bg-amber-400/20 text-amber-200" : "border-[#A855F7] bg-[#A855F7]/30 text-white" : "border-[#3E2B6B] bg-[#0B0714] text-purple-200/75 hover:text-white"}`,
-											children: opt.label
-										}, opt.id);
-									})
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-1 gap-2 sm:grid-cols-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "relative",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+											value: tag,
+											onChange: (e) => setTag(e.target.value),
+											"aria-label": "Goal type",
+											className: "min-h-[40px] w-full appearance-none rounded-xl border border-[#3E2B6B] bg-[#0B0714] py-2 pr-9 pl-3 text-xs font-medium text-white outline-none focus:border-[#A855F7]",
+											children: GOAL_EVENT_TYPE_OPTIONS.map((opt) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+												value: opt.id,
+												className: "bg-[#120D21] text-white",
+												children: opt.label
+											}, opt.id))
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: "pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-purple-300/75" })]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "text",
+										value: assistInput,
+										onChange: (e) => setAssistInput(e.target.value),
+										onKeyDown: (e) => {
+											if (e.key === "Enter") {
+												e.preventDefault();
+												handleAddScorer();
+											}
+										},
+										placeholder: tag === "P" || tag === "OG" ? "Assist (optional / N/A)" : "Assist by (optional)",
+										maxLength: 40,
+										className: "min-h-[40px] min-w-0 rounded-xl border border-[#3E2B6B] bg-[#0B0714] px-3 py-2 text-xs text-white placeholder-purple-300/45 outline-none focus:border-[#A855F7]"
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: handleAddScorer,
+									disabled: !playerInput.trim() || scorers.length >= 10,
+									className: "inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#A855F7]/60 bg-[#A855F7]/20 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#A855F7] disabled:opacity-40",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Add Goal Event" })]
 								}),
 								scorers.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 									className: "divide-y divide-[#2E1F52] rounded-xl border border-[#2E1F52] bg-[#0B0714]/70",
@@ -65256,7 +65387,7 @@ function MatchPredictionModal({ match, initialTab = "circle", savedPrediction, f
 												className: "mr-2 text-[11px] text-purple-300/75",
 												children: ev.team === "home" ? match.homeTeam : match.awayTeam
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: ev.tag === "HT" ? "font-bold text-amber-300" : "",
+												className: ev.tag === "HT" || ev.tag === "Brace" ? "font-bold text-amber-300" : ev.tag === "OG" ? "font-semibold text-rose-300" : "",
 												children: formatGoalEventBadge(ev)
 											})]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -65270,7 +65401,7 @@ function MatchPredictionModal({ match, initialTab = "circle", savedPrediction, f
 								})
 							]
 						})]
-					})
+					})]
 				}),
 				tab === "edit" && canPredict && isUpcoming && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex items-center justify-end gap-2.5 border-t border-[#2E1F52] bg-[#0E0A1B] px-5 py-3.5",
@@ -65281,9 +65412,10 @@ function MatchPredictionModal({ match, initialTab = "circle", savedPrediction, f
 						children: "Close"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
-						onClick: handleSave,
-						className: "inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#A855F7] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#C084FC]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Save Prediction" })]
+						onClick: () => void handleSave(),
+						disabled: saving,
+						className: "inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#A855F7] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#C084FC] disabled:opacity-65",
+						children: [saving ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-4 w-4 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: saving ? "Saving…" : "Save Prediction" })]
 					})]
 				})
 			]
@@ -100615,7 +100747,7 @@ function formatTime(seconds) {
 	if (hrs > 0) return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 	return `${mins}:${String(secs).padStart(2, "0")}`;
 }
-function VideoTheater({ video, useRelay, theaterGlow = true, defaultPlaybackRate = 1, allowAutoFallback = false, onToggleRelay, onRelaySessionBind, onRelaySessionEnd, onOpenCast, onVideoElementReady, onOpenWatchParty, onMinimizeToMini, initialTime = 0, onProgressUpdate, partySync, partySeekCommand, onPartyEvent }) {
+function VideoTheater({ video, useRelay, theaterGlow = true, defaultPlaybackRate = 1, allowAutoFallback = false, onToggleRelay, onRelaySessionBind, onRelaySessionEnd, onOpenCast, onVideoElementReady, onOpenWatchParty, onOpenPartyChat, partyUnreadCount = 0, onMinimizeToMini, initialTime = 0, onProgressUpdate, partySync, partySeekCommand, onPartyEvent }) {
 	const safeDefaultRate = Number.isFinite(defaultPlaybackRate) && defaultPlaybackRate > 0 ? defaultPlaybackRate : 1;
 	const containerRef = (0, import_react.useRef)(null);
 	const stageRef = (0, import_react.useRef)(null);
@@ -101466,6 +101598,20 @@ function VideoTheater({ video, useRelay, theaterGlow = true, defaultPlaybackRate
 							"aria-label": "Minimize to mini-player",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Minimize2, { className: "h-3.5 w-3.5" })
 						}),
+						onOpenPartyChat && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: onOpenPartyChat,
+							className: `relative inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold whitespace-nowrap transition active:scale-[0.97] ${partyUnreadCount > 0 ? "border-rose-400 bg-rose-500 text-white hover:bg-rose-400" : "border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-text)] hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)]"}`,
+							title: "Open party chat",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "h-3.5 w-3.5" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Chat" }),
+								partyUnreadCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "inline-flex min-w-[16px] items-center justify-center rounded-full bg-white px-1 font-mono text-[10px] leading-4 font-bold text-rose-600 tabular-nums",
+									children: partyUnreadCount > 99 ? "99+" : partyUnreadCount
+								})
+							]
+						}),
 						onOpenWatchParty && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: onOpenWatchParty,
@@ -101621,14 +101767,32 @@ function VideoTheater({ video, useRelay, theaterGlow = true, defaultPlaybackRate
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "truncate font-display text-sm font-semibold text-white sm:text-base",
 								children: video.title
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: (e) => {
-									e.stopPropagation();
-									handleFullscreen();
-								},
-								className: "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-white/25 bg-black/70 px-3.5 text-xs font-semibold text-white transition hover:border-[var(--sv-accent)]",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Minimize, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Exit" })]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex shrink-0 items-center gap-2",
+								children: [onOpenPartyChat && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: (e) => {
+										e.stopPropagation();
+										onOpenPartyChat();
+									},
+									className: `inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition ${partyUnreadCount > 0 ? "border-rose-300 bg-rose-500/90 text-white hover:bg-rose-500" : "border-white/25 bg-black/70 text-white hover:border-[var(--sv-accent)]"}`,
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "h-3.5 w-3.5" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Chat" }),
+										partyUnreadCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "inline-flex min-w-[16px] items-center justify-center rounded-full bg-white px-1 font-mono text-[10px] leading-4 font-bold text-rose-600 tabular-nums",
+											children: partyUnreadCount > 99 ? "99+" : partyUnreadCount
+										})
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: (e) => {
+										e.stopPropagation();
+										handleFullscreen();
+									},
+									className: "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-white/25 bg-black/70 px-3.5 text-xs font-semibold text-white transition hover:border-[var(--sv-accent)]",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Minimize, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Exit" })]
+								})]
 							})]
 						}),
 						!isBuffering && !loadError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -102471,7 +102635,7 @@ function BrowseSection({ useRelay, theaterGlow, defaultPlaybackRate, onToggleRel
 				posterUrl: selectedMatch.competitionLogo || selectedMatch.homeLogo,
 				isPlaying: true
 			});
-		}
+		} else onNowWatchingChange?.(null);
 	}, [
 		activeVideo,
 		inspectData,
@@ -102482,6 +102646,11 @@ function BrowseSection({ useRelay, theaterGlow, defaultPlaybackRate, onToggleRel
 		selectedTitle,
 		onNowWatchingChange
 	]);
+	(0, import_react.useEffect)(() => {
+		return () => {
+			onNowWatchingChange?.(null);
+		};
+	}, [onNowWatchingChange]);
 	const availableTeams = (0, import_react.useMemo)(() => {
 		const map = /* @__PURE__ */ new Map();
 		for (const league of catalog?.sportsStandings || []) for (const row of league.rows) {
@@ -102773,7 +102942,7 @@ function BrowseSection({ useRelay, theaterGlow, defaultPlaybackRate, onToggleRel
 	const otherLiveStreams = globalLiveStreams.filter((s) => !matchLiveStreams.some((m) => m.id === s.id));
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		style: sourceStyle,
-		className: "relative space-y-5 text-[var(--sv-text)]",
+		className: "relative text-[var(--sv-text)]",
 		children: [
 			isRust && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				"aria-hidden": "true",
@@ -102794,502 +102963,502 @@ function BrowseSection({ useRelay, theaterGlow, defaultPlaybackRate, onToggleRel
 					})
 				]
 			}),
+			drawerOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "fixed inset-0 z-50 flex bg-black/75 backdrop-blur-xs",
+				onClick: () => setDrawerOpen(false),
+				role: "dialog",
+				"aria-modal": "true",
+				"aria-label": `${activeSourceName} navigation menu`,
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
+					style: sourceStyle,
+					className: "flex h-full w-72 max-w-[85vw] flex-col border-r border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-text)] shadow-2xl",
+					onClick: (e) => e.stopPropagation(),
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "flex items-center justify-between border-b border-[var(--sv-border)] px-4 py-3.5",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setDrawerOpen(false),
+								className: "inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] text-[var(--sv-muted)] transition hover:text-[var(--sv-text)]",
+								"aria-label": "Close navigation menu",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-4 w-4" })
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "font-display text-lg font-extrabold tracking-tight uppercase",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-[var(--sv-accent)]",
+									children: activeSourceName.slice(0, 2)
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-[var(--sv-text)]",
+									children: activeSourceName.slice(2)
+								})]
+							})]
+						})
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex-1 space-y-1 overflow-y-auto px-3 py-4",
+						children: [
+							(isRust ? [
+								{
+									label: "All Matches",
+									icon: House,
+									filter: DEFAULT_FILTER
+								},
+								{
+									label: "Live Now",
+									icon: Radio,
+									filter: {
+										category: "live",
+										label: "Live Now"
+									}
+								},
+								{
+									label: "Featured",
+									icon: Trophy,
+									filter: {
+										category: "featured",
+										label: "Featured Matches"
+									}
+								},
+								{
+									label: "My League",
+									icon: Star,
+									filter: {
+										category: "my-league",
+										label: "My League"
+									}
+								}
+							] : [
+								{
+									label: "Home",
+									icon: House,
+									filter: DEFAULT_FILTER
+								},
+								{
+									label: "Latest",
+									icon: Clock,
+									filter: {
+										category: "latest",
+										label: "Latest Releases"
+									}
+								},
+								{
+									label: "Movies",
+									icon: Film,
+									filter: {
+										category: "movie",
+										label: "Movies"
+									}
+								},
+								{
+									label: "Series",
+									icon: Tv,
+									filter: {
+										category: "series",
+										label: "Series"
+									}
+								}
+							]).map((nav) => {
+								const Icon = nav.icon;
+								const active = !activeQuery && isFilterEqual(activeFilter, nav.filter);
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => applyFilter(nav.filter),
+									className: `flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${active ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]"}`,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: nav.label })]
+								}, nav.label);
+							}),
+							onOpenHistory && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => {
+									setDrawerOpen(false);
+									onOpenHistory();
+								},
+								className: "flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[var(--sv-muted)] transition hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bookmark, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Watch History" })]
+							}),
+							isRust && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => {
+									setDrawerOpen(false);
+									setPrefsOpen(true);
+								},
+								className: "flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[var(--sv-muted)] transition hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersHorizontal, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Preferences" })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "my-3 border-t border-[var(--sv-border)]" }),
+							isRust ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-1",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => setOpenAccordion(openAccordion === "favorites" ? null : "favorites"),
+										className: "flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold tracking-wider text-[var(--sv-muted)] transition hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "flex items-center gap-2.5",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: "h-3.5 w-3.5 shrink-0 text-amber-300" }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "FAVORITES" }),
+												totalFavoritesCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "rounded-full bg-amber-400/20 px-1.5 py-0.5 font-mono text-[9px] text-amber-300 tabular-nums",
+													children: totalFavoritesCount
+												})
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: `h-3.5 w-3.5 transition-transform ${openAccordion === "favorites" ? "rotate-180" : ""}` })]
+									}), openAccordion === "favorites" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-2.5 px-2 pb-2",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "grid grid-cols-3 gap-1 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] p-0.5",
+												children: [
+													{
+														id: "teams",
+														label: "Teams",
+														count: favoriteTeams.length
+													},
+													{
+														id: "leagues",
+														label: "Leagues",
+														count: favoriteLeagues.length
+													},
+													{
+														id: "players",
+														label: "Players",
+														count: favoritePlayers.length
+													}
+												].map((tab) => {
+													const active = favTab === tab.id;
+													return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+														type: "button",
+														onClick: () => setFavTab(tab.id),
+														className: `rounded-md px-1.5 py-1.5 text-[11px] font-semibold transition ${active ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "text-[var(--sv-muted)] hover:text-white"}`,
+														children: [tab.label, tab.count > 0 ? ` (${tab.count})` : ""]
+													}, tab.id);
+												})
+											}),
+											favTab === "teams" && browserPermission === "default" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												onClick: onRequestBrowserPermission,
+												className: "flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#A855F7] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#C084FC]",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Enable Kickoff Alerts" })]
+											}),
+											favTab === "teams" && browserPermission === "granted" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] text-emerald-300",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "h-3 w-3 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Match alerts enabled" })]
+											}),
+											favTab === "teams" && browserPermission === "denied" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-200",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellOff, { className: "h-3 w-3 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "In-app alerts only (notifications blocked)" })]
+											}),
+											favTab === "teams" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+												favoriteTeams.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "flex flex-wrap gap-1.5",
+													children: favoriteTeams.map((team) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+														type: "button",
+														onClick: () => onToggleFavoriteTeam(team),
+														className: "inline-flex max-w-full items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-400/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 transition hover:bg-amber-400/25",
+														title: `Remove ${team.name}`,
+														children: [
+															team.logo && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+																src: team.logo,
+																alt: "",
+																referrerPolicy: "no-referrer",
+																className: "h-3.5 w-3.5 shrink-0 object-contain"
+															}),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																className: "truncate",
+																children: team.name
+															}),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3 shrink-0 opacity-80" })
+														]
+													}, team.name))
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "relative",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 left-2.5 h-3 w-3 -translate-y-1/2 text-[var(--sv-muted)]" }),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+															type: "text",
+															value: favTeamSearch,
+															onChange: (e) => setFavTeamSearch(e.target.value),
+															placeholder: "Search or add any team…",
+															"aria-label": "Search favorite teams",
+															className: "w-full rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] py-1.5 pr-7 pl-7 text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
+														}),
+														favTeamSearch && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+															type: "button",
+															onClick: () => setFavTeamSearch(""),
+															className: "absolute top-1/2 right-2 -translate-y-1/2 text-[var(--sv-muted)] hover:text-white",
+															"aria-label": "Clear team search",
+															children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3" })
+														})
+													]
+												}),
+												favTeamSearch.trim().length >= 2 && !filteredFavoriteOptions.some((t) => t.name.toLowerCase() === favTeamSearch.trim().toLowerCase()) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													onClick: () => {
+														onToggleFavoriteTeam({ name: favTeamSearch.trim() });
+														setFavTeamSearch("");
+													},
+													className: "flex w-full items-center gap-1.5 rounded-lg border border-dashed border-[#A855F7]/60 bg-[#A855F7]/10 px-2.5 py-1.5 text-left text-xs font-medium text-purple-200 transition hover:bg-[#A855F7]/20",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "truncate",
+														children: [
+															"Follow “",
+															favTeamSearch.trim(),
+															"”"
+														]
+													})]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "max-h-48 space-y-0.5 overflow-y-auto pr-0.5",
+													children: filteredFavoriteOptions.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+														className: "px-2 py-2 text-[11px] text-[var(--sv-muted)]",
+														children: "No club matched. Type any name above to follow it."
+													}) : filteredFavoriteOptions.map((team) => {
+														const isFav = favoriteNameSet.has(team.name.toLowerCase());
+														return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															onClick: () => onToggleFavoriteTeam(team),
+															className: `flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition ${isFav ? "bg-amber-400/15 text-amber-200" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-white"}`,
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+																className: "flex min-w-0 items-center gap-2",
+																children: [team.logo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+																	src: team.logo,
+																	alt: "",
+																	referrerPolicy: "no-referrer",
+																	className: "h-4 w-4 shrink-0 object-contain"
+																}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "h-3.5 w-3.5 shrink-0 opacity-60" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+																	className: "min-w-0",
+																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																		className: "block truncate font-medium",
+																		children: team.name
+																	}), team.league && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																		className: "block truncate text-[10px] opacity-65",
+																		children: team.league
+																	})]
+																})]
+															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `h-3.5 w-3.5 shrink-0 ${isFav ? "fill-amber-300 text-amber-300" : "opacity-40"}` })]
+														}, team.name);
+													})
+												})
+											] }),
+											favTab === "leagues" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+												favoriteLeagues.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "flex flex-wrap gap-1.5",
+													children: favoriteLeagues.map((league) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+														type: "button",
+														onClick: () => onToggleFavoriteLeague(league),
+														className: "inline-flex max-w-full items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-400/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 transition hover:bg-amber-400/25",
+														title: `Remove ${league.name}`,
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "truncate",
+															children: league.name
+														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3 shrink-0 opacity-80" })]
+													}, league.id))
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "relative",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 left-2.5 h-3 w-3 -translate-y-1/2 text-[var(--sv-muted)]" }),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+															type: "text",
+															value: favLeagueSearch,
+															onChange: (e) => setFavLeagueSearch(e.target.value),
+															placeholder: "Search leagues or cups…",
+															"aria-label": "Search favorite leagues",
+															className: "w-full rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] py-1.5 pr-7 pl-7 text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
+														}),
+														favLeagueSearch && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+															type: "button",
+															onClick: () => setFavLeagueSearch(""),
+															className: "absolute top-1/2 right-2 -translate-y-1/2 text-[var(--sv-muted)] hover:text-white",
+															"aria-label": "Clear league search",
+															children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3" })
+														})
+													]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "max-h-52 space-y-0.5 overflow-y-auto pr-0.5",
+													children: filteredFavoriteLeagues.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+														className: "px-2 py-2 text-[11px] text-[var(--sv-muted)]",
+														children: "No league matched your search."
+													}) : filteredFavoriteLeagues.map((league) => {
+														const isFav = favoriteLeagueIdSet.has(league.id);
+														return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															onClick: () => onToggleFavoriteLeague({
+																id: league.id,
+																name: league.name
+															}),
+															className: `flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition ${isFav ? "bg-amber-400/15 text-amber-200" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-white"}`,
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+																className: "flex min-w-0 items-center gap-2",
+																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "h-3.5 w-3.5 shrink-0 opacity-70" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	className: "truncate font-medium",
+																	children: league.name
+																})]
+															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `h-3.5 w-3.5 shrink-0 ${isFav ? "fill-amber-300 text-amber-300" : "opacity-40"}` })]
+														}, league.id);
+													})
+												})
+											] }),
+											favTab === "players" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+												favoritePlayers.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "flex flex-wrap gap-1.5",
+													children: favoritePlayers.map((player) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+														type: "button",
+														onClick: () => onToggleFavoritePlayer(player),
+														className: "inline-flex max-w-full items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-400/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 transition hover:bg-amber-400/25",
+														title: `Remove ${player.name}`,
+														children: [
+															player.photo && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+																src: player.photo,
+																alt: "",
+																referrerPolicy: "no-referrer",
+																className: "h-3.5 w-3.5 shrink-0 rounded-full object-cover"
+															}),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																className: "truncate",
+																children: player.name
+															}),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3 shrink-0 opacity-80" })
+														]
+													}, player.id || player.name))
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "relative",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 left-2.5 h-3 w-3 -translate-y-1/2 text-[var(--sv-muted)]" }),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+															type: "text",
+															value: favPlayerSearch,
+															onChange: (e) => setFavPlayerSearch(e.target.value),
+															placeholder: "Search players (e.g. Messi, Ronaldo)…",
+															"aria-label": "Search favorite players",
+															className: "w-full rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] py-1.5 pr-7 pl-7 text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
+														}),
+														favPlayerSearch && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+															type: "button",
+															onClick: () => setFavPlayerSearch(""),
+															className: "absolute top-1/2 right-2 -translate-y-1/2 text-[var(--sv-muted)] hover:text-white",
+															"aria-label": "Clear player search",
+															children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3" })
+														})
+													]
+												}),
+												playerSearching && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center gap-2 px-2 py-2 text-[11px] text-[var(--sv-muted)]",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Searching players…" })]
+												}),
+												!playerSearching && playerSearchError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													className: "px-2 py-1 text-[11px] text-amber-200/85",
+													children: playerSearchError
+												}),
+												!playerSearching && favPlayerSearch.trim().length < 2 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													className: "px-2 py-1 text-[11px] text-[var(--sv-muted)]",
+													children: "Type a player name to follow their club matches in My League."
+												}),
+												!playerSearching && favPlayerSearch.trim().length >= 2 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "max-h-52 space-y-0.5 overflow-y-auto pr-0.5",
+													children: playerResults.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+														className: "px-2 py-2 text-[11px] text-[var(--sv-muted)]",
+														children: [
+															"No footballers found for “",
+															favPlayerSearch.trim(),
+															"”."
+														]
+													}) : playerResults.map((player) => {
+														const key = (player.id || player.name).toLowerCase();
+														const isFav = favoritePlayerKeySet.has(key);
+														return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															type: "button",
+															onClick: () => onToggleFavoritePlayer(player),
+															className: `flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition ${isFav ? "bg-amber-400/15 text-amber-200" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-white"}`,
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+																className: "flex min-w-0 items-center gap-2",
+																children: [player.photo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+																	src: player.photo,
+																	alt: "",
+																	referrerPolicy: "no-referrer",
+																	className: "h-6 w-6 shrink-0 rounded-full bg-black/40 object-cover"
+																}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	className: "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-purple-500/20 text-purple-200",
+																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(User, { className: "h-3.5 w-3.5" })
+																}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+																	className: "min-w-0",
+																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																		className: "block truncate font-medium",
+																		children: player.name
+																	}), player.clubName && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																		className: "block truncate text-[10px] opacity-65",
+																		children: player.clubName
+																	})]
+																})]
+															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `h-3.5 w-3.5 shrink-0 ${isFav ? "fill-amber-300 text-amber-300" : "opacity-40"}` })]
+														}, player.id || player.name);
+													})
+												})
+											] })
+										]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-1",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => setOpenAccordion(openAccordion === "leagues" ? null : "leagues"),
+										className: "flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold tracking-wider text-[var(--sv-muted)] transition hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "flex items-center gap-2.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "LEAGUES" })]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: `h-3.5 w-3.5 transition-transform ${openAccordion === "leagues" ? "rotate-180" : ""}` })]
+									}), openAccordion === "leagues" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "grid grid-cols-1 gap-1 px-2 pb-2",
+										children: RUST_LEAGUE_CHIPS.map((league) => {
+											const isCurrent = !activeQuery && isFilterEqual(activeFilter, league.filter);
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => applyFilter(league.filter),
+												className: `truncate rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition ${isCurrent ? "bg-[var(--sv-accent-soft)] text-[var(--sv-accent)]" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]"}`,
+												children: league.label
+											}, league.id);
+										})
+									})]
+								})]
+							}) : DRAWER_ACCORDIONS.map((group) => {
+								const Icon = group.icon;
+								const expanded = openAccordion === group.id;
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-1",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => setOpenAccordion(expanded ? null : group.id),
+										className: "flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold tracking-wider text-[var(--sv-muted)] transition hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "flex items-center gap-2.5",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: group.title })]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: `h-3.5 w-3.5 transition-transform ${expanded ? "rotate-180" : ""}` })]
+									}), expanded && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "grid grid-cols-2 gap-1 px-2 pb-2",
+										children: group.items.map((item) => {
+											const isCurrent = !activeQuery && isFilterEqual(activeFilter, item.filter);
+											return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => applyFilter(item.filter),
+												className: `truncate rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition ${isCurrent ? "bg-[var(--sv-accent-soft)] text-[var(--sv-accent)]" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]"}`,
+												children: item.label
+											}, item.id);
+										})
+									})]
+								}, group.id);
+							})
+						]
+					})]
+				})
+			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "relative space-y-5",
 				children: [
-					drawerOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "fixed inset-0 z-50 flex bg-black/75 backdrop-blur-xs",
-						onClick: () => setDrawerOpen(false),
-						role: "dialog",
-						"aria-modal": "true",
-						"aria-label": `${activeSourceName} navigation menu`,
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
-							style: sourceStyle,
-							className: "flex h-full w-72 max-w-[85vw] flex-col border-r border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-text)] shadow-2xl",
-							onClick: (e) => e.stopPropagation(),
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "flex items-center justify-between border-b border-[var(--sv-border)] px-4 py-3.5",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center gap-2.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => setDrawerOpen(false),
-										className: "inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] text-[var(--sv-muted)] transition hover:text-[var(--sv-text)]",
-										"aria-label": "Close navigation menu",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-4 w-4" })
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "font-display text-lg font-extrabold tracking-tight uppercase",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[var(--sv-accent)]",
-											children: activeSourceName.slice(0, 2)
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[var(--sv-text)]",
-											children: activeSourceName.slice(2)
-										})]
-									})]
-								})
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex-1 space-y-1 overflow-y-auto px-3 py-4",
-								children: [
-									(isRust ? [
-										{
-											label: "All Matches",
-											icon: House,
-											filter: DEFAULT_FILTER
-										},
-										{
-											label: "Live Now",
-											icon: Radio,
-											filter: {
-												category: "live",
-												label: "Live Now"
-											}
-										},
-										{
-											label: "Featured",
-											icon: Trophy,
-											filter: {
-												category: "featured",
-												label: "Featured Matches"
-											}
-										},
-										{
-											label: "My League",
-											icon: Star,
-											filter: {
-												category: "my-league",
-												label: "My League"
-											}
-										}
-									] : [
-										{
-											label: "Home",
-											icon: House,
-											filter: DEFAULT_FILTER
-										},
-										{
-											label: "Latest",
-											icon: Clock,
-											filter: {
-												category: "latest",
-												label: "Latest Releases"
-											}
-										},
-										{
-											label: "Movies",
-											icon: Film,
-											filter: {
-												category: "movie",
-												label: "Movies"
-											}
-										},
-										{
-											label: "Series",
-											icon: Tv,
-											filter: {
-												category: "series",
-												label: "Series"
-											}
-										}
-									]).map((nav) => {
-										const Icon = nav.icon;
-										const active = !activeQuery && isFilterEqual(activeFilter, nav.filter);
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											type: "button",
-											onClick: () => applyFilter(nav.filter),
-											className: `flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${active ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]"}`,
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: nav.label })]
-										}, nav.label);
-									}),
-									onOpenHistory && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => {
-											setDrawerOpen(false);
-											onOpenHistory();
-										},
-										className: "flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[var(--sv-muted)] transition hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bookmark, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Watch History" })]
-									}),
-									isRust && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										onClick: () => {
-											setDrawerOpen(false);
-											setPrefsOpen(true);
-										},
-										className: "flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[var(--sv-muted)] transition hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersHorizontal, { className: "h-4 w-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Preferences" })]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "my-3 border-t border-[var(--sv-border)]" }),
-									isRust ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "space-y-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "space-y-1",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => setOpenAccordion(openAccordion === "favorites" ? null : "favorites"),
-												className: "flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold tracking-wider text-[var(--sv-muted)] transition hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: "flex items-center gap-2.5",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: "h-3.5 w-3.5 shrink-0 text-amber-300" }),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "FAVORITES" }),
-														totalFavoritesCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "rounded-full bg-amber-400/20 px-1.5 py-0.5 font-mono text-[9px] text-amber-300 tabular-nums",
-															children: totalFavoritesCount
-														})
-													]
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: `h-3.5 w-3.5 transition-transform ${openAccordion === "favorites" ? "rotate-180" : ""}` })]
-											}), openAccordion === "favorites" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "space-y-2.5 px-2 pb-2",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														className: "grid grid-cols-3 gap-1 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] p-0.5",
-														children: [
-															{
-																id: "teams",
-																label: "Teams",
-																count: favoriteTeams.length
-															},
-															{
-																id: "leagues",
-																label: "Leagues",
-																count: favoriteLeagues.length
-															},
-															{
-																id: "players",
-																label: "Players",
-																count: favoritePlayers.length
-															}
-														].map((tab) => {
-															const active = favTab === tab.id;
-															return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																type: "button",
-																onClick: () => setFavTab(tab.id),
-																className: `rounded-md px-1.5 py-1.5 text-[11px] font-semibold transition ${active ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]" : "text-[var(--sv-muted)] hover:text-white"}`,
-																children: [tab.label, tab.count > 0 ? ` (${tab.count})` : ""]
-															}, tab.id);
-														})
-													}),
-													favTab === "teams" && browserPermission === "default" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-														type: "button",
-														onClick: onRequestBrowserPermission,
-														className: "flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#A855F7] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#C084FC]",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Enable Kickoff Alerts" })]
-													}),
-													favTab === "teams" && browserPermission === "granted" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] text-emerald-300",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "h-3 w-3 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Match alerts enabled" })]
-													}),
-													favTab === "teams" && browserPermission === "denied" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-200",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BellOff, { className: "h-3 w-3 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "In-app alerts only (notifications blocked)" })]
-													}),
-													favTab === "teams" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-														favoriteTeams.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-															className: "flex flex-wrap gap-1.5",
-															children: favoriteTeams.map((team) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																type: "button",
-																onClick: () => onToggleFavoriteTeam(team),
-																className: "inline-flex max-w-full items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-400/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 transition hover:bg-amber-400/25",
-																title: `Remove ${team.name}`,
-																children: [
-																	team.logo && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-																		src: team.logo,
-																		alt: "",
-																		referrerPolicy: "no-referrer",
-																		className: "h-3.5 w-3.5 shrink-0 object-contain"
-																	}),
-																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																		className: "truncate",
-																		children: team.name
-																	}),
-																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3 shrink-0 opacity-80" })
-																]
-															}, team.name))
-														}),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-															className: "relative",
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 left-2.5 h-3 w-3 -translate-y-1/2 text-[var(--sv-muted)]" }),
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																	type: "text",
-																	value: favTeamSearch,
-																	onChange: (e) => setFavTeamSearch(e.target.value),
-																	placeholder: "Search or add any team…",
-																	"aria-label": "Search favorite teams",
-																	className: "w-full rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] py-1.5 pr-7 pl-7 text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
-																}),
-																favTeamSearch && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																	type: "button",
-																	onClick: () => setFavTeamSearch(""),
-																	className: "absolute top-1/2 right-2 -translate-y-1/2 text-[var(--sv-muted)] hover:text-white",
-																	"aria-label": "Clear team search",
-																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3" })
-																})
-															]
-														}),
-														favTeamSearch.trim().length >= 2 && !filteredFavoriteOptions.some((t) => t.name.toLowerCase() === favTeamSearch.trim().toLowerCase()) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-															type: "button",
-															onClick: () => {
-																onToggleFavoriteTeam({ name: favTeamSearch.trim() });
-																setFavTeamSearch("");
-															},
-															className: "flex w-full items-center gap-1.5 rounded-lg border border-dashed border-[#A855F7]/60 bg-[#A855F7]/10 px-2.5 py-1.5 text-left text-xs font-medium text-purple-200 transition hover:bg-[#A855F7]/20",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																className: "truncate",
-																children: [
-																	"Follow “",
-																	favTeamSearch.trim(),
-																	"”"
-																]
-															})]
-														}),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-															className: "max-h-48 space-y-0.5 overflow-y-auto pr-0.5",
-															children: filteredFavoriteOptions.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																className: "px-2 py-2 text-[11px] text-[var(--sv-muted)]",
-																children: "No club matched. Type any name above to follow it."
-															}) : filteredFavoriteOptions.map((team) => {
-																const isFav = favoriteNameSet.has(team.name.toLowerCase());
-																return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																	type: "button",
-																	onClick: () => onToggleFavoriteTeam(team),
-																	className: `flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition ${isFav ? "bg-amber-400/15 text-amber-200" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-white"}`,
-																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																		className: "flex min-w-0 items-center gap-2",
-																		children: [team.logo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-																			src: team.logo,
-																			alt: "",
-																			referrerPolicy: "no-referrer",
-																			className: "h-4 w-4 shrink-0 object-contain"
-																		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "h-3.5 w-3.5 shrink-0 opacity-60" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																			className: "min-w-0",
-																			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																				className: "block truncate font-medium",
-																				children: team.name
-																			}), team.league && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																				className: "block truncate text-[10px] opacity-65",
-																				children: team.league
-																			})]
-																		})]
-																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `h-3.5 w-3.5 shrink-0 ${isFav ? "fill-amber-300 text-amber-300" : "opacity-40"}` })]
-																}, team.name);
-															})
-														})
-													] }),
-													favTab === "leagues" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-														favoriteLeagues.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-															className: "flex flex-wrap gap-1.5",
-															children: favoriteLeagues.map((league) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																type: "button",
-																onClick: () => onToggleFavoriteLeague(league),
-																className: "inline-flex max-w-full items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-400/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 transition hover:bg-amber-400/25",
-																title: `Remove ${league.name}`,
-																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																	className: "truncate",
-																	children: league.name
-																}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3 shrink-0 opacity-80" })]
-															}, league.id))
-														}),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-															className: "relative",
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 left-2.5 h-3 w-3 -translate-y-1/2 text-[var(--sv-muted)]" }),
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																	type: "text",
-																	value: favLeagueSearch,
-																	onChange: (e) => setFavLeagueSearch(e.target.value),
-																	placeholder: "Search leagues or cups…",
-																	"aria-label": "Search favorite leagues",
-																	className: "w-full rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] py-1.5 pr-7 pl-7 text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
-																}),
-																favLeagueSearch && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																	type: "button",
-																	onClick: () => setFavLeagueSearch(""),
-																	className: "absolute top-1/2 right-2 -translate-y-1/2 text-[var(--sv-muted)] hover:text-white",
-																	"aria-label": "Clear league search",
-																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3" })
-																})
-															]
-														}),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-															className: "max-h-52 space-y-0.5 overflow-y-auto pr-0.5",
-															children: filteredFavoriteLeagues.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-																className: "px-2 py-2 text-[11px] text-[var(--sv-muted)]",
-																children: "No league matched your search."
-															}) : filteredFavoriteLeagues.map((league) => {
-																const isFav = favoriteLeagueIdSet.has(league.id);
-																return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																	type: "button",
-																	onClick: () => onToggleFavoriteLeague({
-																		id: league.id,
-																		name: league.name
-																	}),
-																	className: `flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition ${isFav ? "bg-amber-400/15 text-amber-200" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-white"}`,
-																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																		className: "flex min-w-0 items-center gap-2",
-																		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "h-3.5 w-3.5 shrink-0 opacity-70" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																			className: "truncate font-medium",
-																			children: league.name
-																		})]
-																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `h-3.5 w-3.5 shrink-0 ${isFav ? "fill-amber-300 text-amber-300" : "opacity-40"}` })]
-																}, league.id);
-															})
-														})
-													] }),
-													favTab === "players" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-														favoritePlayers.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-															className: "flex flex-wrap gap-1.5",
-															children: favoritePlayers.map((player) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																type: "button",
-																onClick: () => onToggleFavoritePlayer(player),
-																className: "inline-flex max-w-full items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-400/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 transition hover:bg-amber-400/25",
-																title: `Remove ${player.name}`,
-																children: [
-																	player.photo && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-																		src: player.photo,
-																		alt: "",
-																		referrerPolicy: "no-referrer",
-																		className: "h-3.5 w-3.5 shrink-0 rounded-full object-cover"
-																	}),
-																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																		className: "truncate",
-																		children: player.name
-																	}),
-																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3 shrink-0 opacity-80" })
-																]
-															}, player.id || player.name))
-														}),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-															className: "relative",
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "pointer-events-none absolute top-1/2 left-2.5 h-3 w-3 -translate-y-1/2 text-[var(--sv-muted)]" }),
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																	type: "text",
-																	value: favPlayerSearch,
-																	onChange: (e) => setFavPlayerSearch(e.target.value),
-																	placeholder: "Search players (e.g. Messi, Ronaldo)…",
-																	"aria-label": "Search favorite players",
-																	className: "w-full rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] py-1.5 pr-7 pl-7 text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
-																}),
-																favPlayerSearch && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-																	type: "button",
-																	onClick: () => setFavPlayerSearch(""),
-																	className: "absolute top-1/2 right-2 -translate-y-1/2 text-[var(--sv-muted)] hover:text-white",
-																	"aria-label": "Clear player search",
-																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3" })
-																})
-															]
-														}),
-														playerSearching && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-															className: "flex items-center gap-2 px-2 py-2 text-[11px] text-[var(--sv-muted)]",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Searching players…" })]
-														}),
-														!playerSearching && playerSearchError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-															className: "px-2 py-1 text-[11px] text-amber-200/85",
-															children: playerSearchError
-														}),
-														!playerSearching && favPlayerSearch.trim().length < 2 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-															className: "px-2 py-1 text-[11px] text-[var(--sv-muted)]",
-															children: "Type a player name to follow their club matches in My League."
-														}),
-														!playerSearching && favPlayerSearch.trim().length >= 2 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-															className: "max-h-52 space-y-0.5 overflow-y-auto pr-0.5",
-															children: playerResults.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-																className: "px-2 py-2 text-[11px] text-[var(--sv-muted)]",
-																children: [
-																	"No footballers found for “",
-																	favPlayerSearch.trim(),
-																	"”."
-																]
-															}) : playerResults.map((player) => {
-																const key = (player.id || player.name).toLowerCase();
-																const isFav = favoritePlayerKeySet.has(key);
-																return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-																	type: "button",
-																	onClick: () => onToggleFavoritePlayer(player),
-																	className: `flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition ${isFav ? "bg-amber-400/15 text-amber-200" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-white"}`,
-																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																		className: "flex min-w-0 items-center gap-2",
-																		children: [player.photo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-																			src: player.photo,
-																			alt: "",
-																			referrerPolicy: "no-referrer",
-																			className: "h-6 w-6 shrink-0 rounded-full bg-black/40 object-cover"
-																		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																			className: "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-purple-500/20 text-purple-200",
-																			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(User, { className: "h-3.5 w-3.5" })
-																		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-																			className: "min-w-0",
-																			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																				className: "block truncate font-medium",
-																				children: player.name
-																			}), player.clubName && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																				className: "block truncate text-[10px] opacity-65",
-																				children: player.clubName
-																			})]
-																		})]
-																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, { className: `h-3.5 w-3.5 shrink-0 ${isFav ? "fill-amber-300 text-amber-300" : "opacity-40"}` })]
-																}, player.id || player.name);
-															})
-														})
-													] })
-												]
-											})]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "space-y-1",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => setOpenAccordion(openAccordion === "leagues" ? null : "leagues"),
-												className: "flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold tracking-wider text-[var(--sv-muted)] transition hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: "flex items-center gap-2.5",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "LEAGUES" })]
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: `h-3.5 w-3.5 transition-transform ${openAccordion === "leagues" ? "rotate-180" : ""}` })]
-											}), openAccordion === "leagues" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "grid grid-cols-1 gap-1 px-2 pb-2",
-												children: RUST_LEAGUE_CHIPS.map((league) => {
-													const isCurrent = !activeQuery && isFilterEqual(activeFilter, league.filter);
-													return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-														type: "button",
-														onClick: () => applyFilter(league.filter),
-														className: `truncate rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition ${isCurrent ? "bg-[var(--sv-accent-soft)] text-[var(--sv-accent)]" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]"}`,
-														children: league.label
-													}, league.id);
-												})
-											})]
-										})]
-									}) : DRAWER_ACCORDIONS.map((group) => {
-										const Icon = group.icon;
-										const expanded = openAccordion === group.id;
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "space-y-1",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-												type: "button",
-												onClick: () => setOpenAccordion(expanded ? null : group.id),
-												className: "flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold tracking-wider text-[var(--sv-muted)] transition hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-													className: "flex items-center gap-2.5",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: group.title })]
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronDown, { className: `h-3.5 w-3.5 transition-transform ${expanded ? "rotate-180" : ""}` })]
-											}), expanded && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "grid grid-cols-2 gap-1 px-2 pb-2",
-												children: group.items.map((item) => {
-													const isCurrent = !activeQuery && isFilterEqual(activeFilter, item.filter);
-													return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-														type: "button",
-														onClick: () => applyFilter(item.filter),
-														className: `truncate rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition ${isCurrent ? "bg-[var(--sv-accent-soft)] text-[var(--sv-accent)]" : "text-[var(--sv-muted)] hover:bg-[var(--sv-surface)] hover:text-[var(--sv-text)]"}`,
-														children: item.label
-													}, item.id);
-												})
-											})]
-										}, group.id);
-									})
-								]
-							})]
-						})
-					}),
 					selectedMatch && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 						className: "overflow-hidden rounded-2xl border border-[#5B36A8]/80 bg-[#140E24]/95 p-4 shadow-xl shadow-purple-950/40 sm:p-5",
 						children: [
@@ -105197,7 +105366,10 @@ function CreateWatchPartyModal({ isOpen, onClose, profile, seed, acceptedFriends
 								className: "mb-2 flex items-center justify-between",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 									className: "flex items-center gap-1.5 text-xs font-semibold text-[var(--sv-text)]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserPlus, { className: "h-3.5 w-3.5 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Invite Friends" })]
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserPlus, { className: "h-3.5 w-3.5 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Invite Friends ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-normal text-[var(--sv-muted)]",
+										children: "(valid 30s)"
+									})] })]
 								}), friends.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									onClick: () => setSelectedUids(selectedUids.length === friends.length ? [] : friends.map((f) => f.uid)),
@@ -105369,8 +105541,6 @@ var CHAT_STARTERS = [
 	"Want to watch a series together?"
 ];
 function FriendsSection({ firebaseUser, authReady, profile, needsUsernameSetup, onProfileChange, onWatchSharedMovie, pendingShareMovie, onClearPendingShareMovie, initialFriendshipId, onClearInitialFriendshipId, onActiveFriendshipChange, invitedRooms = [], onJoinWatchParty, history = [], favoriteTeamsCount = 0, watchLaterItems = [], onRemoveWatchLater, onShareWatchLater, myPredictions = {}, onPreviewReviewPrank }) {
-	const [partyCodeInput, setPartyCodeInput] = (0, import_react.useState)("");
-	const [partyJoinError, setPartyJoinError] = (0, import_react.useState)(null);
 	const [friendUsernameInput, setFriendUsernameInput] = (0, import_react.useState)("");
 	const [addingFriend, setAddingFriend] = (0, import_react.useState)(false);
 	const [friendActionMsg, setFriendActionMsg] = (0, import_react.useState)(null);
@@ -105399,6 +105569,7 @@ function FriendsSection({ firebaseUser, authReady, profile, needsUsernameSetup, 
 	const [activityFeed, setActivityFeed] = (0, import_react.useState)([]);
 	const [activityLoading, setActivityLoading] = (0, import_react.useState)(false);
 	const [friendPresence, setFriendPresence] = (0, import_react.useState)({});
+	const [presenceNowMs, setPresenceNowMs] = (0, import_react.useState)(() => Date.now());
 	const [friendPredictions, setFriendPredictions] = (0, import_react.useState)([]);
 	const [prankModalTarget, setPrankModalTarget] = (0, import_react.useState)(null);
 	const [prankPrompt, setPrankPrompt] = (0, import_react.useState)("How's StreamVault looking?");
@@ -105736,6 +105907,53 @@ function FriendsSection({ firebaseUser, authReady, profile, needsUsernameSetup, 
 	(0, import_react.useEffect)(() => {
 		refreshFriendActivity();
 	}, [refreshFriendActivity]);
+	(0, import_react.useEffect)(() => {
+		const id = window.setInterval(() => setPresenceNowMs(Date.now()), 2e4);
+		return () => window.clearInterval(id);
+	}, []);
+	(0, import_react.useEffect)(() => {
+		if (!authReady || !firebaseUser || !profile || acceptedFriends.length === 0) {
+			setFriendPresence({});
+			return;
+		}
+		const unsubs = acceptedFriends.slice(0, 15).map((f) => {
+			const friend = getFriendMeta(f);
+			return onSnapshot(Ye(db, "users", friend.uid, "presence", "now"), (pSnap) => {
+				setFriendPresence((prev) => {
+					if (!pSnap.exists()) {
+						if (!(friend.uid in prev)) return prev;
+						const next = { ...prev };
+						delete next[friend.uid];
+						return next;
+					}
+					const d = pSnap.data();
+					const ts = d.updatedAt;
+					const entry = {
+						ownerId: friend.uid,
+						title: String(d.title || "Watching"),
+						source: d.source === "horizon" || d.source === "sodium" || d.source === "rust" ? d.source : "extractor",
+						pageUrl: String(d.pageUrl || ""),
+						posterUrl: typeof d.posterUrl === "string" ? d.posterUrl : void 0,
+						isPlaying: Boolean(d.isPlaying),
+						updatedAtMs: ts?.toMillis ? ts.toMillis() : Date.now()
+					};
+					return {
+						...prev,
+						[friend.uid]: entry
+					};
+				});
+			}, () => {});
+		});
+		return () => {
+			unsubs.forEach((u) => u());
+		};
+	}, [
+		authReady,
+		firebaseUser,
+		profile,
+		acceptedFriends,
+		getFriendMeta
+	]);
 	const handleCopyHandle = (0, import_react.useCallback)(async () => {
 		if (!profile) return;
 		try {
@@ -105972,21 +106190,33 @@ function FriendsSection({ firebaseUser, authReady, profile, needsUsernameSetup, 
 	};
 	const handleInsertSpoiler = () => {
 		const input = chatInputRef.current;
-		if (input && input.selectionStart !== null && input.selectionEnd !== null) {
-			const start = input.selectionStart;
-			const end = input.selectionEnd;
-			if (end > start) {
-				const selected = chatInput.slice(start, end);
-				const next = `${chatInput.slice(0, start)}||${selected}||${chatInput.slice(end)}`;
-				setChatInput(next);
-				window.requestAnimationFrame(() => input.focus());
-				return;
-			}
+		const start = input?.selectionStart ?? chatInput.length;
+		const end = input?.selectionEnd ?? chatInput.length;
+		if (end > start) {
+			const selected = chatInput.slice(start, end);
+			const next = `${chatInput.slice(0, start)}||${selected}||${chatInput.slice(end)}`;
+			const caret = end + 4;
+			setChatInput(next);
+			window.requestAnimationFrame(() => {
+				if (!chatInputRef.current) return;
+				chatInputRef.current.focus();
+				chatInputRef.current.setSelectionRange(caret, caret);
+			});
+			return;
 		}
-		setChatInput((prev) => {
-			return `${prev}${prev && !prev.endsWith(" ") ? " " : ""}||spoiler text||`;
+		const next = `${chatInput.slice(0, start)}||||${chatInput.slice(end)}`;
+		const caret = start + 2;
+		setChatInput(next);
+		window.requestAnimationFrame(() => {
+			if (!chatInputRef.current) return;
+			chatInputRef.current.focus();
+			chatInputRef.current.setSelectionRange(caret, caret);
 		});
-		window.requestAnimationFrame(() => chatInputRef.current?.focus());
+		window.setTimeout(() => {
+			if (!chatInputRef.current) return;
+			chatInputRef.current.focus();
+			chatInputRef.current.setSelectionRange(caret, caret);
+		}, 25);
 	};
 	const canSendReviewPrank = Boolean(profile && isZecarxusOwnerUsername(profile.username));
 	const handleSendReviewPrank = async (e) => {
@@ -106074,7 +106304,7 @@ function FriendsSection({ firebaseUser, authReady, profile, needsUsernameSetup, 
 	const isLivePresence = (uid) => {
 		const entry = friendPresence[uid];
 		if (!entry || !entry.isPlaying) return null;
-		if (Date.now() - entry.updatedAtMs > 9e5) return null;
+		if (!entry.updatedAtMs || presenceNowMs - entry.updatedAtMs > 12e4) return null;
 		return entry;
 	};
 	const filteredAcceptedFriends = (0, import_react.useMemo)(() => {
@@ -107002,7 +107232,7 @@ function FriendsSection({ firebaseUser, authReady, profile, needsUsernameSetup, 
 									}), entry.goalScorers && entry.goalScorers.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 										className: "flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[10px] text-[var(--sv-muted)]",
 										children: entry.goalScorers.map((ev, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-											className: ev.tag === "HT" ? "font-semibold text-amber-300" : "",
+											className: ev.tag === "HT" || ev.tag === "Brace" ? "font-semibold text-amber-300" : ev.tag === "OG" ? "font-semibold text-rose-300" : "",
 											children: [i > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "mr-2 opacity-40",
 												children: "·"
@@ -107031,10 +107261,10 @@ function FriendsSection({ firebaseUser, authReady, profile, needsUsernameSetup, 
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3.5 w-3.5" })
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-					className: `sv-glass relative overflow-hidden rounded-2xl border border-[var(--sv-border)] p-5 ${onJoinWatchParty ? "lg:col-span-8" : "lg:col-span-12"}`,
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "grid grid-cols-1 gap-4",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					className: "sv-glass relative overflow-hidden rounded-2xl border border-[var(--sv-border)] p-5",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							"aria-hidden": "true",
@@ -107248,86 +107478,7 @@ function FriendsSection({ firebaseUser, authReady, profile, needsUsernameSetup, 
 							})]
 						})
 					]
-				}), onJoinWatchParty && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-					className: "sv-glass flex flex-col justify-between rounded-2xl border border-[var(--sv-border)] p-4 sm:p-5 lg:col-span-4",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-2.5",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--sv-accent)]/35 bg-[var(--sv-accent-soft)]",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "h-4 w-4 text-[var(--sv-accent)]" })
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "min-w-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "font-display text-sm font-bold text-[var(--sv-text)]",
-									children: "Watch Party"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "truncate text-[11px] text-[var(--sv-muted)]",
-									children: invitedRooms.length > 0 ? `${invitedRooms.length} live invite${invitedRooms.length > 1 ? "s" : ""}` : "Join with a 6-letter code"
-								})]
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-							onSubmit: (e) => {
-								e.preventDefault();
-								const cleaned = normalizeRoomCode(partyCodeInput);
-								if (!isValidWatchRoomCode(cleaned)) {
-									setPartyJoinError("Enter a 6-character code (e.g. SV7K4P).");
-									return;
-								}
-								setPartyJoinError(null);
-								setPartyCodeInput("");
-								onJoinWatchParty(cleaned);
-							},
-							className: "mt-3 flex gap-2",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "text",
-								value: partyCodeInput,
-								onChange: (e) => {
-									setPartyCodeInput(normalizeRoomCode(e.target.value));
-									setPartyJoinError(null);
-								},
-								maxLength: 6,
-								placeholder: "ROOM CODE",
-								className: "min-w-0 flex-1 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/90 px-3 py-2 text-center font-mono text-xs font-semibold tracking-widest text-[var(--sv-text)] uppercase placeholder:text-[var(--sv-muted)]/60 focus:border-[var(--sv-accent)] focus:outline-none"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "submit",
-								className: "inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[var(--sv-accent)] px-4 py-2 text-xs font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-3 w-3 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Join" })]
-							})]
-						}),
-						partyJoinError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "mt-2 text-[11px] text-red-400",
-							children: partyJoinError
-						})
-					]
-				})]
-			}),
-			onJoinWatchParty && invitedRooms.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-				className: "grid grid-cols-1 gap-2.5 sm:grid-cols-2",
-				children: invitedRooms.map((r) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: () => onJoinWatchParty(r.id),
-					className: "sv-glass sv-poster-card flex items-center justify-between gap-2.5 rounded-2xl border border-[var(--sv-accent)]/40 px-4 py-3 text-left transition active:scale-[0.98]",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "min-w-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "truncate text-xs font-semibold text-[var(--sv-text)]",
-							children: r.title
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "font-mono text-[10px] text-[var(--sv-muted)]",
-							children: [
-								"@",
-								r.hostUsername,
-								" · ",
-								r.id
-							]
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "shrink-0 rounded-xl bg-[var(--sv-accent)] px-3 py-1.5 text-[11px] font-bold text-[var(--sv-accent-fg)]",
-						children: "Join"
-					})]
-				}, r.id))
+				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				role: "tablist",
@@ -109062,13 +109213,14 @@ function NotificationBell({ notifications, unreadCount, browserPermission, favor
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "mt-1 text-[11px] text-[var(--sv-muted)]",
-								children: "New chat messages and favorite team kickoffs will appear here."
+								children: "New chat messages, watch party invites, and favorite kickoffs will appear here."
 							})
 						]
 					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 						className: "divide-y divide-[var(--sv-border)]/70",
 						children: notifications.map((item) => {
 							const isMessage = item.kind === "message";
+							const isParty = item.kind === "party";
 							const isLive = item.kind === "match-live";
 							const isSystem = item.kind === "system";
 							return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -109080,13 +109232,13 @@ function NotificationBell({ notifications, unreadCount, browserPermission, favor
 								className: `flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-[var(--sv-bg)]/80 ${item.read ? "opacity-75" : "bg-[var(--sv-accent-soft)]/25"}`,
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: `mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border ${isMessage ? "border-sky-500/40 bg-sky-500/15 text-sky-300" : isLive ? "border-red-500/50 bg-red-500/15 text-red-300" : isSystem ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300" : "border-purple-500/40 bg-purple-500/15 text-purple-300"}`,
+										className: `mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border ${isMessage ? "border-sky-500/40 bg-sky-500/15 text-sky-300" : isParty ? "border-fuchsia-500/45 bg-fuchsia-500/15 text-fuchsia-300" : isLive ? "border-red-500/50 bg-red-500/15 text-red-300" : isSystem ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300" : "border-purple-500/40 bg-purple-500/15 text-purple-300"}`,
 										children: item.iconUrl ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 											src: item.iconUrl,
 											alt: "",
 											referrerPolicy: "no-referrer",
 											className: "h-5 w-5 rounded-full object-contain"
-										}) : isMessage ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "h-3.5 w-3.5" }) : isLive ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Radio, { className: "h-3.5 w-3.5" }) : isSystem ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrandLogo, { size: 18 }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "h-3.5 w-3.5" })
+										}) : isMessage ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "h-3.5 w-3.5" }) : isParty ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "h-3.5 w-3.5" }) : isLive ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Radio, { className: "h-3.5 w-3.5" }) : isSystem ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrandLogo, { size: 18 }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "h-3.5 w-3.5" })
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "min-w-0 flex-1",
@@ -109121,22 +109273,23 @@ function NotificationToasts({ toasts, onOpen, onDismiss }) {
 		"aria-live": "polite",
 		children: toasts.slice(0, 3).map((item) => {
 			const isMessage = item.kind === "message";
+			const isParty = item.kind === "party";
 			const isLive = item.kind === "match-live";
 			const isSystem = item.kind === "system";
 			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: `pointer-events-auto flex items-start gap-3 rounded-2xl border p-3.5 shadow-2xl backdrop-blur-md transition ${isLive ? "border-red-500/50 bg-[#1B0E24]/95" : isMessage ? "border-sky-500/40 bg-[#0D1626]/95" : isSystem ? "border-emerald-500/40 bg-[#0B1C19]/95" : "border-purple-500/45 bg-[#160F29]/95"}`,
+				className: `pointer-events-auto flex items-start gap-3 rounded-2xl border p-3.5 shadow-2xl backdrop-blur-md transition ${isLive ? "border-red-500/50 bg-[#1B0E24]/95" : isMessage ? "border-sky-500/40 bg-[#0D1626]/95" : isParty ? "border-fuchsia-500/45 bg-[#1B0E2A]/95" : isSystem ? "border-emerald-500/40 bg-[#0B1C19]/95" : "border-purple-500/45 bg-[#160F29]/95"}`,
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: () => onOpen(item),
 					className: "flex min-w-0 flex-1 items-start gap-3 text-left",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: `mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${isMessage ? "bg-sky-500/20 text-sky-300" : isLive ? "bg-red-500/20 text-red-300" : isSystem ? "bg-emerald-500/20 text-emerald-300" : "bg-purple-500/20 text-purple-300"}`,
+						className: `mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${isMessage ? "bg-sky-500/20 text-sky-300" : isParty ? "bg-fuchsia-500/20 text-fuchsia-300" : isLive ? "bg-red-500/20 text-red-300" : isSystem ? "bg-emerald-500/20 text-emerald-300" : "bg-purple-500/20 text-purple-300"}`,
 						children: item.iconUrl ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 							src: item.iconUrl,
 							alt: "",
 							referrerPolicy: "no-referrer",
 							className: "h-5 w-5 rounded-full object-contain"
-						}) : isMessage ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "h-4 w-4" }) : isLive ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Radio, { className: "h-4 w-4" }) : isSystem ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrandLogo, { size: 20 }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "h-4 w-4" })
+						}) : isMessage ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "h-4 w-4" }) : isParty ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "h-4 w-4" }) : isLive ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Radio, { className: "h-4 w-4" }) : isSystem ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrandLogo, { size: 20 }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trophy, { className: "h-4 w-4" })
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "min-w-0 flex-1",
 						children: [
@@ -109150,7 +109303,7 @@ function NotificationToasts({ toasts, onOpen, onDismiss }) {
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "mt-1 inline-block text-[10px] font-semibold text-[var(--sv-accent)]",
-								children: isMessage ? "Tap to chat →" : isSystem ? "Tap to dismiss" : "Tap to watch live →"
+								children: isMessage ? "Tap to chat →" : isParty ? "Tap to join party →" : isSystem ? "Tap to dismiss" : "Tap to watch live →"
 							})
 						]
 					})]
@@ -110897,10 +111050,8 @@ function SettingsModal({ isOpen, onClose, settings, onUpdateSettings, onOpenInst
 }
 // src/components/SupportModal.tsx
 function SupportModal({ isOpen, onClose }) {
-	const [imgFailed, setImgFailed] = (0, import_react.useState)(false);
 	(0, import_react.useEffect)(() => {
 		if (!isOpen) return;
-		setImgFailed(false);
 		const onKeyDown = (e) => {
 			if (e.key === "Escape") onClose();
 		};
@@ -110922,15 +111073,15 @@ function SupportModal({ isOpen, onClose }) {
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex items-center gap-2.5",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "inline-flex h-9 w-9 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-400",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coffee, { className: "h-4 w-4" })
+						className: "inline-flex h-9 w-9 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-400",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Heart, { className: "h-4 w-4 fill-rose-400" })
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 						id: "support-modal-title",
 						className: "font-display text-lg font-bold text-[var(--sv-text)]",
-						children: "Buy me a cawfee!"
+						children: "No Coin Asked, Gentle Friend"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "text-xs text-[var(--sv-muted)]",
-						children: "Scan the QR code below to chip in"
+						children: "StreamVault is wholly free, now and evermore"
 					})] })]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					type: "button",
@@ -110942,48 +111093,246 @@ function SupportModal({ isOpen, onClose }) {
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "mt-5 flex flex-col items-center text-center",
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "relative flex h-64 w-64 items-center justify-center overflow-hidden rounded-xl border border-[var(--sv-border)] bg-[#0e0e0e] p-2",
-						children: !imgFailed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-							src: "/assets/aistudio/IMG_20261217_134325_121_fdb749bd.jpg",
-							alt: "Buy me a cawfee QR code",
-							onError: () => setImgFailed(true),
-							className: "h-full w-full rounded-lg object-contain"
-						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex h-full w-full flex-col items-center justify-center gap-2 rounded-lg bg-[var(--sv-surface-2)] p-4 text-[var(--sv-muted)]",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QrCode, { className: "h-10 w-10 text-[var(--sv-accent)]" }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-display text-sm font-bold text-[var(--sv-text)]",
-									children: "Buy me a cawfee!"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-xs",
-									children: "Thank you for supporting the project"
-								})
-							]
-						})
-					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--sv-text)]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Heart, { className: "h-3.5 w-3.5 fill-rose-400 text-rose-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Truly appreciate any help!" })]
+						className: "rounded-2xl border border-[var(--sv-accent)]/30 bg-[var(--sv-bg)]/70 px-5 py-6",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-sm leading-relaxed text-[var(--sv-text)] italic",
+							children: "“Hark, noble watcher! Put away thy purse, for this hall asketh not a single farthing of thee. Yet should thy heart swell with gratitude, seek out some weary, needy soul upon thy path and bestow upon them what kindness thou canst spare. By God's good grace, thy mercy unto them shall surely smile back upon me as well—and keep our lanterns burning bright!”"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-3 font-mono text-[10px] tracking-widest text-[var(--sv-accent)] uppercase",
+							children: "— Keep thy gold, share thy grace"
+						})]
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "mt-1.5 text-xs leading-relaxed text-[var(--sv-muted)]",
-						children: "Every little tip helps keep StreamVault fast, clean, and ad-free. Thanks a ton for watching and supporting!"
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						className: "mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--sv-muted)]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Heart, { className: "h-3.5 w-3.5 fill-rose-400 text-rose-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Fare thee well, and watch in joy!" })]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "mt-5 flex w-full items-center gap-2",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							onClick: onClose,
-							className: "w-full rounded-lg bg-[var(--sv-accent)] px-4 py-2.5 text-xs font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)]",
-							children: "Done"
+							className: "w-full rounded-xl bg-[var(--sv-accent)] px-4 py-2.5 text-xs font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.98]",
+							children: "Fare Thee Well"
 						})
 					})
 				]
 			})]
 		})
+	});
+}
+// src/components/WatchPartyHub.tsx
+function WatchPartyHub({ profile, needsUsernameSetup, invitedRooms, nowMs, onJoinWatchParty, onOpenAuth, onGoToBrowse }) {
+	const [partyCodeInput, setPartyCodeInput] = (0, import_react.useState)("");
+	const [partyJoinError, setPartyJoinError] = (0, import_react.useState)(null);
+	const isSignedIn = Boolean(profile && !needsUsernameSetup);
+	const handleCodeSubmit = (e) => {
+		e.preventDefault();
+		const cleaned = normalizeRoomCode(partyCodeInput);
+		if (!isValidWatchRoomCode(cleaned)) {
+			setPartyJoinError("Enter a 6-character room code (e.g. SV7K4P).");
+			return;
+		}
+		setPartyJoinError(null);
+		setPartyCodeInput("");
+		onJoinWatchParty(cleaned);
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-5",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			className: "sv-glass relative overflow-hidden rounded-2xl border border-[var(--sv-border)] p-5 sm:p-6",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				"aria-hidden": "true",
+				className: "pointer-events-none absolute -top-20 -right-16 h-56 w-56 rounded-full bg-[var(--sv-accent)]/14 blur-3xl"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-3.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[var(--sv-accent)]/40 bg-[var(--sv-accent-soft)]",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "h-5.5 w-5.5 text-[var(--sv-accent)]" })
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+						className: "font-display text-xl font-bold tracking-tight text-[var(--sv-text)] sm:text-2xl",
+						children: "Watch Party"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "mt-0.5 text-xs text-[var(--sv-muted)] sm:text-sm",
+						children: "Watch movies, shows, and live matches in sync with friends."
+					})] })]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: onGoToBrowse,
+					className: "inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--sv-accent)] px-4 py-2.5 text-xs font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Compass, { className: "h-4 w-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Pick Something to Watch" })]
+				})]
+			})]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "grid grid-cols-1 gap-4 lg:grid-cols-12",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "sv-glass flex flex-col rounded-2xl border border-[var(--sv-border)] p-5 lg:col-span-7",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center justify-between gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Radio, { className: "h-4 w-4 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "font-display text-base font-bold text-[var(--sv-text)]",
+							children: "Live Invites"
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "inline-flex items-center gap-1 font-mono text-[10px] font-semibold tracking-wider text-[var(--sv-muted)] uppercase",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Timer, { className: "h-3 w-3 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Valid 30s" })]
+					})]
+				}), !isSignedIn ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "mt-5 flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-[var(--sv-border)] bg-[var(--sv-bg)]/45 px-6 py-10 text-center",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleUserRound, { className: "h-8 w-8 text-[var(--sv-muted)]" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-3 text-sm font-semibold text-[var(--sv-text)]",
+							children: "Sign in to receive Watch Party invites"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-1 max-w-xs text-xs text-[var(--sv-muted)]",
+							children: "Friends can invite you directly, and you can jump in before the 30-second timer runs out."
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: onOpenAuth,
+							className: "mt-4 rounded-xl bg-[var(--sv-accent)] px-4 py-2 text-xs font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]",
+							children: "Sign In"
+						})
+					]
+				}) : invitedRooms.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "mt-5 flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-[var(--sv-border)] bg-[var(--sv-bg)]/45 px-6 py-10 text-center",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "h-8 w-8 text-[var(--sv-muted)]/70" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-3 text-sm font-semibold text-[var(--sv-text)]",
+							children: "No active invites right now"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "mt-1 max-w-xs text-xs text-[var(--sv-muted)]",
+							children: "Invites stay active for 30 seconds. Missed one? Ask your friend to re-invite or enter their 6-letter code."
+						})
+					]
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "mt-4 space-y-3",
+					children: invitedRooms.map((room) => {
+						const expiryMs = getWatchInviteExpiryMs(room, profile?.uid || "");
+						const remainingMs = Math.max(0, expiryMs - nowMs);
+						const remainingSec = Math.ceil(remainingMs / 1e3);
+						const pct = Math.max(0, Math.min(100, remainingMs / WATCH_INVITE_TTL_MS * 100));
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "overflow-hidden rounded-2xl border border-[var(--sv-accent)]/45 bg-[var(--sv-bg)]/75",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between gap-3 p-4",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "inline-flex h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "truncate font-display text-sm font-bold text-[var(--sv-text)]",
+											children: room.title
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[var(--sv-muted)]",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+												"From",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+													className: "font-semibold text-[var(--sv-text)]",
+													children: room.hostDisplayName || `@${room.hostUsername}`
+												})
+											] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												"aria-hidden": "true",
+												children: "·"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-mono text-[10px] tracking-wider uppercase",
+												children: room.id
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												"aria-hidden": "true",
+												children: "·"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: `font-mono font-bold tabular-nums ${remainingSec <= 10 ? "text-rose-400" : "text-[var(--sv-accent)]"}`,
+												children: [remainingSec, "s left"]
+											})
+										]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => onJoinWatchParty(room.id),
+									className: "inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[var(--sv-accent)] px-4 py-2 text-xs font-bold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-3.5 w-3.5 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Join" })]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "h-1 w-full bg-[var(--sv-border)]/70",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: `h-full transition-[width] duration-300 ${remainingSec <= 10 ? "bg-rose-500" : "bg-[var(--sv-accent)]"}`,
+									style: { width: `${pct}%` }
+								})
+							})]
+						}, room.id);
+					})
+				})]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "sv-glass flex flex-col justify-between rounded-2xl border border-[var(--sv-border)] p-5 lg:col-span-5",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(KeyRound, { className: "h-4 w-4 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "font-display text-base font-bold text-[var(--sv-text)]",
+							children: "Join with Code"
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "mt-1.5 text-xs text-[var(--sv-muted)]",
+						children: "Enter a 6-character room code to hop into a friend's Watch Party anytime while the room is open."
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+						onSubmit: handleCodeSubmit,
+						className: "mt-5 space-y-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "text",
+							value: partyCodeInput,
+							onChange: (e) => {
+								setPartyCodeInput(normalizeRoomCode(e.target.value));
+								setPartyJoinError(null);
+							},
+							maxLength: 6,
+							placeholder: "SV7K4P",
+							"aria-label": "Watch Party room code",
+							className: "w-full rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/90 px-4 py-3 text-center font-mono text-lg font-bold tracking-[0.28em] text-[var(--sv-text)] uppercase placeholder:text-[var(--sv-muted)]/45 focus:border-[var(--sv-accent)] focus:outline-none"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "submit",
+							className: "inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--sv-accent)] px-4 py-2.5 text-xs font-bold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-3.5 w-3.5 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Join Room" })]
+						})]
+					}),
+					partyJoinError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "mt-2.5 text-xs text-red-400",
+						children: partyJoinError
+					})
+				] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "mt-6 rounded-xl border border-[var(--sv-border)]/70 bg-[var(--sv-bg)]/45 p-3.5 text-[11px] leading-relaxed text-[var(--sv-muted)]",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+							className: "font-semibold text-[var(--sv-text)]",
+							children: "Tip:"
+						}),
+						" To host a party, open any movie, episode, or live match in Browse and tap",
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+							className: "font-semibold text-[var(--sv-text)]",
+							children: "Watch Party"
+						}),
+						"."
+					]
+				})]
+			})]
+		})]
 	});
 }
 // src/components/WatchPartyView.tsx
@@ -110994,7 +111343,7 @@ function formatMsgTime(ms) {
 		minute: "2-digit"
 	});
 }
-function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theaterGlow, defaultPlaybackRate, onToggleRelay, onRelaySessionBind, onRelaySessionEnd, onOpenCast, onVideoElementReady, onLeave }) {
+function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theaterGlow, defaultPlaybackRate, onToggleRelay, onRelaySessionBind, onRelaySessionEnd, onOpenCast, onVideoElementReady, onNowWatchingChange, onLeave }) {
 	const [room, setRoom] = (0, import_react.useState)(null);
 	const [roomError, setRoomError] = (0, import_react.useState)(null);
 	const [members, setMembers] = (0, import_react.useState)([]);
@@ -111023,6 +111372,12 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 	const [invitingBusy, setInvitingBusy] = (0, import_react.useState)(null);
 	const [queueTitle, setQueueTitle] = (0, import_react.useState)("");
 	const [queueUrl, setQueueUrl] = (0, import_react.useState)("");
+	const [panelNotice, setPanelNotice] = (0, import_react.useState)(null);
+	const [sendingPoll, setSendingPoll] = (0, import_react.useState)(false);
+	const [addingQueue, setAddingQueue] = (0, import_react.useState)(false);
+	const [countdownBusy, setCountdownBusy] = (0, import_react.useState)(false);
+	const [sidebarHovered, setSidebarHovered] = (0, import_react.useState)(false);
+	const [sidebarFocused, setSidebarFocused] = (0, import_react.useState)(false);
 	const chatEndRef = (0, import_react.useRef)(null);
 	const chatInputRef = (0, import_react.useRef)(null);
 	const seenReactionsRef = (0, import_react.useRef)(/* @__PURE__ */ new Set());
@@ -111031,20 +111386,44 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 	const msgInitRef = (0, import_react.useRef)(false);
 	const sidebarOpenRef = (0, import_react.useRef)(sidebarOpen);
 	const sideTabRef = (0, import_react.useRef)(sideTab);
+	const showReactionsRef = (0, import_react.useRef)(showReactions);
 	const toastTimerRef = (0, import_react.useRef)(null);
 	const holdTimerRef = (0, import_react.useRef)(null);
 	const holdStartPosRef = (0, import_react.useRef)(null);
 	const autoHideTimerRef = (0, import_react.useRef)(null);
+	const noticeTimerRef = (0, import_react.useRef)(null);
 	const edgeSwipeStartXRef = (0, import_react.useRef)(null);
 	const drawerSwipeStartXRef = (0, import_react.useRef)(null);
 	const lastStatusWriteRef = (0, import_react.useRef)(0);
 	const lastCountdownAtRef = (0, import_react.useRef)(0);
+	const countdownTimersRef = (0, import_react.useRef)([]);
 	const localTimeRef = (0, import_react.useRef)(0);
-	const joinedRef = (0, import_react.useRef)(false);
+	const joinedRef = (0, import_react.useRef)(null);
+	const roomRef = (0, import_react.useRef)(null);
+	const isHostRef = (0, import_react.useRef)(false);
+	const defaultRateRef = (0, import_react.useRef)(defaultPlaybackRate);
 	const AUTO_HIDE_COOLDOWN_MS = 9e3;
 	(0, import_react.useEffect)(() => {
 		localTimeRef.current = localTime;
 	}, [localTime]);
+	(0, import_react.useEffect)(() => {
+		showReactionsRef.current = showReactions;
+	}, [showReactions]);
+	(0, import_react.useEffect)(() => {
+		roomRef.current = room;
+		isHostRef.current = Boolean(room && room.hostId === profile.uid);
+	}, [room, profile.uid]);
+	(0, import_react.useEffect)(() => {
+		defaultRateRef.current = defaultPlaybackRate;
+	}, [defaultPlaybackRate]);
+	const showNotice = (0, import_react.useCallback)((type, text) => {
+		setPanelNotice({
+			type,
+			text
+		});
+		if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
+		if (type === "ok") noticeTimerRef.current = window.setTimeout(() => setPanelNotice(null), 3200);
+	}, []);
 	const bumpDrawerCooldown = (0, import_react.useCallback)(() => {
 		setCooldownKey((k) => k + 1);
 	}, []);
@@ -111056,7 +111435,7 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 			setIncomingToast(null);
 		}
 	}, [sidebarOpen, sideTab]);
-	const pauseAutoHide = chatInput.trim().length > 0 || pollOpen || showInvitePicker || Boolean(holdMenuMsg);
+	const pauseAutoHide = sideTab !== "chat" || sidebarHovered || sidebarFocused || chatInput.trim().length > 0 || pollOpen || pollQuestion.trim().length > 0 || pollOpt1.trim().length > 0 || pollOpt2.trim().length > 0 || queueTitle.trim().length > 0 || queueUrl.trim().length > 0 || showInvitePicker || Boolean(holdMenuMsg);
 	(0, import_react.useEffect)(() => {
 		if (autoHideTimerRef.current !== null) {
 			window.clearTimeout(autoHideTimerRef.current);
@@ -111083,8 +111462,12 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 			if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
 			if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current);
 			if (autoHideTimerRef.current !== null) window.clearTimeout(autoHideTimerRef.current);
+			if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
+			countdownTimersRef.current.forEach((id) => window.clearTimeout(id));
+			countdownTimersRef.current = [];
+			onNowWatchingChange?.(null);
 		};
-	}, []);
+	}, [onNowWatchingChange]);
 	(0, import_react.useEffect)(() => {
 		return onSnapshot(Ye(db, "watchRooms", roomId), (snap) => {
 			if (!snap.exists()) {
@@ -111099,32 +111482,66 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 			setRoomError("You do not have access to this room, or it has been closed.");
 		});
 	}, [roomId]);
+	const activeRoomId = room?.id ?? null;
 	(0, import_react.useEffect)(() => {
-		if (!room || room.status === "ended" || joinedRef.current) return;
-		joinedRef.current = true;
+		if (!room || room.status === "ended") {
+			onNowWatchingChange?.(null);
+			return;
+		}
+		onNowWatchingChange?.({
+			title: room.title,
+			source: room.source,
+			pageUrl: room.pageUrl || room.streamUrl,
+			posterUrl: room.posterUrl,
+			isPlaying: true
+		});
+	}, [
+		room?.id,
+		room?.title,
+		room?.status,
+		room?.source,
+		room?.pageUrl,
+		room?.streamUrl,
+		room?.posterUrl,
+		onNowWatchingChange
+	]);
+	(0, import_react.useEffect)(() => {
+		if (!activeRoomId || !room || room.status === "ended" || joinedRef.current === activeRoomId) return;
+		joinedRef.current = activeRoomId;
 		const role = room.hostId === profile.uid ? "host" : room.coHostUids.includes(profile.uid) ? "cohost" : "guest";
-		joinWatchRoom(room.id, profile, role).catch(() => {});
-	}, [room, profile]);
+		joinWatchRoom(activeRoomId, profile, role).catch(() => {
+			showNotice("err", "Could not join party member list. Please try rejoining.");
+		});
+	}, [
+		activeRoomId,
+		room,
+		profile,
+		showNotice
+	]);
 	(0, import_react.useEffect)(() => {
-		if (!room) return;
-		return onSnapshot(query(collection(db, "watchRooms", room.id, "members"), limit(60)), (snap) => {
+		if (!activeRoomId) return;
+		return onSnapshot(query(collection(db, "watchRooms", activeRoomId, "members"), limit(60)), (snap) => {
 			const list = snap.docs.map((d) => d.data());
 			list.sort((a, b) => {
 				const rank = (r) => r === "host" ? 0 : r === "cohost" ? 1 : 2;
 				return rank(a.role) - rank(b.role) || a.displayName.localeCompare(b.displayName);
 			});
 			setMembers(list);
-		}, () => {});
-	}, [room]);
+		}, () => {
+			showNotice("err", "Could not load crew list right now.");
+		});
+	}, [activeRoomId, showNotice]);
 	(0, import_react.useEffect)(() => {
-		if (!room) return;
-		return onSnapshot(query(collection(db, "watchRooms", room.id, "messages"), where("roomId", "==", room.id), limit(120)), (snap) => {
+		if (!activeRoomId) return;
+		msgInitRef.current = false;
+		seenMsgIdsRef.current.clear();
+		return onSnapshot(query(collection(db, "watchRooms", activeRoomId, "messages"), where("roomId", "==", activeRoomId), limit(120)), (snap) => {
 			const list = snap.docs.map((d) => {
 				const data = d.data();
 				const ts = data.createdAt;
 				return {
 					id: String(data.id || d.id),
-					roomId: String(data.roomId || room.id),
+					roomId: String(data.roomId || activeRoomId),
 					senderId: String(data.senderId || ""),
 					senderUsername: String(data.senderUsername || ""),
 					senderDisplayName: String(data.senderDisplayName || data.senderUsername || "User"),
@@ -111158,13 +111575,20 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 			}
 			setMessages(list);
 			if (sidebarOpenRef.current && sideTabRef.current === "chat") setTimeout(() => chatEndRef.current?.scrollIntoView({ behavior: "smooth" }), 40);
-		}, () => {});
-	}, [room, profile.uid]);
+		}, () => {
+			showNotice("err", "Chat sync interrupted. Check your connection.");
+		});
+	}, [
+		activeRoomId,
+		profile.uid,
+		bumpDrawerCooldown,
+		showNotice
+	]);
 	(0, import_react.useEffect)(() => {
-		if (!room) return;
+		if (!activeRoomId) return;
 		reactionInitRef.current = false;
 		seenReactionsRef.current.clear();
-		return onSnapshot(query(collection(db, "watchRooms", room.id, "reactions"), where("roomId", "==", room.id), limit(40)), (snap) => {
+		return onSnapshot(query(collection(db, "watchRooms", activeRoomId, "reactions"), where("roomId", "==", activeRoomId), limit(40)), (snap) => {
 			if (!reactionInitRef.current) {
 				for (const d of snap.docs) seenReactionsRef.current.add(d.id);
 				reactionInitRef.current = true;
@@ -111177,13 +111601,13 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 				const emoji = data.emoji;
 				if (WATCH_PARTY_EMOJIS.includes(emoji)) added.push({
 					id: change.doc.id,
-					roomId: room.id,
+					roomId: activeRoomId,
 					senderId: String(data.senderId || ""),
 					emoji,
 					createdAtMs: Date.now()
 				});
 			}
-			if (added.length > 0 && showReactions) {
+			if (added.length > 0 && showReactionsRef.current) {
 				const fresh = added.map((r) => ({
 					id: r.id,
 					emoji: r.emoji,
@@ -111196,58 +111620,76 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 				}, 2900);
 			}
 		}, () => {});
-	}, [room, showReactions]);
+	}, [activeRoomId]);
 	const isHost = Boolean(room && room.hostId === profile.uid);
 	const isCoHost = Boolean(room && room.coHostUids.includes(profile.uid));
 	const canControlPlayback = Boolean(room && (isHost || isCoHost || room.controlMode === "everyone"));
 	const canModerate = isHost || isCoHost;
 	(0, import_react.useEffect)(() => {
 		const targetAt = room?.countdownAt || 0;
-		if (!room || !targetAt || targetAt === lastCountdownAtRef.current) return;
-		if (targetAt <= Date.now() - 800) return;
-		lastCountdownAtRef.current = targetAt;
-		const timers = [];
-		const schedule = (msFromNow, fn) => {
-			if (msFromNow < -200) return;
-			timers.push(window.setTimeout(fn, Math.max(0, msFromNow)));
-		};
+		if (!targetAt) {
+			countdownTimersRef.current.forEach((id) => window.clearTimeout(id));
+			countdownTimersRef.current = [];
+			setCountdownLabel(null);
+			return;
+		}
+		if (targetAt === lastCountdownAtRef.current) return;
 		const now = Date.now();
-		schedule(targetAt - 3e3 - now, () => {
+		if (now - targetAt > 15e3) return;
+		lastCountdownAtRef.current = targetAt;
+		countdownTimersRef.current.forEach((id) => window.clearTimeout(id));
+		countdownTimersRef.current = [];
+		const rawRemaining = targetAt - now;
+		const goDelay = rawRemaining < 0 ? 3100 : Math.max(300, Math.min(4200, rawRemaining));
+		const schedule = (msFromNow, fn) => {
+			countdownTimersRef.current.push(window.setTimeout(fn, Math.max(0, msFromNow)));
+		};
+		const step3 = goDelay - 3e3;
+		const step2 = goDelay - 2e3;
+		const step1 = goDelay - 1e3;
+		if (step3 >= -400) schedule(step3, () => {
 			setCountdownLabel("3");
 			playCountdownBeep(false);
 		});
-		schedule(targetAt - 2e3 - now, () => {
+		if (step2 >= -400) schedule(step2, () => {
 			setCountdownLabel("2");
 			playCountdownBeep(false);
 		});
-		schedule(targetAt - 1e3 - now, () => {
+		if (step1 >= -400) schedule(step1, () => {
 			setCountdownLabel("1");
 			playCountdownBeep(false);
 		});
-		schedule(targetAt - now, () => {
+		schedule(goDelay, () => {
 			setCountdownLabel("GO!");
 			playCountdownBeep(true);
-			if (isHost && room.playbackKind === "video") updateRoomPlayback(room.id, {
+			const latestRoom = roomRef.current;
+			if (isHostRef.current && latestRoom && latestRoom.playbackKind === "video") updateRoomPlayback(latestRoom.id, {
 				isPlaying: true,
 				playbackTime: localTimeRef.current,
-				playbackRate: defaultPlaybackRate,
-				syncVersion: room.syncVersion + 1
+				playbackRate: defaultRateRef.current,
+				syncVersion: latestRoom.syncVersion + 1
 			}).catch(() => {});
 		});
-		schedule(targetAt + 950 - now, () => {
+		schedule(goDelay + 900, () => {
 			setCountdownLabel(null);
 		});
-		return () => {
-			timers.forEach((id) => window.clearTimeout(id));
-		};
-	}, [
-		room?.countdownAt,
-		room?.id,
-		room?.playbackKind,
-		room?.syncVersion,
-		isHost,
-		defaultPlaybackRate
-	]);
+		schedule(5200, () => {
+			setCountdownLabel(null);
+		});
+	}, [room?.countdownAt]);
+	const handleLaunchCountdown = async () => {
+		if (!room || !canModerate || countdownBusy) return;
+		setCountdownBusy(true);
+		try {
+			unlockSoundAudio();
+			const targetAt = Date.now() + 3300;
+			await triggerRoomCountdown(room.id, targetAt);
+		} catch {
+			showNotice("err", "Could not start the countdown. Please try again.");
+		} finally {
+			setCountdownBusy(false);
+		}
+	};
 	const chatNumberById = (0, import_react.useMemo)(() => {
 		const map = /* @__PURE__ */ new Map();
 		let n = 0;
@@ -111321,24 +111763,41 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 			await sendRoomChatMessage(room.id, profile, chatInput);
 			setChatInput("");
 			bumpDrawerCooldown();
+		} catch {
+			showNotice("err", "Message failed to send. Check your connection.");
 		} finally {
 			setSendingChat(false);
 		}
 	};
 	const handleInsertSpoiler = () => {
 		const input = chatInputRef.current;
-		if (!input) {
-			setChatInput((prev) => `${prev}${prev && !prev.endsWith(" ") ? " " : ""}||spoiler||`);
-			return;
-		}
-		const start = input.selectionStart ?? chatInput.length;
-		const end = input.selectionEnd ?? chatInput.length;
+		const start = input?.selectionStart ?? chatInput.length;
+		const end = input?.selectionEnd ?? chatInput.length;
 		if (start !== end) {
 			const selected = chatInput.slice(start, end);
+			const caret = end + 4;
 			setChatInput(`${chatInput.slice(0, start)}||${selected}||${chatInput.slice(end)}`);
-		} else setChatInput(`${chatInput.slice(0, start)}||spoiler||${chatInput.slice(end)}`);
+			bumpDrawerCooldown();
+			window.setTimeout(() => {
+				if (!chatInputRef.current) return;
+				chatInputRef.current.focus();
+				chatInputRef.current.setSelectionRange(caret, caret);
+			}, 20);
+			return;
+		}
+		const caret = start + 2;
+		setChatInput(`${chatInput.slice(0, start)}||||${chatInput.slice(end)}`);
 		bumpDrawerCooldown();
-		setTimeout(() => input.focus(), 20);
+		window.requestAnimationFrame(() => {
+			if (!chatInputRef.current) return;
+			chatInputRef.current.focus();
+			chatInputRef.current.setSelectionRange(caret, caret);
+		});
+		window.setTimeout(() => {
+			if (!chatInputRef.current) return;
+			chatInputRef.current.focus();
+			chatInputRef.current.setSelectionRange(caret, caret);
+		}, 25);
 	};
 	const cancelHoldTimer = () => {
 		if (holdTimerRef.current !== null) {
@@ -111375,43 +111834,91 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 		setHoldMenuMsg(null);
 		try {
 			await deleteDoc(Ye(db, "watchRooms", room.id, "messages", msg.id));
-		} catch {}
+			showNotice("ok", "Message deleted.");
+		} catch {
+			showNotice("err", "Could not delete that message.");
+		}
 	};
 	const handleCopyPartyMsg = async (text) => {
 		setHoldMenuMsg(null);
 		try {
 			await navigator.clipboard.writeText(text);
-		} catch {}
+			showNotice("ok", "Message copied.");
+		} catch {
+			showNotice("err", "Clipboard unavailable here.");
+		}
 	};
 	const handleCreatePoll = async (e) => {
 		e.preventDefault();
+		if (!room || sendingPoll) return;
+		const opts = [pollOpt1, pollOpt2].map((o) => o.trim()).filter(Boolean);
+		if (!pollQuestion.trim() || opts.length < 2) {
+			showNotice("err", "Enter a question and both poll options.");
+			return;
+		}
+		setSendingPoll(true);
+		try {
+			await sendRoomPoll(room.id, profile, pollQuestion, opts);
+			setPollQuestion("");
+			setPollOpt1("");
+			setPollOpt2("");
+			setPollOpen(false);
+			showNotice("ok", "Poll posted!");
+			bumpDrawerCooldown();
+		} catch {
+			showNotice("err", "Could not post poll. Please try again.");
+		} finally {
+			setSendingPoll(false);
+		}
+	};
+	const handleVotePoll = async (msgId, optionIndex) => {
 		if (!room) return;
-		const opts = [pollOpt1, pollOpt2].filter((o) => o.trim());
-		if (!pollQuestion.trim() || opts.length < 2) return;
-		await sendRoomPoll(room.id, profile, pollQuestion, opts);
-		setPollQuestion("");
-		setPollOpt1("");
-		setPollOpt2("");
-		setPollOpen(false);
+		try {
+			await voteOnRoomPoll(room.id, msgId, profile.uid, optionIndex);
+			bumpDrawerCooldown();
+		} catch {
+			showNotice("err", "Vote failed to save. Try again.");
+		}
 	};
 	const handleAddQueue = async (e) => {
 		e.preventDefault();
-		if (!room || !queueTitle.trim() || !queueUrl.trim()) return;
+		if (!room || addingQueue) return;
+		if (!canModerate) {
+			showNotice("err", "Only the host and co-hosts can update the queue.");
+			return;
+		}
+		const cleanTitle = queueTitle.trim();
 		const url = queueUrl.trim();
+		if (!cleanTitle || !url) {
+			showNotice("err", "Enter both a title and a stream/embed URL.");
+			return;
+		}
+		if (!/^https?:\/\//i.test(url)) {
+			showNotice("err", "URL must start with https:// or http://");
+			return;
+		}
 		const isEmbed = !/\.(m3u8|mp4|webm)(\?|$)/i.test(url);
 		const fmt = url.includes(".mp4") ? "mp4" : url.includes(".webm") ? "webm" : isEmbed ? "embed" : "hls";
 		const item = {
 			id: makeId("q"),
-			title: queueTitle.trim().slice(0, 120),
+			title: cleanTitle.slice(0, 120),
 			streamUrl: url.slice(0, 1500),
 			source: "extractor",
 			playbackKind: isEmbed ? "embed" : "video",
 			format: fmt,
 			addedBy: profile.username
 		};
-		await addQueueItemToRoom(room.id, room.queue, item);
-		setQueueTitle("");
-		setQueueUrl("");
+		setAddingQueue(true);
+		try {
+			await addQueueItemToRoom(room.id, room.queue, item);
+			setQueueTitle("");
+			setQueueUrl("");
+			showNotice("ok", "Added to Up Next queue.");
+		} catch {
+			showNotice("err", "Could not add item to the queue.");
+		} finally {
+			setAddingQueue(false);
+		}
 	};
 	const handleLeaveParty = async () => {
 		if (room) {
@@ -111422,17 +111929,18 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 	};
 	const handleEndParty = async () => {
 		if (!room || !isHost) return;
-		await sendRoomSystemMessage(room.id, profile, `${profile.displayName} ended the Watch Party`);
-		await endWatchRoom(room.id);
-		onLeave();
+		try {
+			await sendRoomSystemMessage(room.id, profile, `${profile.displayName} ended the Watch Party`);
+			await endWatchRoom(room.id);
+			onLeave();
+		} catch {
+			showNotice("err", "Could not close the room right now.");
+		}
 	};
 	const invitableFriends = (0, import_react.useMemo)(() => {
 		if (!room) return [];
-		const existingSet = /* @__PURE__ */ new Set([
-			room.hostId,
-			...room.invitedUids,
-			...members.map((m) => m.uid)
-		]);
+		const nowMs = Date.now();
+		const memberSet = /* @__PURE__ */ new Set([room.hostId, ...members.map((m) => m.uid)]);
 		return acceptedFriendships.map((f) => f.userA === profile.uid ? {
 			uid: f.userB,
 			username: f.userBUsername,
@@ -111441,7 +111949,7 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 			uid: f.userA,
 			username: f.userAUsername,
 			displayName: f.userADisplayName
-		}).filter((fr) => !existingSet.has(fr.uid));
+		}).filter((fr) => !memberSet.has(fr.uid) && !isWatchInviteActive(room, fr.uid, nowMs));
 	}, [
 		acceptedFriendships,
 		profile.uid,
@@ -111452,8 +111960,11 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 		if (!room) return;
 		setInvitingBusy(uid);
 		try {
-			await inviteFriendsToRoom(room.id, room.invitedUids, [uid]);
+			await inviteFriendsToRoom(room.id, room.invitedUids, [uid], room.inviteExpiresMap);
 			await sendRoomSystemMessage(room.id, profile, `Invited ${name} to the party`);
+			showNotice("ok", `Invited ${name}! (Valid 30s)`);
+		} catch {
+			showNotice("err", `Only host & co-hosts can invite new friends.`);
 		} finally {
 			setInvitingBusy(null);
 		}
@@ -111556,7 +112067,10 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 						children: [
 							isHost && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
-								onClick: () => void updateRoomControlSettings(room.id, { controlMode: room.controlMode === "host" ? "everyone" : "host" }),
+								onClick: () => {
+									const nextMode = room.controlMode === "host" ? "everyone" : "host";
+									updateRoomControlSettings(room.id, { controlMode: nextMode }).then(() => showNotice("ok", nextMode === "everyone" ? "Everyone can now control playback." : "Only host & co-hosts can control playback.")).catch(() => showNotice("err", "Could not update playback control mode."));
+								},
 								className: "inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]",
 								title: "Toggle who can pause or seek",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Crown, { className: "h-3.5 w-3.5 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: room.controlMode === "host" ? "Host Control" : "Shared Control" })]
@@ -111565,8 +112079,12 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 								type: "button",
 								onClick: () => {
 									const next = !room.readyCheckActive;
-									setRoomReadyCheck(room.id, next);
-									if (next) sendRoomSystemMessage(room.id, profile, `${profile.displayName} started a Ready Check!`);
+									setRoomReadyCheck(room.id, next).then(() => {
+										if (next) {
+											sendRoomSystemMessage(room.id, profile, `${profile.displayName} started a Ready Check!`);
+											showNotice("ok", "Ready Check started!");
+										} else showNotice("ok", "Ready Check canceled.");
+									}).catch(() => showNotice("err", "Could not toggle Ready Check."));
 								},
 								className: `inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold transition active:scale-[0.97] ${room.readyCheckActive ? "border-emerald-400/60 bg-emerald-500/15 text-emerald-300" : "border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-text)] hover:border-[var(--sv-accent)]"}`,
 								title: "Run a Ready Check before pressing play",
@@ -111639,13 +112157,29 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 									canControl: canControlPlayback
 								},
 								partySeekCommand: seekCommand,
-								onPartyEvent: handlePartyEvent
+								onPartyEvent: handlePartyEvent,
+								onOpenPartyChat: () => {
+									setSidebarOpen(true);
+									setSideTab("chat");
+									setUnreadChatCount(0);
+									setIncomingToast(null);
+									bumpDrawerCooldown();
+								},
+								partyUnreadCount: unreadChatCount
 							}, `${activeVideo.id}:${activeVideo.url}`) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "space-y-2",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RustEmbedPlayer, {
 									src: room.streamUrl,
 									title: room.title,
-									isLive: true
+									isLive: true,
+									onOpenPartyChat: () => {
+										setSidebarOpen(true);
+										setSideTab("chat");
+										setUnreadChatCount(0);
+										setIncomingToast(null);
+										bumpDrawerCooldown();
+									},
+									partyUnreadCount: unreadChatCount
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] px-3.5 py-2 text-[11px] text-[var(--sv-muted)]",
 									children: "Live sports embed: everyone watches the same channel together with live chat, reactions & polls. Third-party sports players block remote play/pause syncing."
@@ -111668,7 +112202,7 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 									setIncomingToast(null);
 									bumpDrawerCooldown();
 								},
-								className: "sv-toast-in fixed top-16 right-4 z-[10001] flex max-w-[260px] items-center gap-2 rounded-2xl border border-rose-400/70 bg-rose-600/90 px-3 py-2 text-left text-white shadow-xl backdrop-blur-md transition hover:bg-rose-500",
+								className: `sv-toast-in fixed top-16 z-[10003] flex max-w-[260px] items-center gap-2 rounded-2xl border border-rose-400/70 bg-rose-600/90 px-3 py-2 text-left text-white shadow-xl backdrop-blur-md transition hover:bg-rose-500 ${sidebarOpen ? "left-4 sm:right-[376px] sm:left-auto" : "right-4"}`,
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "h-3.5 w-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 									className: "min-w-0",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -111679,24 +112213,6 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 										children: incomingToast.text
 									})]
 								})]
-							}),
-							!sidebarOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: () => {
-									setSidebarOpen(true);
-									setSideTab("chat");
-									bumpDrawerCooldown();
-								},
-								title: "Open party chat",
-								className: `fixed right-3 bottom-20 z-[10001] inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold shadow-xl backdrop-blur-md transition hover:scale-105 active:scale-95 ${unreadChatCount > 0 ? "sv-unread-ping border-rose-300 bg-rose-500/90 text-white" : "border-white/25 bg-black/45 text-white hover:border-[var(--sv-accent)] hover:bg-black/65"}`,
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageSquare, { className: "h-3.5 w-3.5" }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Chat" }),
-									unreadChatCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "inline-flex min-w-[16px] items-center justify-center rounded-full bg-white px-1 font-mono text-[10px] leading-4 font-bold text-rose-600 tabular-nums",
-										children: unreadChatCount > 99 ? "99+" : unreadChatCount
-									})
-								]
 							}),
 							showJumpToHost && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
@@ -111734,21 +112250,33 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 									className: "flex items-center gap-2",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "button",
-										onClick: () => void toggleMemberReadyForCheck(room.id, profile.uid, !myMember?.readyForCheck),
+										onClick: () => {
+											const nextReady = !myMember?.readyForCheck;
+											toggleMemberReadyForCheck(room.id, profile.uid, nextReady).catch(async () => {
+												try {
+													const role = isHost ? "host" : isCoHost ? "cohost" : "guest";
+													await joinWatchRoom(room.id, profile, role);
+													await toggleMemberReadyForCheck(room.id, profile.uid, nextReady);
+												} catch {
+													showNotice("err", "Could not update your ready status.");
+												}
+											});
+										},
 										className: `inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-bold transition active:scale-95 ${myMember?.readyForCheck ? "bg-emerald-500 text-black" : "border border-white/25 bg-white/10 text-white hover:border-emerald-400"}`,
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "h-3 w-3" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: myMember?.readyForCheck ? "Ready!" : "I'm Ready" })]
 									}), canModerate && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "button",
-										onClick: () => void triggerRoomCountdown(room.id, Date.now() + 3400),
-										className: "inline-flex items-center gap-1 rounded-xl bg-[var(--sv-accent)] px-3 py-1.5 text-[11px] font-bold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-95",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-3 w-3 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "3-2-1 Go!" })]
+										disabled: countdownBusy,
+										onClick: () => void handleLaunchCountdown(),
+										className: "inline-flex items-center gap-1 rounded-xl bg-[var(--sv-accent)] px-3 py-1.5 text-[11px] font-bold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-95 disabled:opacity-60",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-3 w-3 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: countdownBusy ? "Starting…" : "3-2-1 Go!" })]
 									})]
 								})]
 							}),
 							countdownLabel && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "pointer-events-none fixed inset-0 z-[10000] flex items-center justify-center bg-black/45 backdrop-blur-[2px]",
+								className: "pointer-events-none fixed inset-0 z-[10000] flex items-center justify-center",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: `sv-countdown-pop font-display text-7xl font-black tracking-tight drop-shadow-[0_0_32px_rgba(0,0,0,0.9)] sm:text-9xl ${countdownLabel === "GO!" ? "text-emerald-400" : "text-white"}`,
+									className: `sv-countdown-pop font-display text-7xl font-black tracking-tight drop-shadow-[0_6px_28px_rgba(0,0,0,0.95)] sm:text-9xl ${countdownLabel === "GO!" ? "text-emerald-400" : "text-white"}`,
 									children: countdownLabel
 								}, countdownLabel)
 							})
@@ -111759,7 +112287,9 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 							className: "flex flex-wrap items-center gap-1.5",
 							children: WATCH_PARTY_EMOJIS.map((emoji) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
-								onClick: () => void sendRoomReaction(room.id, profile.uid, emoji),
+								onClick: () => void sendRoomReaction(room.id, profile.uid, emoji).catch(() => {
+									showNotice("err", "Could not send reaction.");
+								}),
 								className: "inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] text-base transition hover:scale-110 hover:border-[var(--sv-accent)] active:scale-95",
 								"aria-label": `React ${emoji}`,
 								children: emoji
@@ -111768,12 +112298,13 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 							className: "flex items-center gap-2",
 							children: [canModerate && !room.readyCheckActive && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
-								onClick: () => void triggerRoomCountdown(room.id, Date.now() + 3400),
-								className: "inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] px-2.5 py-2 text-xs font-semibold text-[var(--sv-text)] transition hover:border-emerald-400",
+								disabled: countdownBusy,
+								onClick: () => void handleLaunchCountdown(),
+								className: "inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] px-2.5 py-2 text-xs font-semibold text-[var(--sv-text)] transition hover:border-emerald-400 disabled:opacity-60",
 								title: "Launch 3-2-1-GO sync countdown",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "h-3.5 w-3.5 text-emerald-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									className: "hidden sm:inline",
-									children: "3-2-1"
+									children: countdownBusy ? "Starting…" : "3-2-1"
 								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
@@ -111787,7 +112318,8 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 				})
 			}),
 			!sidebarOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "fixed inset-y-20 right-0 z-[10001] flex w-7 items-center justify-end touch-pan-y",
+				"aria-hidden": "true",
+				className: "fixed inset-y-20 right-0 z-[10001] w-5 touch-pan-y",
 				onTouchStart: (e) => {
 					edgeSwipeStartXRef.current = e.touches[0]?.clientX ?? null;
 				},
@@ -111802,27 +112334,24 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 				},
 				onTouchEnd: () => {
 					edgeSwipeStartXRef.current = null;
-				},
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "button",
-					onClick: () => {
-						setSidebarOpen(true);
-						bumpDrawerCooldown();
-					},
-					"aria-label": "Swipe or tap to open party chat",
-					className: `mr-0 flex flex-col items-center gap-1 rounded-l-xl border border-r-0 px-1.5 py-3 shadow-2xl backdrop-blur-md transition ${unreadChatCount > 0 ? "sv-unread-ping border-rose-400 bg-rose-600/90 text-white" : "border-white/20 bg-black/40 text-zinc-100 hover:border-white/40 hover:bg-black/60"}`,
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "h-8 w-1 rounded-full bg-current opacity-70" }), unreadChatCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "font-mono text-[9px] font-bold tabular-nums",
-						children: unreadChatCount > 99 ? "99+" : unreadChatCount
-					})]
-				})
+				}
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
 				"aria-label": "Watch party sidebar",
-				onPointerDown: bumpDrawerCooldown,
+				onMouseEnter: () => setSidebarHovered(true),
+				onMouseLeave: () => {
+					setSidebarHovered(false);
+					bumpDrawerCooldown();
+				},
+				onFocusCapture: () => setSidebarFocused(true),
+				onBlurCapture: (e) => {
+					if (!e.currentTarget.contains(e.relatedTarget)) {
+						setSidebarFocused(false);
+						bumpDrawerCooldown();
+					}
+				},
 				onTouchStart: (e) => {
 					drawerSwipeStartXRef.current = e.touches[0]?.clientX ?? null;
-					bumpDrawerCooldown();
 				},
 				onTouchMove: (e) => {
 					const startX = drawerSwipeStartXRef.current;
@@ -111914,6 +112443,19 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 							})
 						]
 					}),
+					panelNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: `mx-2.5 mt-2 flex items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-[11px] font-medium backdrop-blur-sm ${panelNotice.type === "ok" ? "border-emerald-400/45 bg-emerald-500/20 text-emerald-100" : "border-rose-400/50 bg-rose-500/25 text-rose-100"}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "min-w-0 flex-1",
+							children: panelNotice.text
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => setPanelNotice(null),
+							"aria-label": "Dismiss notice",
+							className: "shrink-0 opacity-80 hover:opacity-100",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "h-3 w-3" })
+						})]
+					}),
 					sideTab === "chat" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex-1 space-y-2.5 overflow-y-auto p-3.5",
@@ -111970,7 +112512,7 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 													const pct = totalVotes > 0 ? Math.round(count / totalVotes * 100) : 0;
 													return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 														type: "button",
-														onClick: () => void voteOnRoomPoll(room.id, msg.id, profile.uid, idx, votes),
+														onClick: () => void handleVotePoll(msg.id, idx),
 														className: `relative w-full overflow-hidden rounded-lg border px-2.5 py-1.5 text-left text-xs transition ${myVote === idx ? "border-[var(--sv-accent)] text-white" : "border-white/15 text-zinc-200 hover:border-white/35"}`,
 														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 															"aria-hidden": "true",
@@ -112084,8 +112626,9 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "submit",
-									className: "w-full rounded-lg bg-[var(--sv-accent)] py-1.5 text-xs font-semibold text-[var(--sv-accent-fg)]",
-									children: "Post Poll"
+									disabled: sendingPoll,
+									className: "w-full rounded-lg bg-[var(--sv-accent)] py-1.5 text-xs font-semibold text-[var(--sv-accent-fg)] disabled:opacity-60",
+									children: sendingPoll ? "Posting…" : "Post Poll"
 								})
 							]
 						}),
@@ -112141,7 +112684,7 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 								children: [room.privacy === "invite" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lock, { className: "h-3 w-3 text-[var(--sv-accent)]" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Earth, { className: "h-3 w-3 text-[var(--sv-accent)]" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: room.privacy === "invite" ? "Friends Only" : "Anyone w/ Code" })]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
-								onClick: () => void updateRoomControlSettings(room.id, { privacy: room.privacy === "invite" ? "code" : "invite" }),
+								onClick: () => void updateRoomControlSettings(room.id, { privacy: room.privacy === "invite" ? "code" : "invite" }).then(() => showNotice("ok", room.privacy === "invite" ? "Room is now open by code." : "Room is now Friends Only.")).catch(() => showNotice("err", "Could not update room privacy.")),
 								className: "rounded-lg border border-white/20 bg-black/38 px-2 py-1 text-[10px] font-semibold text-white hover:border-white/45",
 								children: "Switch"
 							})]
@@ -112177,7 +112720,7 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 									className: "flex shrink-0 items-center gap-1",
 									children: [isHost && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
-										onClick: () => void toggleRoomCoHost(room.id, m.uid, room.coHostUids),
+										onClick: () => void toggleRoomCoHost(room.id, m.uid, room.coHostUids).then(() => showNotice("ok", m.role === "cohost" ? `Removed co-host from ${m.displayName}.` : `${m.displayName} is now a co-host!`)).catch(() => showNotice("err", "Could not update co-host role.")),
 										title: m.role === "cohost" ? "Remove co-host" : "Make co-host",
 										className: "rounded-lg border border-white/15 p-1.5 text-zinc-400 hover:border-white/40 hover:text-white",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Shield, { className: "h-3 w-3" })
@@ -112187,13 +112730,13 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 											uid: m.uid,
 											username: m.username,
 											displayName: m.displayName
-										}, room.coHostUids),
+										}, room.coHostUids).then(() => showNotice("ok", `Transferred host to ${m.displayName}.`)).catch(() => showNotice("err", "Could not transfer host crown.")),
 										title: "Transfer host crown",
 										className: "rounded-lg border border-white/15 p-1.5 text-zinc-400 hover:border-white/40 hover:text-white",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Crown, { className: "h-3 w-3" })
 									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
-										onClick: () => void kickRoomMember(room.id, m.uid),
+										onClick: () => void kickRoomMember(room.id, m.uid).then(() => showNotice("ok", `Removed ${m.displayName} from room.`)).catch(() => showNotice("err", "Could not remove that member.")),
 										title: "Remove from room",
 										className: "rounded-lg border border-white/15 p-1.5 text-zinc-400 hover:border-red-500/40 hover:text-red-400",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserMinus, { className: "h-3 w-3" })
@@ -112256,18 +112799,18 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 									className: "flex shrink-0 items-center gap-1",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
-										onClick: () => void playQueueItemInRoom(room.id, room.queue, item, room.syncVersion),
+										onClick: () => void playQueueItemInRoom(room.id, room.queue, item, room.syncVersion).then(() => showNotice("ok", `Now playing: ${item.title}`)).catch(() => showNotice("err", "Could not start that queue item.")),
 										className: "rounded-lg bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-black",
 										children: "Play"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 										type: "button",
-										onClick: () => void removeQueueItemFromRoom(room.id, room.queue, item.id),
+										onClick: () => void removeQueueItemFromRoom(room.id, room.queue, item.id).then(() => showNotice("ok", "Removed from queue.")).catch(() => showNotice("err", "Could not remove queue item.")),
 										className: "rounded-lg border border-white/20 p-1 text-zinc-300 hover:text-red-400",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "h-3 w-3" })
 									})]
 								})]
 							}, item.id))
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+						}), canModerate ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 							onSubmit: (e) => void handleAddQueue(e),
 							className: "space-y-1.5 border-t border-white/10 bg-gradient-to-t from-black/60 via-black/35 to-transparent p-3",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -112286,10 +112829,15 @@ function WatchPartyView({ roomId, profile, acceptedFriendships, useRelay, theate
 									className: "min-w-0 flex-1 rounded-xl border border-white/20 bg-black/38 px-3 py-1.5 font-mono text-[11px] text-white placeholder:text-zinc-300/70 backdrop-blur-[4px] focus:border-white/50 focus:outline-none"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "submit",
-									className: "inline-flex shrink-0 items-center justify-center rounded-xl bg-white/90 px-3 py-1.5 text-xs font-semibold text-black",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-3.5 w-3.5" })
+									disabled: addingQueue,
+									"aria-label": "Add to queue",
+									className: "inline-flex shrink-0 items-center justify-center rounded-xl bg-white/90 px-3 py-1.5 text-xs font-semibold text-black disabled:opacity-60",
+									children: addingQueue ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "h-3.5 w-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "h-3.5 w-3.5" })
 								})]
 							})]
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "border-t border-white/10 bg-black/35 px-3 py-2.5 text-center text-[11px] text-zinc-300/85",
+							children: "Only the host and co-hosts can edit the queue."
 						})]
 					})
 				]
@@ -112690,6 +113238,7 @@ function App() {
 	const [watchPartySeed, setWatchPartySeed] = (0, import_react.useState)(null);
 	const [activeWatchPartyRoomId, setActiveWatchPartyRoomId] = (0, import_react.useState)(null);
 	const [invitedWatchRooms, setInvitedWatchRooms] = (0, import_react.useState)([]);
+	const [inviteNowMs, setInviteNowMs] = (0, import_react.useState)(() => Date.now());
 	const [relayPass, setRelayPass] = (0, import_react.useState)({
 		active: false,
 		boundUrl: null
@@ -112748,10 +113297,16 @@ function App() {
 	const [acceptedFriendships, setAcceptedFriendships] = (0, import_react.useState)([]);
 	const seenMessageIdsRef = (0, import_react.useRef)(/* @__PURE__ */ new Set());
 	const initializedChatIdsRef = (0, import_react.useRef)(/* @__PURE__ */ new Set());
+	const seenWatchInviteIdsRef = (0, import_react.useRef)(/* @__PURE__ */ new Set());
+	const initializedWatchInvitesRef = (0, import_react.useRef)(false);
+	const activeWatchPartyRoomIdRef = (0, import_react.useRef)(null);
 	const notifiedMatchKeysRef = (0, import_react.useRef)(loadNotifiedMatchKeys());
 	const sportsPrefsHydratedUidRef = (0, import_react.useRef)(null);
 	const sportsPrefsSaveTimerRef = (0, import_react.useRef)(null);
 	const suppressNextSportsPrefsSyncRef = (0, import_react.useRef)(false);
+	(0, import_react.useEffect)(() => {
+		activeWatchPartyRoomIdRef.current = activeWatchPartyRoomId;
+	}, [activeWatchPartyRoomId]);
 	(0, import_react.useEffect)(() => {
 		saveNotifications(notifications);
 	}, [notifications]);
@@ -112823,7 +113378,8 @@ function App() {
 			if (payload.kind === "message") {
 				if (payload.friendshipId) setPendingFriendshipId(payload.friendshipId);
 				setSection("friends");
-			} else if (payload.matchId && payload.homeTeam && payload.awayTeam) {
+			} else if (payload.kind === "party" && payload.watchRoomId) setActiveWatchPartyRoomId(payload.watchRoomId);
+			else if (payload.matchId && payload.homeTeam && payload.awayTeam) {
 				setSection("browse");
 				setExternalRustMatchRequest({
 					match: {
@@ -112884,7 +113440,8 @@ function App() {
 		if (item.kind === "message") {
 			if (item.friendshipId) setPendingFriendshipId(item.friendshipId);
 			setSection("friends");
-		} else if (item.match) {
+		} else if (item.kind === "party" && item.watchRoomId) setActiveWatchPartyRoomId(item.watchRoomId);
+		else if (item.match) {
 			setSection("browse");
 			setExternalRustMatchRequest({
 				match: item.match,
@@ -113165,6 +113722,8 @@ function App() {
 	(0, import_react.useEffect)(() => {
 		if (!authReady || !firebaseUser || !profile) {
 			setInvitedWatchRooms([]);
+			initializedWatchInvitesRef.current = false;
+			seenWatchInviteIdsRef.current.clear();
 			return;
 		}
 		const unsub = onSnapshot(query(collection(db, "watchRooms"), where("invitedUids", "array-contains", firebaseUser.uid), limit(10)), (snap) => {
@@ -113173,13 +113732,71 @@ function App() {
 				id: d.id
 			})).filter((room) => room.status === "active");
 			setInvitedWatchRooms(activeRooms);
+			if (!initializedWatchInvitesRef.current) {
+				for (const room of activeRooms) {
+					const expiryMs = getWatchInviteExpiryMs(room, firebaseUser.uid);
+					seenWatchInviteIdsRef.current.add(`${room.id}:${expiryMs}`);
+				}
+				initializedWatchInvitesRef.current = true;
+				return;
+			}
+			for (const room of activeRooms) {
+				const expiryMs = getWatchInviteExpiryMs(room, firebaseUser.uid);
+				if (expiryMs <= Date.now()) continue;
+				const seenKey = `${room.id}:${expiryMs}`;
+				if (seenWatchInviteIdsRef.current.has(seenKey)) continue;
+				seenWatchInviteIdsRef.current.add(seenKey);
+				if (room.hostId === firebaseUser.uid) continue;
+				if (activeWatchPartyRoomIdRef.current === room.id) continue;
+				const hostLabel = room.hostDisplayName || `@${room.hostUsername}`;
+				const title = `Watch Party Invite (30s)`;
+				const body = `${hostLabel} invited you to watch ${room.title}`;
+				pushNotification({
+					id: `party_${room.id}_${expiryMs}`,
+					kind: "party",
+					title,
+					body,
+					createdAtMs: Date.now(),
+					watchRoomId: room.id
+				});
+				showBrowserNotification(title, body, {
+					tag: `sv_party_${room.id}`,
+					channel: "streamvault_alerts",
+					payload: {
+						kind: "party",
+						watchRoomId: room.id
+					},
+					onClick: () => {
+						setActiveWatchPartyRoomId(room.id);
+					}
+				});
+			}
 		}, () => {});
 		return () => unsub();
 	}, [
 		authReady,
 		firebaseUser,
-		profile
+		profile,
+		pushNotification
 	]);
+	const activeInvitedWatchRooms = (0, import_react.useMemo)(() => {
+		const uid = firebaseUser?.uid || profile?.uid || "";
+		if (!uid) return [];
+		return invitedWatchRooms.filter((room) => isWatchInviteActive(room, uid, inviteNowMs));
+	}, [
+		invitedWatchRooms,
+		firebaseUser?.uid,
+		profile?.uid,
+		inviteNowMs
+	]);
+	(0, import_react.useEffect)(() => {
+		if (invitedWatchRooms.length === 0) return;
+		setInviteNowMs(Date.now());
+		const timer = window.setInterval(() => {
+			setInviteNowMs(Date.now());
+		}, 1e3);
+		return () => window.clearInterval(timer);
+	}, [invitedWatchRooms.length]);
 	(0, import_react.useEffect)(() => {
 		if (!authReady || !firebaseUser) {
 			setActiveReviewPrank(null);
@@ -113913,7 +114530,52 @@ function App() {
 		});
 		else updateNowWatchingCloud(firebaseUser.uid, entry);
 	}, [firebaseUser]);
-	const handleSavePrediction = (0, import_react.useCallback)((match, homeScore, awayScore, goalScorers) => {
+	(0, import_react.useEffect)(() => {
+		if (!firebaseUser) return;
+		const uid = firebaseUser.uid;
+		let hideTimer = null;
+		const sendInactive = () => {
+			const prev = lastNowWatchingRef.current;
+			if (!prev || !prev.isPlaying) return;
+			updateNowWatchingCloud(uid, {
+				title: prev.title || "Idle",
+				source: prev.source || "horizon",
+				pageUrl: prev.pageUrl || "",
+				posterUrl: prev.posterUrl,
+				isPlaying: false
+			});
+		};
+		const sendHeartbeat = () => {
+			const current = lastNowWatchingRef.current;
+			if (!current || !current.isPlaying || document.hidden) return;
+			updateNowWatchingCloud(uid, current);
+		};
+		const heartbeatId = window.setInterval(sendHeartbeat, 5e4);
+		const onVisibilityChange = () => {
+			if (hideTimer !== null) {
+				window.clearTimeout(hideTimer);
+				hideTimer = null;
+			}
+			if (document.hidden) hideTimer = window.setTimeout(() => {
+				sendInactive();
+			}, 15e3);
+			else sendHeartbeat();
+		};
+		const onPageHide = () => {
+			sendInactive();
+		};
+		document.addEventListener("visibilitychange", onVisibilityChange);
+		window.addEventListener("pagehide", onPageHide);
+		window.addEventListener("beforeunload", onPageHide);
+		return () => {
+			window.clearInterval(heartbeatId);
+			if (hideTimer !== null) window.clearTimeout(hideTimer);
+			document.removeEventListener("visibilitychange", onVisibilityChange);
+			window.removeEventListener("pagehide", onPageHide);
+			window.removeEventListener("beforeunload", onPageHide);
+		};
+	}, [firebaseUser]);
+	const handleSavePrediction = (0, import_react.useCallback)(async (match, homeScore, awayScore, goalScorers) => {
 		const matchDocId = makeSafeDocId("m", match.id);
 		const cleanScorers = sanitizeGoalScorers(goalScorers);
 		const localEntry = {
@@ -113938,7 +114600,16 @@ function App() {
 			saveLocalPredictions(next);
 			return next;
 		});
-		if (firebaseUser && profile) savePredictionCloud(profile, match, homeScore, awayScore, cleanScorers).catch(() => {});
+		if (firebaseUser && profile) try {
+			await savePredictionCloud(profile, match, homeScore, awayScore, cleanScorers);
+			return { ok: true };
+		} catch (err) {
+			return {
+				ok: false,
+				error: (err instanceof Error ? err.message : "").includes("permission") ? "Saved on this device, but cloud sync was denied." : "Saved on this device, but cloud sync failed. Check your connection."
+			};
+		}
+		return { ok: true };
 	}, [firebaseUser, profile]);
 	const handleExpandMiniPlayer = (liveTime) => {
 		if (!miniPlayer) return;
@@ -113971,7 +114642,14 @@ function App() {
 		{
 			id: "extractor",
 			label: "Extractor",
+			shortLabel: "Extract",
 			icon: Link2
+		},
+		{
+			id: "party",
+			label: "Party",
+			icon: Users,
+			badge: activeInvitedWatchRooms.length
 		},
 		{
 			id: "friends",
@@ -114018,7 +114696,7 @@ function App() {
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "h-3.5 w-3.5" }),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: tab.label }),
 										typeof tab.badge === "number" && tab.badge > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: `inline-flex min-w-[16px] items-center justify-center rounded-full px-1 font-mono text-[10px] leading-4 font-semibold tabular-nums ${tab.id === "friends" ? active ? "bg-black/25 text-current" : "bg-rose-500 text-white" : active ? "bg-black/20 text-current" : "bg-[var(--sv-surface)] text-[var(--sv-muted)]"}`,
+											className: `inline-flex min-w-[16px] items-center justify-center rounded-full px-1 font-mono text-[10px] leading-4 font-semibold tabular-nums ${tab.id === "friends" || tab.id === "party" ? active ? "bg-black/25 text-current" : "bg-rose-500 text-white" : active ? "bg-black/20 text-current" : "bg-[var(--sv-surface)] text-[var(--sv-muted)]"}`,
 											children: tab.badge > 99 ? "99+" : tab.badge
 										})
 									]
@@ -114066,7 +114744,7 @@ function App() {
 									onClick: () => setSupportOpen(true),
 									className: "inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/80 px-2.5 py-2 text-xs font-medium whitespace-nowrap text-[var(--sv-text)] transition hover:border-rose-500/50 active:scale-[0.97] sm:px-3",
 									title: "Support StreamVault",
-									"aria-label": "Open support QR",
+									"aria-label": "Open support message",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Heart, { className: "h-3.5 w-3.5 text-rose-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 										className: "hidden lg:inline",
 										children: "Support"
@@ -114108,41 +114786,9 @@ function App() {
 					onRelaySessionEnd: handleRelaySessionEnd,
 					onOpenCast: openCastForVideo,
 					onVideoElementReady: setVideoElement,
+					onNowWatchingChange: handleNowWatchingChange,
 					onLeave: () => setActiveWatchPartyRoomId(null)
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [invitedWatchRooms.length > 0 && section !== "friends" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "sv-glass flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--sv-accent)]/40 px-4 py-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "min-w-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-							className: "truncate text-xs font-semibold text-[var(--sv-text)]",
-							children: [
-								"Watch Party invite from",
-								" ",
-								invitedWatchRooms[0].hostDisplayName || invitedWatchRooms[0].hostUsername
-							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "truncate text-[11px] text-[var(--sv-muted)]",
-							children: invitedWatchRooms[0].title
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex shrink-0 items-center gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => setActiveWatchPartyRoomId(invitedWatchRooms[0].id),
-							className: "rounded-xl bg-[var(--sv-accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]",
-							children: "Join Party"
-						}), invitedWatchRooms.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => setSection("friends"),
-							className: "rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/80 px-2.5 py-1.5 text-[11px] font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97]",
-							children: [
-								"+",
-								invitedWatchRooms.length - 1,
-								" more"
-							]
-						})]
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "sv-fade-up space-y-5",
 					children: [
 						section === "browse" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BrowseSection, {
@@ -114614,6 +115260,21 @@ function App() {
 								})
 							] })
 						] }),
+						section === "party" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WatchPartyHub, {
+							profile,
+							needsUsernameSetup,
+							invitedRooms: activeInvitedWatchRooms,
+							nowMs: inviteNowMs,
+							onJoinWatchParty: (roomId) => {
+								if (!firebaseUser || !profile || needsUsernameSetup) {
+									setAuthModalOpen(true);
+									return;
+								}
+								setActiveWatchPartyRoomId(roomId);
+							},
+							onOpenAuth: () => setAuthModalOpen(true),
+							onGoToBrowse: () => setSection("browse")
+						}),
 						section === "friends" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FriendsSection, {
 							firebaseUser,
 							authReady,
@@ -114634,7 +115295,7 @@ function App() {
 							onActiveFriendshipChange: (fid) => {
 								activeChatFriendshipIdRef.current = fid;
 							},
-							invitedRooms: invitedWatchRooms,
+							invitedRooms: activeInvitedWatchRooms,
 							onJoinWatchParty: (roomId) => {
 								if (!firebaseUser || !profile || needsUsernameSetup) {
 									setAuthModalOpen(true);
@@ -114683,24 +115344,25 @@ function App() {
 							onGoToBrowse: () => setSection("browse")
 						})
 					]
-				}, section)] })
+				}, section) })
 			}),
 			!activeWatchPartyRoomId && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
 				"aria-label": "Mobile sections",
-				className: "sv-mobile-dock sv-glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 grid grid-cols-4 gap-1 rounded-2xl border border-[var(--sv-border)] p-1.5 shadow-2xl shadow-black/40 md:hidden",
+				className: "sv-mobile-dock sv-glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 grid grid-cols-5 gap-1 rounded-2xl border border-[var(--sv-border)] p-1.5 shadow-2xl shadow-black/40 md:hidden",
 				children: navItems.map((tab) => {
 					const Icon = tab.icon;
 					const active = section === tab.id;
+					const showDot = (tab.id === "friends" || tab.id === "party") && typeof tab.badge === "number" && tab.badge > 0;
 					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
 						onClick: () => setSection(tab.id),
-						className: `relative flex flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-2 text-[10px] font-semibold tracking-wide whitespace-nowrap transition active:scale-[0.95] ${active ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm" : "text-[var(--sv-muted)] hover:text-[var(--sv-text)]"}`,
+						className: `relative flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-2 text-[10px] font-semibold tracking-wide whitespace-nowrap transition active:scale-[0.95] ${active ? "bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm" : "text-[var(--sv-muted)] hover:text-[var(--sv-text)]"}`,
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "h-4 w-4 shrink-0" }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: tab.label }),
-							tab.id === "friends" && typeof tab.badge === "number" && tab.badge > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "absolute top-1 right-2.5 inline-flex min-w-[15px] items-center justify-center rounded-full bg-rose-500 px-1 font-mono text-[9px] font-bold leading-4 text-white tabular-nums",
-								children: tab.badge > 9 ? "9+" : tab.badge
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: tab.shortLabel || tab.label }),
+							showDot && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "absolute top-1 right-1.5 inline-flex min-w-[15px] items-center justify-center rounded-full bg-rose-500 px-1 font-mono text-[9px] font-bold leading-4 text-white tabular-nums",
+								children: tab.badge && tab.badge > 9 ? "9+" : tab.badge
 							})
 						]
 					}, tab.id);
