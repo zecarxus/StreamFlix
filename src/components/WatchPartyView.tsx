@@ -643,17 +643,36 @@ export function WatchPartyView({
     } catch {
       // Keep fallback host label
     }
+    const format = room.format === 'mp4' || room.format === 'webm' ? room.format : 'hls';
+    let refOrigin: string | undefined;
+    if (room.pageUrl) {
+      try {
+        const parsedPage = new URL(room.pageUrl);
+        if (parsedPage.protocol === 'http:' || parsedPage.protocol === 'https:') {
+          refOrigin = parsedPage.origin;
+        }
+      } catch {
+        // Ignore malformed pageUrl
+      }
+    }
+    const proxyParams = new URLSearchParams({ url: room.streamUrl });
+    if (refOrigin) {
+      proxyParams.set('ref', refOrigin);
+    }
+    if (format === 'hls') {
+      proxyParams.set('hls', '1');
+    }
     return {
       id: `party_${room.id}_${room.syncVersion > 0 ? room.streamUrl.slice(-10) : '0'}`,
       url: room.streamUrl,
-      proxyUrl: `/api/proxy?url=${encodeURIComponent(room.streamUrl)}`,
+      proxyUrl: `/api/proxy?${proxyParams.toString()}`,
       title: room.title,
-      format: room.format === 'mp4' || room.format === 'webm' ? room.format : 'hls',
+      format,
       posterUrl: room.posterUrl,
       sourceKind: 'direct',
       host,
     };
-  }, [room?.id, room?.streamUrl, room?.title, room?.format, room?.posterUrl, room?.playbackKind]);
+  }, [room?.id, room?.streamUrl, room?.pageUrl, room?.title, room?.format, room?.posterUrl, room?.playbackKind]);
 
   const driftSec = room && room.playbackKind === 'video' ? Math.abs(localTime - room.playbackTime) : 0;
   const showJumpToHost = Boolean(
