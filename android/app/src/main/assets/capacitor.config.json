@@ -13,10 +13,10 @@
 		}
 	},
 	"server": {
-		"url": "https://stream-vault-app-six.vercel.app",
+		"url": "https://streamvault-psi-two.vercel.app",
 		"cleartext": false,
 		"allowNavigation": [
-			"stream-vault-app-six.vercel.app"
+			"streamvault-psi-two.vercel.app"
 		]
 	}
 }

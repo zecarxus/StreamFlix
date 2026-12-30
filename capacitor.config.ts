@@ -1,6 +1,6 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
-const DEFAULT_SERVER_URL = 'https://stream-vault-app-six.vercel.app';
+const DEFAULT_SERVER_URL = 'https://streamvault-psi-two.vercel.app';
 
 function resolveServerUrl(raw?: string): { url: string; host: string } {
   const candidate = (raw || '').trim() || DEFAULT_SERVER_URL;

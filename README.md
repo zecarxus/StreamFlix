@@ -2,7 +2,7 @@
 
 StreamVault is a media discovery, playback, and TV casting app powered by a lightweight web/API backend on **Vercel** and a **hybrid Android APK** with on-device direct streaming and native notifications.
 
-Live web app: [https://stream-vault-app-six.vercel.app](https://stream-vault-app-six.vercel.app)
+Live web app: [https://streamvault-psi-two.vercel.app](https://streamvault-psi-two.vercel.app)
 
 ## Features
 
@@ -49,7 +49,7 @@ Note on Vercel Hobby limits: Fast Origin Transfer is capped at **10 GB/month** (
 
 The committed `android/` project is built automatically in GitHub Actions (Java 21, Gradle 8.14.3, Android SDK 36).
 
-- Defaults to `https://stream-vault-app-six.vercel.app` (overridable via the `CAPACITOR_SERVER_URL` repository variable under **Settings → Secrets and variables → Actions → Variables**).
+- Defaults to `https://streamvault-psi-two.vercel.app` (overridable via the `CAPACITOR_SERVER_URL` repository variable under **Settings → Secrets and variables → Actions → Variables**).
 - Every push to `main` touching web/Android files (or a manual run via **Actions → Build StreamVault Android APK**) uploads `StreamVault-Android-APK` (`app-debug.apk`) as a build artifact.
 - Make sure the repository is **Public** if you want unlimited free GitHub Actions build minutes.
 
