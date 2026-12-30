@@ -112,6 +112,7 @@ import {
   type RustPreferences,
 } from './utils/rustPreferences';
 import { safeFetchJson } from './utils/safeFetchJson';
+import { tryFetchStaticCatalog } from './utils/staticCatalog';
 import {
   addNativeNotificationTapListener,
   hasNativeStreamRelay,
@@ -1432,9 +1433,14 @@ export function App() {
     });
     if (pending.length === 0) return;
 
-    const ids = Array.from(new Set(pending.map((p) => p.rawMatchId!))).slice(0, 10);
+    const ids = Array.from(new Set(pending.map((p) => p.rawMatchId!)))
+      .sort()
+      .slice(0, 10);
     const idsKey = ids.join(',');
     const now = Date.now();
+    if (typeof document !== 'undefined' && document.hidden) {
+      return;
+    }
     if (
       predictionScoreCheckRef.current.idsKey === idsKey &&
       now - predictionScoreCheckRef.current.lastAt < 5 * 60_000
@@ -1515,17 +1521,31 @@ export function App() {
     }
 
     let cancelled = false;
+    let inFlight = false;
+    let lastCheckedAt = 0;
+    const POLL_INTERVAL_MS = 5 * 60 * 1000;
     const favClubNames = [
       ...favoriteTeams.map((t) => t.name),
       ...favoritePlayers.map((p) => p.clubName).filter((c): c is string => Boolean(c)),
     ];
     const leadMins = Number(rustPreferences.kickoffReminder);
 
-    const checkFavoriteMatches = async () => {
+    const checkFavoriteMatches = async (force = false) => {
+      if (cancelled || inFlight) return;
+      if (!force && typeof document !== 'undefined' && document.hidden) return;
+      const checkNow = Date.now();
+      if (!force && checkNow - lastCheckedAt < 60_000) return;
+      inFlight = true;
+      lastCheckedAt = checkNow;
       try {
-        const data = await safeFetchJson<CatalogResponse>(
-          '/api/catalog?source=rust&category=all',
-        );
+        const staticData = await tryFetchStaticCatalog({
+          source: 'rust',
+          category: 'all',
+          page: 1,
+        });
+        const data =
+          staticData ||
+          (await safeFetchJson<CatalogResponse>('/api/catalog?source=rust&category=all'));
         if (cancelled) return;
         const matches = data.sportsMatches || [];
         const now = Date.now();
@@ -1659,14 +1679,24 @@ export function App() {
         }
       } catch {
         // Ignore transient network errors during background alert check
+      } finally {
+        inFlight = false;
       }
     };
 
-    void checkFavoriteMatches();
-    const timer = window.setInterval(() => void checkFavoriteMatches(), 3 * 60 * 1000);
+    const handleVisibilityChange = () => {
+      if (!document.hidden && Date.now() - lastCheckedAt >= POLL_INTERVAL_MS) {
+        void checkFavoriteMatches(true);
+      }
+    };
+
+    void checkFavoriteMatches(true);
+    const timer = window.setInterval(() => void checkFavoriteMatches(false), POLL_INTERVAL_MS);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => {
       cancelled = true;
       window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [favoriteTeams, favoritePlayers, rustPreferences.kickoffReminder, pushNotification]);
 

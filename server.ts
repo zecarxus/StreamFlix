@@ -1599,6 +1599,12 @@ async function prioritizeLiveVideos(
 
   const candidates = videos.slice(0, 8);
   const rest = videos.slice(8);
+  let pageHost = '';
+  try {
+    pageHost = new URL(pageOrigin).hostname;
+  } catch {
+    pageHost = '';
+  }
 
   const checks = await Promise.all(
     candidates.map(async (vid, index) => {
@@ -1625,7 +1631,7 @@ async function prioritizeLiveVideos(
         const hardDead = status === 404 || status === 410 || status >= 500 || isErrorHtml;
 
         let score = ok ? 100 : hardDead ? -50 : 10;
-        if (vid.host === new URL(pageOrigin).hostname) score += 25;
+        if (pageHost && vid.host === pageHost) score += 25;
         if (isHlsCandidate) score += 15;
         else if (vid.format === 'mp4' || /\.mp4(\?|$)/i.test(vid.url)) score += 12;
         if (/\.txt(\?|$)/i.test(vid.url)) score -= 5;
@@ -1728,69 +1734,168 @@ export function createApiApp(): express.Express {
     res.json({ ok: true });
   });
 
+  // Bounded LRU-style insertion helper so warm serverless instances stay memory-safe
+  const setBoundedCache = <K, V>(map: Map<K, V>, key: K, value: V, maxEntries: number) => {
+    if (map.has(key)) map.delete(key);
+    map.set(key, value);
+    if (map.size > maxEntries) {
+      const oldest = map.keys().next().value;
+      if (oldest !== undefined) map.delete(oldest);
+    }
+  };
+
+  const setEdgeCache = (
+    res: express.Response,
+    maxAgeSec: number,
+    sMaxAgeSec: number,
+    swrSec: number,
+  ) => {
+    res.setHeader(
+      'Cache-Control',
+      `public, max-age=${maxAgeSec}, s-maxage=${sMaxAgeSec}, stale-while-revalidate=${swrSec}`,
+    );
+  };
+
+  const applyMediaCacheControl = (
+    res: express.Response,
+    upstreamCacheControl: string | null,
+    status: number,
+    hasRangeHeader: boolean,
+    contentType: string,
+    isSegmentRelay: boolean,
+  ) => {
+    const isCacheableMedia =
+      status === 200 &&
+      !hasRangeHeader &&
+      (isSegmentRelay ||
+        contentType.startsWith('video/') ||
+        contentType.startsWith('image/') ||
+        contentType.includes('mp2t') ||
+        contentType.includes('octet-stream'));
+
+    if (upstreamCacheControl) {
+      const lower = upstreamCacheControl.toLowerCase();
+      if (
+        isCacheableMedia &&
+        !lower.includes('no-store') &&
+        !lower.includes('no-cache') &&
+        !lower.includes('private') &&
+        !lower.includes('s-maxage')
+      ) {
+        res.setHeader('Cache-Control', `${upstreamCacheControl}, s-maxage=900, stale-while-revalidate=120`);
+      } else {
+        res.setHeader('Cache-Control', upstreamCacheControl);
+      }
+      return;
+    }
+
+    if (isCacheableMedia) {
+      res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=900, stale-while-revalidate=120');
+    }
+  };
+
+  const writeWithBackpressure = async (
+    res: express.Response,
+    chunk: Uint8Array,
+    isClosed: () => boolean,
+  ): Promise<boolean> => {
+    if (isClosed() || res.writableEnded || res.destroyed) return false;
+    if (res.write(chunk)) return true;
+    if (isClosed() || res.writableEnded || res.destroyed) return false;
+    return new Promise<boolean>((resolve) => {
+      const cleanup = () => {
+        res.removeListener('drain', onDrain);
+        res.removeListener('close', onDone);
+        res.removeListener('error', onDone);
+      };
+      const onDrain = () => {
+        cleanup();
+        resolve(!isClosed() && !res.writableEnded && !res.destroyed);
+      };
+      const onDone = () => {
+        cleanup();
+        resolve(false);
+      };
+      res.once('drain', onDrain);
+      res.once('close', onDone);
+      res.once('error', onDone);
+    });
+  };
+
   const GITHUB_UPDATE_REPO = (process.env.GITHUB_REPO || 'zecarxus/StreamVault-App').trim();
   const UPDATE_CACHE_TTL_MS = 10 * 60 * 1000;
   let appUpdateCache: { expiresAt: number; payload: Record<string, unknown> } | null = null;
+  let appUpdateInflight: Promise<Record<string, unknown>> | null = null;
 
   app.get('/api/app-update', async (_req, res) => {
     const now = Date.now();
     if (appUpdateCache && appUpdateCache.expiresAt > now) {
+      setEdgeCache(res, 120, 600, 1200);
       res.json(appUpdateCache.payload);
       return;
     }
 
     try {
-      const safeRepo = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(GITHUB_UPDATE_REPO)
-        ? GITHUB_UPDATE_REPO
-        : 'zecarxus/StreamVault-App';
-      const { response } = await fetchPublicWithSafeRedirects(
-        `https://api.github.com/repos/${safeRepo}/releases/latest`,
-        {
-          Accept: 'application/vnd.github+json',
-          'User-Agent': 'StreamVault-UpdateChecker',
-        },
-      );
-      if (!response.ok) {
-        const empty = { available: false };
-        appUpdateCache = { expiresAt: now + 2 * 60 * 1000, payload: empty };
-        res.json(empty);
-        return;
+      if (!appUpdateInflight) {
+        appUpdateInflight = (async () => {
+          const safeRepo = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(GITHUB_UPDATE_REPO)
+            ? GITHUB_UPDATE_REPO
+            : 'zecarxus/StreamVault-App';
+          const { response } = await fetchPublicWithSafeRedirects(
+            `https://api.github.com/repos/${safeRepo}/releases/latest`,
+            {
+              Accept: 'application/vnd.github+json',
+              'User-Agent': 'StreamVault-UpdateChecker',
+            },
+          );
+          if (!response.ok) {
+            const empty = { available: false };
+            appUpdateCache = { expiresAt: Date.now() + 2 * 60 * 1000, payload: empty };
+            return empty;
+          }
+          const raw = await readTextUpTo(response, 512 * 1024);
+          const data = JSON.parse(raw) as {
+            tag_name?: string;
+            name?: string;
+            body?: string;
+            html_url?: string;
+            published_at?: string;
+            draft?: boolean;
+            prerelease?: boolean;
+            assets?: Array<{ name?: string; browser_download_url?: string; size?: number }>;
+          };
+          if (!data.tag_name || data.draft) {
+            const empty = { available: false };
+            appUpdateCache = { expiresAt: Date.now() + 2 * 60 * 1000, payload: empty };
+            return empty;
+          }
+          const apkAsset = (data.assets || []).find((a) =>
+            (a.name || '').toLowerCase().endsWith('.apk'),
+          );
+          const payload = {
+            available: true,
+            tagName: data.tag_name,
+            version: data.tag_name.replace(/^v/i, '').split('-')[0],
+            title: data.name || `StreamVault ${data.tag_name}`,
+            releaseNotes: typeof data.body === 'string' ? data.body.slice(0, 4000) : '',
+            downloadUrl: apkAsset?.browser_download_url || data.html_url || '',
+            releasePageUrl: data.html_url || '',
+            assetName: apkAsset?.name,
+            assetSizeBytes: typeof apkAsset?.size === 'number' ? apkAsset.size : undefined,
+            publishedAt: data.published_at,
+          };
+          appUpdateCache = { expiresAt: Date.now() + UPDATE_CACHE_TTL_MS, payload };
+          return payload;
+        })().finally(() => {
+          appUpdateInflight = null;
+        });
       }
-      const raw = await readTextUpTo(response, 512 * 1024);
-      const data = JSON.parse(raw) as {
-        tag_name?: string;
-        name?: string;
-        body?: string;
-        html_url?: string;
-        published_at?: string;
-        draft?: boolean;
-        prerelease?: boolean;
-        assets?: Array<{ name?: string; browser_download_url?: string; size?: number }>;
-      };
-      if (!data.tag_name || data.draft) {
-        const empty = { available: false };
-        appUpdateCache = { expiresAt: now + 2 * 60 * 1000, payload: empty };
-        res.json(empty);
-        return;
-      }
-      const apkAsset = (data.assets || []).find((a) =>
-        (a.name || '').toLowerCase().endsWith('.apk'),
-      );
-      const payload = {
-        available: true,
-        tagName: data.tag_name,
-        version: data.tag_name.replace(/^v/i, '').split('-')[0],
-        title: data.name || `StreamVault ${data.tag_name}`,
-        releaseNotes: typeof data.body === 'string' ? data.body.slice(0, 4000) : '',
-        downloadUrl: apkAsset?.browser_download_url || data.html_url || '',
-        releasePageUrl: data.html_url || '',
-        assetName: apkAsset?.name,
-        assetSizeBytes: typeof apkAsset?.size === 'number' ? apkAsset.size : undefined,
-        publishedAt: data.published_at,
-      };
-      appUpdateCache = { expiresAt: now + UPDATE_CACHE_TTL_MS, payload };
+
+      const payload = await appUpdateInflight;
+      setEdgeCache(res, payload.available ? 120 : 60, payload.available ? 600 : 120, payload.available ? 1200 : 300);
       res.json(payload);
     } catch {
+      res.setHeader('Cache-Control', 'no-store');
       res.json({ available: false });
     }
   });
@@ -1913,9 +2018,40 @@ export function createApiApp(): express.Express {
     string,
     { expiresAt: number; items: CatalogItem[]; totalPages: number }
   >();
-  const LATEST_POOL_TTL_MS = 2 * 60 * 1000;
+  const latestPoolInflight = new Map<
+    string,
+    Promise<{ expiresAt: number; items: CatalogItem[]; totalPages: number }>
+  >();
+  const LATEST_POOL_TTL_MS = 10 * 60 * 1000;
   const LATEST_PAGE_SIZE = 30;
-  const LATEST_PREFETCH_PAGES = 6;
+  const LATEST_PREFETCH_PAGES = 4;
+
+  const catalogPageCache = new Map<string, { expiresAt: number; payload: Record<string, unknown> }>();
+  const catalogPageInflight = new Map<string, Promise<Record<string, unknown>>>();
+  const CATALOG_BROWSE_TTL_MS = 5 * 60 * 1000;
+  const CATALOG_SEARCH_TTL_MS = 3 * 60 * 1000;
+  const CATALOG_CACHE_MAX = 200;
+
+  const playersCache = new Map<
+    string,
+    { expiresAt: number; players: Array<Record<string, unknown>> }
+  >();
+  const playersInflight = new Map<string, Promise<Array<Record<string, unknown>>>>();
+  const PLAYERS_CACHE_TTL_MS = 30 * 60 * 1000;
+
+  const inspectCache = new Map<string, { expiresAt: number; payload: Record<string, unknown> }>();
+  const inspectInflight = new Map<string, Promise<Record<string, unknown>>>();
+  const INSPECT_CACHE_TTL_MS = 3 * 60 * 1000;
+  const INSPECT_CACHE_MAX = 150;
+
+  type RustGameScoreResult = {
+    status: 'live' | 'upcoming' | 'finished';
+    homeScore: number;
+    awayScore: number;
+  };
+  const rustGameScoreCache = new Map<string, { expiresAt: number; result: RustGameScoreResult }>();
+  const rustGameScoreInflight = new Map<string, Promise<RustGameScoreResult | null>>();
+  const RUST_SCORE_MAX_CACHE = 500;
 
   const ALLOWED_TAGS = new Set([
     'netflix',
@@ -2117,7 +2253,33 @@ export function createApiApp(): express.Express {
   }
 
   let rustCache: RustCachePayload | null = null;
-  const RUST_CACHE_TTL_MS = 60 * 1000;
+  let rustInflight: Promise<RustCachePayload> | null = null;
+  let rustStaticSnapshotSkipUntil = 0;
+  const RUST_CACHE_TTL_MS = 2 * 60 * 1000;
+
+  // Tiered slow caches so Rust refreshes don't re-fetch 36 league fixtures + 22 standings every minute
+  let rustStandingsCache: { expiresAt: number; standings: RustCachePayload['standings'] } | null = null;
+  const RUST_STANDINGS_TTL_MS = 30 * 60 * 1000;
+
+  let rustFixturesCache: {
+    expiresAt: number;
+    featuredCards: Array<{
+      rawId: string;
+      homeTeam: string;
+      awayTeam: string;
+      homeLogo?: string;
+      awayLogo?: string;
+      compId: string;
+      compVer?: string;
+      competition: string;
+      watchUrl?: string;
+      startTime: string;
+      sport?: string;
+      label?: string;
+    }>;
+    rawFixturePayloads: string[];
+  } | null = null;
+  const RUST_FIXTURES_TTL_MS = 15 * 60 * 1000;
 
   interface RustLiveCachePayload {
     expiresAt: number;
@@ -2126,7 +2288,8 @@ export function createApiApp(): express.Express {
   }
 
   let rustLiveCache: RustLiveCachePayload | null = null;
-  const RUST_LIVE_CACHE_TTL_MS = 30 * 1000;
+  let rustLiveInflight: Promise<RustLiveCachePayload> | null = null;
+  const RUST_LIVE_CACHE_TTL_MS = 60 * 1000;
   const RUST_LIVE_JSON_MIRRORS = [
     'https://cdn.jsdelivr.net/gh/lordatomic/hellosports-live-data@main-df/streams.json',
     'https://raw.githubusercontent.com/lordatomic/hellosports-live-data/main-df/streams.json',
@@ -2247,63 +2410,77 @@ export function createApiApp(): express.Express {
     if (!force && rustLiveCache && rustLiveCache.expiresAt > now) {
       return rustLiveCache;
     }
-
-    let updated: string | null = null;
-    const streams: SportsStreamOptionPayload[] = [];
-
-    for (const mirrorUrl of RUST_LIVE_JSON_MIRRORS) {
-      try {
-        const { response } = await fetchPublicWithSafeRedirects(mirrorUrl, {
-          Accept: 'application/json,text/plain,*/*',
-          Referer: `${CATALOG_SOURCES.rust.baseUrl}/`,
-        });
-        const raw = await readTextUpTo(response, 1024 * 1024);
-        const trimmed = raw.trimStart();
-        if (!trimmed || trimmed.startsWith('<')) continue;
-        const parsed = JSON.parse(raw) as {
-          updated?: unknown;
-          streams?: Record<string, { t?: unknown; l?: unknown; h1?: unknown; h2?: unknown }>;
-        };
-        if (!parsed || typeof parsed !== 'object') continue;
-
-        updated = typeof parsed.updated === 'string' ? parsed.updated : null;
-        const rawStreams = parsed.streams && typeof parsed.streams === 'object' ? parsed.streams : {};
-        for (const [key, entry] of Object.entries(rawStreams)) {
-          if (!entry || typeof entry !== 'object') continue;
-          const rawH1 = typeof entry.h1 === 'string' ? entry.h1.trim() : '';
-          const rawH2 = typeof entry.h2 === 'string' ? entry.h2.trim() : '';
-          const url = rawH1 ? resolveHttpUrl(rawH1, RUST_LIVE_BASE_URL) : undefined;
-          const backupUrl = rawH2 ? resolveHttpUrl(rawH2, RUST_LIVE_BASE_URL) : undefined;
-          if (!url && !backupUrl) continue;
-
-          const primaryUrl = (url || backupUrl)!;
-          const secondaryUrl = url && backupUrl && backupUrl !== primaryUrl ? backupUrl : undefined;
-          const title = typeof entry.t === 'string' && entry.t.trim() ? entry.t.trim() : key;
-          const label =
-            typeof entry.l === 'string' && entry.l.trim() ? entry.l.trim() : 'Live Feed';
-          const isDirect = /\.(m3u8|mp4|webm|mpd)(\?|$)/i.test(primaryUrl);
-
-          streams.push({
-            id: key,
-            title,
-            label,
-            url: primaryUrl,
-            backupUrl: secondaryUrl,
-            kind: isDirect ? 'direct-stream' : 'embed-player',
-          });
-        }
-        break;
-      } catch {
-        // Try next mirror
-      }
+    if (!force && rustLiveInflight) {
+      return rustLiveInflight;
     }
 
-    rustLiveCache = {
-      expiresAt: now + RUST_LIVE_CACHE_TTL_MS,
-      updated,
-      streams,
-    };
-    return rustLiveCache;
+    const work = (async (): Promise<RustLiveCachePayload> => {
+      let updated: string | null = null;
+      const streams: SportsStreamOptionPayload[] = [];
+
+      for (const mirrorUrl of RUST_LIVE_JSON_MIRRORS) {
+        try {
+          const { response } = await fetchPublicWithSafeRedirects(mirrorUrl, {
+            Accept: 'application/json,text/plain,*/*',
+            Referer: `${CATALOG_SOURCES.rust.baseUrl}/`,
+          });
+          const raw = await readTextUpTo(response, 1024 * 1024);
+          const trimmed = raw.trimStart();
+          if (!trimmed || trimmed.startsWith('<')) continue;
+          const parsed = JSON.parse(raw) as {
+            updated?: unknown;
+            streams?: Record<string, { t?: unknown; l?: unknown; h1?: unknown; h2?: unknown }>;
+          };
+          if (!parsed || typeof parsed !== 'object') continue;
+
+          updated = typeof parsed.updated === 'string' ? parsed.updated : null;
+          const rawStreams = parsed.streams && typeof parsed.streams === 'object' ? parsed.streams : {};
+          for (const [key, entry] of Object.entries(rawStreams)) {
+            if (!entry || typeof entry !== 'object') continue;
+            const rawH1 = typeof entry.h1 === 'string' ? entry.h1.trim() : '';
+            const rawH2 = typeof entry.h2 === 'string' ? entry.h2.trim() : '';
+            const url = rawH1 ? resolveHttpUrl(rawH1, RUST_LIVE_BASE_URL) : undefined;
+            const backupUrl = rawH2 ? resolveHttpUrl(rawH2, RUST_LIVE_BASE_URL) : undefined;
+            if (!url && !backupUrl) continue;
+
+            const primaryUrl = (url || backupUrl)!;
+            const secondaryUrl = url && backupUrl && backupUrl !== primaryUrl ? backupUrl : undefined;
+            const title = typeof entry.t === 'string' && entry.t.trim() ? entry.t.trim() : key;
+            const label =
+              typeof entry.l === 'string' && entry.l.trim() ? entry.l.trim() : 'Live Feed';
+            const isDirect = /\.(m3u8|mp4|webm|mpd)(\?|$)/i.test(primaryUrl);
+
+            streams.push({
+              id: key,
+              title,
+              label,
+              url: primaryUrl,
+              backupUrl: secondaryUrl,
+              kind: isDirect ? 'direct-stream' : 'embed-player',
+            });
+          }
+          break;
+        } catch {
+          // Try next mirror
+        }
+      }
+
+      const payload: RustLiveCachePayload = {
+        expiresAt: Date.now() + RUST_LIVE_CACHE_TTL_MS,
+        updated,
+        streams,
+      };
+      rustLiveCache = payload;
+      return payload;
+    })();
+
+    if (!force) {
+      rustLiveInflight = work.finally(() => {
+        rustLiveInflight = null;
+      });
+      return rustLiveInflight;
+    }
+    return work;
   };
 
   const build365CompetitorLogo = (id?: string | number, ver?: string | number): string | undefined => {
@@ -2324,69 +2501,238 @@ export function createApiApp(): express.Express {
     if (rustCache && rustCache.expiresAt > now) {
       return rustCache;
     }
+    if (rustInflight) {
+      return rustInflight;
+    }
 
-    const baseUrl = CATALOG_SOURCES.rust.baseUrl;
-    const today = new Date();
-    const fourteenDaysAhead = new Date(today.getTime() + 14 * 24 * 60 * 60 * 1000);
-
-    const scoresUrl =
-      `https://webws.365scores.com/web/games/allscores/?appTypeId=5&langId=1&sports=1` +
-      `&startDate=${encodeURIComponent(format365Date(today))}` +
-      `&endDate=${encodeURIComponent(format365Date(fourteenDaysAhead))}` +
-      `&competitions=${RUST_COMPETITION_IDS}`;
-
-    const standingsLeagueIds = RUST_STANDINGS_IDS;
-
-    const fetchSiteMatchesJson = async (): Promise<Array<Record<string, unknown>>> => {
-      for (const mirrorUrl of RUST_SITE_MATCHES_MIRRORS) {
+    rustInflight = (async (): Promise<RustCachePayload> => {
+      // Fast path: reuse GitHub Actions pre-built snapshot from jsDelivr when fresh (1 request vs 62)
+      if (process.env.DISABLE_STATIC_SNAPSHOT !== '1' && Date.now() > rustStaticSnapshotSkipUntil) {
         try {
-          const { response } = await fetchPublicWithSafeRedirects(mirrorUrl, {
-            Accept: 'application/json,text/plain,*/*',
-            Referer: `${baseUrl}/`,
-          });
-          const raw = await readTextUpTo(response, 512 * 1024);
-          const trimmed = raw.trimStart();
-          if (!trimmed || trimmed.startsWith('<')) continue;
-          const parsed = JSON.parse(raw) as { cards?: unknown };
-          if (Array.isArray(parsed?.cards)) {
-            return parsed.cards.filter(
-              (c): c is Record<string, unknown> => Boolean(c) && typeof c === 'object',
-            );
+          const snapUrl =
+            'https://cdn.jsdelivr.net/gh/zecarxus/StreamVault-App@static-data/rust-catalog.json';
+          const { response: snapRes } = await fetchPublicWithSafeRedirects(
+            snapUrl,
+            { Accept: 'application/json' },
+            3_500,
+          );
+          if (snapRes.ok) {
+            const snapText = await readTextUpTo(snapRes, 3 * 1024 * 1024);
+            const snap = JSON.parse(snapText) as {
+              generatedAt?: string;
+              sportsMatches?: RustCachePayload['matches'];
+              sportsArticles?: RustCachePayload['articles'];
+              sportsStandings?: RustCachePayload['standings'];
+            };
+            const genMs = snap.generatedAt ? Date.parse(snap.generatedAt) : NaN;
+            if (
+              Number.isFinite(genMs) &&
+              Date.now() - genMs <= 45 * 60_000 &&
+              Array.isArray(snap.sportsMatches) &&
+              snap.sportsMatches.length > 0
+            ) {
+              const fromSnap: RustCachePayload = {
+                expiresAt: Date.now() + RUST_CACHE_TTL_MS,
+                matches: snap.sportsMatches.slice(0, 600),
+                articles: Array.isArray(snap.sportsArticles) ? snap.sportsArticles : [],
+                standings: Array.isArray(snap.sportsStandings) ? snap.sportsStandings : [],
+              };
+              rustCache = fromSnap;
+              return fromSnap;
+            }
           }
+          rustStaticSnapshotSkipUntil = Date.now() + 10 * 60_000;
         } catch {
-          // Try next mirror
+          rustStaticSnapshotSkipUntil = Date.now() + 10 * 60_000;
         }
       }
-      return [];
-    };
 
-    const [liveData, featuredJsonCards, homeRes, scoresRes, ...standingsResults] =
-      await Promise.allSettled([
-        fetchRustLiveStreams(),
-        fetchSiteMatchesJson(),
-        fetchPublicWithSafeRedirects(`${baseUrl}/`, {
-          Accept: 'text/html,application/xhtml+xml,*/*;q=0.8',
-          Referer: `${baseUrl}/`,
-        }).then((r) => readTextUpTo(r.response, MAX_HTML_BYTES)),
+      const baseUrl = CATALOG_SOURCES.rust.baseUrl;
+      const refreshTime = Date.now();
+      const today = new Date(refreshTime);
+      const fourteenDaysAhead = new Date(refreshTime + 14 * 24 * 60 * 60 * 1000);
+
+      const scoresUrl =
+        `https://webws.365scores.com/web/games/allscores/?appTypeId=5&langId=1&sports=1` +
+        `&startDate=${encodeURIComponent(format365Date(today))}` +
+        `&endDate=${encodeURIComponent(format365Date(fourteenDaysAhead))}` +
+        `&competitions=${RUST_COMPETITION_IDS}`;
+
+      const needStandings = !rustStandingsCache || rustStandingsCache.expiresAt <= refreshTime;
+      const needFixtures = !rustFixturesCache || rustFixturesCache.expiresAt <= refreshTime;
+      const standingsLeagueIds = RUST_STANDINGS_IDS;
+
+      const fetchSiteMatchesJson = async (): Promise<Array<Record<string, unknown>>> => {
+        for (const mirrorUrl of RUST_SITE_MATCHES_MIRRORS) {
+          try {
+            const { response } = await fetchPublicWithSafeRedirects(mirrorUrl, {
+              Accept: 'application/json,text/plain,*/*',
+              Referer: `${baseUrl}/`,
+            });
+            const raw = await readTextUpTo(response, 512 * 1024);
+            const trimmed = raw.trimStart();
+            if (!trimmed || trimmed.startsWith('<')) continue;
+            const parsed = JSON.parse(raw) as { cards?: unknown };
+            if (Array.isArray(parsed?.cards)) {
+              return parsed.cards.filter(
+                (c): c is Record<string, unknown> => Boolean(c) && typeof c === 'object',
+              );
+            }
+          } catch {
+            // Try next mirror
+          }
+        }
+        return [];
+      };
+
+      // Always refresh live streams + allscores; refresh standings (30m) and fixtures/featured HTML (15m) only when stale
+      const [liveData, scoresRes, slowFixturesBundle, standingsResults] = await Promise.all([
+        fetchRustLiveStreams().catch(() => ({ expiresAt: 0, updated: null, streams: [] as SportsStreamOptionPayload[] })),
         fetchPublicWithSafeRedirects(scoresUrl, {
           Accept: 'application/json',
           Referer: `${baseUrl}/`,
-        }).then((r) => readTextUpTo(r.response, 4 * 1024 * 1024)),
-        ...standingsLeagueIds.map((leagueId) =>
-          fetchPublicWithSafeRedirects(
-            `https://webws.365scores.com/web/standings/?appTypeId=5&langId=1&timezoneName=UTC&competitions=${leagueId}`,
-            {
-              Accept: 'application/json',
-              Referer: `${baseUrl}/`,
-            },
-          ).then((r) => readTextUpTo(r.response, 1024 * 1024)),
-        ),
+        })
+          .then((r) => readTextUpTo(r.response, 4 * 1024 * 1024))
+          .catch(() => null),
+        needFixtures
+          ? (async () => {
+              const [jsonRes, htmlRes] = await Promise.allSettled([
+                fetchSiteMatchesJson(),
+                fetchPublicWithSafeRedirects(`${baseUrl}/`, {
+                  Accept: 'text/html,application/xhtml+xml,*/*;q=0.8',
+                  Referer: `${baseUrl}/`,
+                }).then((r) => readTextUpTo(r.response, MAX_HTML_BYTES)),
+              ]);
+              const featuredCards: NonNullable<typeof rustFixturesCache>['featuredCards'] = [];
+              if (jsonRes.status === 'fulfilled') {
+                for (let idx = 0; idx < jsonRes.value.length; idx++) {
+                  const rec = jsonRes.value[idx];
+                  const rawId = String(rec.id || `hs_json_${idx + 1}`).trim();
+                  const homeTeam = typeof rec.home === 'string' ? rec.home.trim() : '';
+                  const awayTeam = typeof rec.away === 'string' ? rec.away.trim() : '';
+                  const compId = String(rec['comp-id'] || '').trim();
+                  const compVer = rec['comp-ver'] ? String(rec['comp-ver']) : undefined;
+                  const rawCompName = typeof rec['comp-name'] === 'string' ? rec['comp-name'].trim() : '';
+                  const competition =
+                    compId === '6164'
+                      ? RUST_LEAGUE_NAMES['6164']
+                      : rawCompName || (compId && RUST_LEAGUE_NAMES[compId]) || '';
+                  const homeLogo =
+                    resolveHttpUrl(typeof rec['home-logo'] === 'string' ? rec['home-logo'] : undefined, baseUrl) ||
+                    build365CompetitorLogo(
+                      typeof rec['home-id'] === 'string' || typeof rec['home-id'] === 'number'
+                        ? rec['home-id']
+                        : undefined,
+                      typeof rec['home-ver'] === 'string' || typeof rec['home-ver'] === 'number'
+                        ? rec['home-ver']
+                        : undefined,
+                    );
+                  const awayLogo =
+                    resolveHttpUrl(typeof rec['away-logo'] === 'string' ? rec['away-logo'] : undefined, baseUrl) ||
+                    build365CompetitorLogo(
+                      typeof rec['away-id'] === 'string' || typeof rec['away-id'] === 'number'
+                        ? rec['away-id']
+                        : undefined,
+                      typeof rec['away-ver'] === 'string' || typeof rec['away-ver'] === 'number'
+                        ? rec['away-ver']
+                        : undefined,
+                    );
+                  featuredCards.push({
+                    rawId,
+                    homeTeam,
+                    awayTeam,
+                    homeLogo,
+                    awayLogo,
+                    compId,
+                    compVer,
+                    competition,
+                    watchUrl: resolveHttpUrl(typeof rec.url === 'string' ? rec.url : undefined, baseUrl) || undefined,
+                    startTime: typeof rec.start === 'string' ? rec.start.trim() : '',
+                    sport: typeof rec.sport === 'string' ? rec.sport : 'football',
+                    label: typeof rec.label === 'string' ? rec.label : 'Featured',
+                  });
+                }
+              }
+              if (htmlRes.status === 'fulfilled') {
+                const $ = cheerio.load(htmlRes.value);
+                $('#msw-custom-cards .msw-card').each((idx, el) => {
+                  const $card = $(el);
+                  const rawId = ($card.attr('data-id') || `hs_${idx + 1}`).trim();
+                  const compId = String($card.attr('data-comp-id') || '').trim();
+                  featuredCards.push({
+                    rawId,
+                    homeTeam: ($card.attr('data-home') || '').trim(),
+                    awayTeam: ($card.attr('data-away') || '').trim(),
+                    homeLogo:
+                      resolveHttpUrl($card.attr('data-home-logo') || undefined, baseUrl) ||
+                      build365CompetitorLogo($card.attr('data-home-id'), $card.attr('data-home-ver')),
+                    awayLogo:
+                      resolveHttpUrl($card.attr('data-away-logo') || undefined, baseUrl) ||
+                      build365CompetitorLogo($card.attr('data-away-id'), $card.attr('data-away-ver')),
+                    compId,
+                    compVer: $card.attr('data-comp-ver'),
+                    competition:
+                      ($card.attr('data-comp-name') || '').trim() ||
+                      (compId && RUST_LEAGUE_NAMES[compId]) ||
+                      '',
+                    watchUrl: resolveHttpUrl($card.attr('data-url') || undefined, baseUrl) || undefined,
+                    startTime: ($card.attr('data-start') || '').trim(),
+                    sport: ($card.attr('data-sport') || 'football').trim().toLowerCase(),
+                    label: ($card.attr('data-label') || 'Featured').trim(),
+                  });
+                });
+              }
+
+              const rawFixturePayloads: string[] = [];
+              for (let i = 0; i < RUST_ALL_COMP_IDS.length; i += 12) {
+                const chunk = RUST_ALL_COMP_IDS.slice(i, i + 12);
+                const chunkResults = await Promise.allSettled(
+                  chunk.map((leagueId) =>
+                    fetchPublicWithSafeRedirects(
+                      `https://webws.365scores.com/web/games/fixtures/?appTypeId=5&langId=1&competitions=${leagueId}`,
+                      {
+                        Accept: 'application/json',
+                        Referer: `${baseUrl}/`,
+                      },
+                    ).then((r) => readTextUpTo(r.response, 1024 * 1024)),
+                  ),
+                );
+                for (const fRes of chunkResults) {
+                  if (fRes.status === 'fulfilled') rawFixturePayloads.push(fRes.value);
+                }
+              }
+
+              rustFixturesCache = {
+                expiresAt:
+                  Date.now() +
+                  (featuredCards.length > 0 || rawFixturePayloads.length > 0
+                    ? RUST_FIXTURES_TTL_MS
+                    : 2 * 60 * 1000),
+                featuredCards,
+                rawFixturePayloads,
+              };
+              return rustFixturesCache;
+            })()
+          : Promise.resolve(rustFixturesCache!),
+        needStandings
+          ? Promise.allSettled(
+              standingsLeagueIds.map((leagueId) =>
+                fetchPublicWithSafeRedirects(
+                  `https://webws.365scores.com/web/standings/?appTypeId=5&langId=1&timezoneName=UTC&competitions=${leagueId}`,
+                  {
+                    Accept: 'application/json',
+                    Referer: `${baseUrl}/`,
+                  },
+                ).then((r) => readTextUpTo(r.response, 1024 * 1024)),
+              ),
+            )
+          : Promise.resolve(null),
       ]);
 
-    const activeLiveStreams = liveData.status === 'fulfilled' ? liveData.value.streams : [];
-    const matches: RustCachePayload['matches'] = [];
-    const watchByGameId = new Map<string, string>();
-    const featuredIds = new Set<string>();
+      const activeLiveStreams = liveData.streams;
+      const matches: RustCachePayload['matches'] = [];
+      const watchByGameId = new Map<string, string>();
+      const featuredIds = new Set<string>();
 
     const samePairMatches = (aHome: string, aAway: string, bHome: string, bAway: string): boolean =>
       (doTeamsMatch(aHome, bHome) && doTeamsMatch(aAway, bAway)) ||
@@ -2455,91 +2801,9 @@ export function createApiApp(): express.Express {
       });
     };
 
-    // 1a. Parse live featured cards directly from site-matches.json (primary source)
-    if (featuredJsonCards.status === 'fulfilled') {
-      for (let idx = 0; idx < featuredJsonCards.value.length; idx++) {
-        const rec = featuredJsonCards.value[idx];
-        const rawId = String(rec.id || `hs_json_${idx + 1}`).trim();
-        const homeTeam = typeof rec.home === 'string' ? rec.home.trim() : '';
-        const awayTeam = typeof rec.away === 'string' ? rec.away.trim() : '';
-        const compId = String(rec['comp-id'] || '').trim();
-        const compVer = rec['comp-ver'] ? String(rec['comp-ver']) : undefined;
-        const rawCompName = typeof rec['comp-name'] === 'string' ? rec['comp-name'].trim() : '';
-        const competition =
-          compId === '6164'
-            ? RUST_LEAGUE_NAMES['6164']
-            : rawCompName || (compId && RUST_LEAGUE_NAMES[compId]) || '';
-        const homeLogo =
-          resolveHttpUrl(typeof rec['home-logo'] === 'string' ? rec['home-logo'] : undefined, baseUrl) ||
-          build365CompetitorLogo(
-            typeof rec['home-id'] === 'string' || typeof rec['home-id'] === 'number'
-              ? rec['home-id']
-              : undefined,
-            typeof rec['home-ver'] === 'string' || typeof rec['home-ver'] === 'number'
-              ? rec['home-ver']
-              : undefined,
-          );
-        const awayLogo =
-          resolveHttpUrl(typeof rec['away-logo'] === 'string' ? rec['away-logo'] : undefined, baseUrl) ||
-          build365CompetitorLogo(
-            typeof rec['away-id'] === 'string' || typeof rec['away-id'] === 'number'
-              ? rec['away-id']
-              : undefined,
-            typeof rec['away-ver'] === 'string' || typeof rec['away-ver'] === 'number'
-              ? rec['away-ver']
-              : undefined,
-          );
-        const watchUrl =
-          resolveHttpUrl(typeof rec.url === 'string' ? rec.url : undefined, baseUrl) || undefined;
-        const startTime = typeof rec.start === 'string' ? rec.start.trim() : '';
-
-        addFeaturedCard({
-          rawId,
-          homeTeam,
-          awayTeam,
-          homeLogo,
-          awayLogo,
-          compId,
-          compVer,
-          competition,
-          watchUrl,
-          startTime,
-          sport: typeof rec.sport === 'string' ? rec.sport : 'football',
-          label: typeof rec.label === 'string' ? rec.label : 'Featured',
-        });
-      }
-    }
-
-    // 1b. Secondary fallback: parse inline #msw-custom-cards if any exist in HTML
-    if (homeRes.status === 'fulfilled') {
-      const $ = cheerio.load(homeRes.value);
-      $('#msw-custom-cards .msw-card').each((idx, el) => {
-        const $card = $(el);
-        const rawId = ($card.attr('data-id') || `hs_${idx + 1}`).trim();
-        const compId = String($card.attr('data-comp-id') || '').trim();
-        const compVer = $card.attr('data-comp-ver');
-        addFeaturedCard({
-          rawId,
-          homeTeam: ($card.attr('data-home') || '').trim(),
-          awayTeam: ($card.attr('data-away') || '').trim(),
-          homeLogo:
-            resolveHttpUrl($card.attr('data-home-logo') || undefined, baseUrl) ||
-            build365CompetitorLogo($card.attr('data-home-id'), $card.attr('data-home-ver')),
-          awayLogo:
-            resolveHttpUrl($card.attr('data-away-logo') || undefined, baseUrl) ||
-            build365CompetitorLogo($card.attr('data-away-id'), $card.attr('data-away-ver')),
-          compId,
-          compVer,
-          competition:
-            ($card.attr('data-comp-name') || '').trim() ||
-            (compId && RUST_LEAGUE_NAMES[compId]) ||
-            '',
-          watchUrl: resolveHttpUrl($card.attr('data-url') || undefined, baseUrl) || undefined,
-          startTime: ($card.attr('data-start') || '').trim(),
-          sport: ($card.attr('data-sport') || 'football').trim().toLowerCase(),
-          label: ($card.attr('data-label') || 'Featured').trim(),
-        });
-      });
+    // 1. Apply cached featured cards (refreshed every 15 min)
+    for (const card of slowFixturesBundle.featuredCards) {
+      addFeaturedCard(card);
     }
 
     // 2. Merge live & upcoming football fixtures from 365scores (allscores + per-league fixtures)
@@ -2663,30 +2927,13 @@ export function createApiApp(): express.Express {
       }
     };
 
-    if (scoresRes.status === 'fulfilled') {
-      merge365Payload(scoresRes.value);
+    if (scoresRes) {
+      merge365Payload(scoresRes);
     }
 
-    // Fetch per-league upcoming fixtures so toggling any league in Preferences
-    // immediately surfaces its next matches in All Matches (allscores only covers ~2 days).
-    for (let i = 0; i < RUST_ALL_COMP_IDS.length; i += 12) {
-      const chunk = RUST_ALL_COMP_IDS.slice(i, i + 12);
-      const chunkResults = await Promise.allSettled(
-        chunk.map((leagueId) =>
-          fetchPublicWithSafeRedirects(
-            `https://webws.365scores.com/web/games/fixtures/?appTypeId=5&langId=1&competitions=${leagueId}`,
-            {
-              Accept: 'application/json',
-              Referer: `${baseUrl}/`,
-            },
-          ).then((r) => readTextUpTo(r.response, 1024 * 1024)),
-        ),
-      );
-      for (const fRes of chunkResults) {
-        if (fRes.status === 'fulfilled') {
-          merge365Payload(fRes.value, 12);
-        }
-      }
+    // Merge cached per-league upcoming fixtures (refreshed every 15 min)
+    for (const rawFixture of slowFixturesBundle.rawFixturePayloads) {
+      merge365Payload(rawFixture, 12);
     }
 
     // Keep ONLY live or upcoming matches (exclude finished / ended fixtures)
@@ -2712,58 +2959,71 @@ export function createApiApp(): express.Express {
     // Sports Stories & Guides removed per user request
     const articles: RustCachePayload['articles'] = [];
 
-    // 4. Parse full standings across all eligible competitions
-    const standings: RustCachePayload['standings'] = [];
-    for (const sResult of standingsResults) {
-      if (sResult.status !== 'fulfilled') continue;
-      try {
-        const parsed = JSON.parse(sResult.value) as {
-          standings?: Array<Record<string, any>>;
-          competitions?: Array<Record<string, any>>;
-        };
-        const compMeta = new Map<string, { name: string; logo?: string }>();
-        for (const c of parsed.competitions || []) {
-          const cid = String(c.id || '');
-          if (!cid) continue;
-          compMeta.set(cid, {
-            name: String(c.name || RUST_LEAGUE_NAMES[cid] || 'League'),
-            logo: build365CompetitionLogo(cid, c.imageVersion),
+    // 4. Parse full standings across all eligible competitions (cached 30 min)
+    let standings: RustCachePayload['standings'];
+    if (standingsResults) {
+      standings = [];
+      for (const sResult of standingsResults) {
+        if (sResult.status !== 'fulfilled') continue;
+        try {
+          const parsed = JSON.parse(sResult.value) as {
+            standings?: Array<Record<string, any>>;
+            competitions?: Array<Record<string, any>>;
+          };
+          const compMeta = new Map<string, { name: string; logo?: string }>();
+          for (const c of parsed.competitions || []) {
+            const cid = String(c.id || '');
+            if (!cid) continue;
+            compMeta.set(cid, {
+              name: String(c.name || RUST_LEAGUE_NAMES[cid] || 'League'),
+              logo: build365CompetitionLogo(cid, c.imageVersion),
+            });
+          }
+          const st = Array.isArray(parsed.standings) ? parsed.standings[0] : undefined;
+          if (!st) continue;
+          const cid = String(st.competitionId || '');
+          const rawRows = Array.isArray(st.rows) ? st.rows : [];
+          if (rawRows.length === 0) continue;
+          const rows = rawRows.map((row: Record<string, any>, rIdx: number) => ({
+            position: Number(row.position || rIdx + 1),
+            team: String(row.competitor?.name || 'Team'),
+            teamLogo: build365CompetitorLogo(row.competitor?.id, row.competitor?.imageVersion),
+            played: Number(row.gamePlayed || 0),
+            won: Number(row.gamesWon || 0),
+            drawn: Number(row.gamesEven || 0),
+            lost: Number(row.gamesLost || 0),
+            points: Number(row.points || 0),
+            goalDiff:
+              typeof row.for === 'number' && typeof row.against === 'number'
+                ? row.for - row.against
+                : undefined,
+          }));
+          const meta = compMeta.get(cid);
+          standings.push({
+            id: cid || `league_${standings.length + 1}`,
+            name: meta?.name || String(st.displayName || 'League'),
+            logo: meta?.logo,
+            rows,
           });
+        } catch {
+          // Ignore standings parse errors
         }
-        const st = Array.isArray(parsed.standings) ? parsed.standings[0] : undefined;
-        if (!st) continue;
-        const cid = String(st.competitionId || '');
-        const rawRows = Array.isArray(st.rows) ? st.rows : [];
-        if (rawRows.length === 0) continue;
-        const rows = rawRows.map((row: Record<string, any>, rIdx: number) => ({
-          position: Number(row.position || rIdx + 1),
-          team: String(row.competitor?.name || 'Team'),
-          teamLogo: build365CompetitorLogo(row.competitor?.id, row.competitor?.imageVersion),
-          played: Number(row.gamePlayed || 0),
-          won: Number(row.gamesWon || 0),
-          drawn: Number(row.gamesEven || 0),
-          lost: Number(row.gamesLost || 0),
-          points: Number(row.points || 0),
-          goalDiff:
-            typeof row.for === 'number' && typeof row.against === 'number'
-              ? row.for - row.against
-              : undefined,
-        }));
-        const meta = compMeta.get(cid);
-        standings.push({
-          id: cid || `league_${standings.length + 1}`,
-          name: meta?.name || String(st.displayName || 'League'),
-          logo: meta?.logo,
-          rows,
-        });
-      } catch {
-        // Ignore standings parse errors
       }
-    }
 
-    // Keep standings in exact requested league order
-    const leagueOrder = new Map(RUST_STANDINGS_IDS.map((id, idx) => [String(id), idx]));
-    standings.sort((a, b) => (leagueOrder.get(a.id) ?? 99) - (leagueOrder.get(b.id) ?? 99));
+      // Keep standings in exact requested league order
+      const leagueOrder = new Map(RUST_STANDINGS_IDS.map((id, idx) => [String(id), idx]));
+      standings.sort((a, b) => (leagueOrder.get(a.id) ?? 99) - (leagueOrder.get(b.id) ?? 99));
+      if (standings.length > 0) {
+        rustStandingsCache = {
+          expiresAt: Date.now() + RUST_STANDINGS_TTL_MS,
+          standings: standings.slice(0, RUST_STANDINGS_IDS.length),
+        };
+      } else if (rustStandingsCache) {
+        standings = rustStandingsCache.standings;
+      }
+    } else {
+      standings = rustStandingsCache?.standings || [];
+    }
 
     // 5. Attach matching live language/channel streams directly onto each active fixture
     if (activeLiveStreams.length > 0) {
@@ -2777,13 +3037,19 @@ export function createApiApp(): express.Express {
       }
     }
 
-    rustCache = {
-      expiresAt: now + RUST_CACHE_TTL_MS,
+    const payload: RustCachePayload = {
+      expiresAt: Date.now() + RUST_CACHE_TTL_MS,
       matches: activeMatches.slice(0, 600),
       articles,
       standings: standings.slice(0, RUST_STANDINGS_IDS.length),
     };
-    return rustCache;
+    rustCache = payload;
+    return payload;
+    })().finally(() => {
+      rustInflight = null;
+    });
+
+    return rustInflight;
   };
 
   app.get('/api/rust-live', async (req, res) => {
@@ -2797,6 +3063,11 @@ export function createApiApp(): express.Express {
           ? data.streams.filter((stream) => doesStreamMatchTeams(stream.title, home, away))
           : data.streams;
 
+      if (!force) {
+        setEdgeCache(res, 15, 60, 120);
+      } else {
+        res.setHeader('Cache-Control', 'no-store');
+      }
       res.json({
         updated: data.updated,
         checkedAt: new Date().toISOString(),
@@ -2804,6 +3075,7 @@ export function createApiApp(): express.Express {
         matched,
       });
     } catch {
+      res.setHeader('Cache-Control', 'no-store');
       res.status(502).json({ error: 'Could not refresh live feeds right now.' });
     }
   });
@@ -2811,43 +3083,72 @@ export function createApiApp(): express.Express {
   app.get('/api/sports-players', async (req, res) => {
     const rawQuery = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 60) : '';
     if (rawQuery.length < 2) {
+      setEdgeCache(res, 300, 1800, 3600);
       res.json({ query: rawQuery, players: [] });
       return;
     }
+    const cacheKey = rawQuery.toLowerCase();
+    const now = Date.now();
+    const cached = playersCache.get(cacheKey);
+    if (cached && cached.expiresAt > now) {
+      setEdgeCache(res, 300, 1800, 3600);
+      res.json({ query: rawQuery, players: cached.players });
+      return;
+    }
+
     try {
-      const searchUrl = `https://webws.365scores.com/web/search/?appTypeId=5&langId=1&query=${encodeURIComponent(rawQuery)}`;
-      const { response } = await fetchPublicWithSafeRedirects(searchUrl, {
-        Accept: 'application/json',
-      });
-      const text = await readTextUpTo(response, 512 * 1024);
-      const parsed = JSON.parse(text) as {
-        athletes?: Array<Record<string, any>>;
-      };
-      const athletes = Array.isArray(parsed.athletes) ? parsed.athletes : [];
-      const players = athletes
-        .filter((a) => Number(a.sportId) === 1 && typeof a.name === 'string' && a.name.trim())
-        .sort((a, b) => Number(b.popularityRank || 0) - Number(a.popularityRank || 0))
-        .slice(0, 15)
-        .map((a) => {
-          const id = String(a.id || '');
-          const imgVer = Number(a.imageVersion || 0);
-          const photo =
-            id && imgVer > 0
-              ? `https://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Athletes:default.png/v${imgVer}/Athletes/${encodeURIComponent(id)}`
-              : undefined;
-          const rawClub = typeof a.clubName === 'string' ? a.clubName.trim() : '';
-          const clubId =
-            typeof a.clubId === 'number' && a.clubId > 0 ? String(a.clubId) : undefined;
-          return {
-            id,
-            name: String(a.name).trim(),
-            clubName: rawClub || undefined,
-            clubId,
-            photo,
+      let inflight = playersInflight.get(cacheKey);
+      if (!inflight) {
+        inflight = (async () => {
+          const searchUrl = `https://webws.365scores.com/web/search/?appTypeId=5&langId=1&query=${encodeURIComponent(rawQuery)}`;
+          const { response } = await fetchPublicWithSafeRedirects(searchUrl, {
+            Accept: 'application/json',
+          });
+          const text = await readTextUpTo(response, 512 * 1024);
+          const parsed = JSON.parse(text) as {
+            athletes?: Array<Record<string, any>>;
           };
+          const athletes = Array.isArray(parsed.athletes) ? parsed.athletes : [];
+          const players = athletes
+            .filter((a) => Number(a.sportId) === 1 && typeof a.name === 'string' && a.name.trim())
+            .sort((a, b) => Number(b.popularityRank || 0) - Number(a.popularityRank || 0))
+            .slice(0, 15)
+            .map((a) => {
+              const id = String(a.id || '');
+              const imgVer = Number(a.imageVersion || 0);
+              const photo =
+                id && imgVer > 0
+                  ? `https://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Athletes:default.png/v${imgVer}/Athletes/${encodeURIComponent(id)}`
+                  : undefined;
+              const rawClub = typeof a.clubName === 'string' ? a.clubName.trim() : '';
+              const clubId =
+                typeof a.clubId === 'number' && a.clubId > 0 ? String(a.clubId) : undefined;
+              return {
+                id,
+                name: String(a.name).trim(),
+                clubName: rawClub || undefined,
+                clubId,
+                photo,
+              };
+            });
+          setBoundedCache(
+            playersCache,
+            cacheKey,
+            { expiresAt: Date.now() + PLAYERS_CACHE_TTL_MS, players },
+            200,
+          );
+          return players;
+        })().finally(() => {
+          playersInflight.delete(cacheKey);
         });
+        playersInflight.set(cacheKey, inflight);
+      }
+
+      const players = await inflight;
+      setEdgeCache(res, 300, 1800, 3600);
       res.json({ query: rawQuery, players });
     } catch {
+      res.setHeader('Cache-Control', 'no-store');
       res.status(502).json({ error: 'Could not search players right now.' });
     }
   });
@@ -2924,6 +3225,7 @@ export function createApiApp(): express.Express {
             source: 'rust',
           }));
 
+        setEdgeCache(res, 30, 120, 300);
         res.json({
           source: 'rust',
           sourceName: 'Rust',
@@ -2959,110 +3261,134 @@ export function createApiApp(): express.Express {
       const pageNum = Math.max(1, Math.min(50, Number.parseInt(String(req.query.page || '1'), 10) || 1));
 
       if (queryText) {
-        const searchParams = new URLSearchParams({
-          q: queryText,
-          per_page: '30',
-          page: String(pageNum),
-        });
-        if (category === 'movie' || category === 'series') {
-          searchParams.set('type', category);
-        } else if (
-          category === 'bollywood' ||
-          category === 'hollywood' ||
-          category === 'korean' ||
-          category === 'british' ||
-          category === 'japanese'
-        ) {
-          searchParams.set('industry', category);
-        }
-        if (langParam) searchParams.set('lang', langParam);
-        if (genreParam) searchParams.set('genre', genreParam);
-
-        const apiUrl = `${sourceCfg.baseUrl}/api/search.php?${searchParams.toString()}`;
-        const { response } = await fetchPublicWithSafeRedirects(apiUrl, {
-          Accept: 'application/json',
-          Referer: `${sourceCfg.baseUrl}/`,
-        });
-        const rawJson = await readTextUpTo(response, 1024 * 1024);
-        const trimmedJson = rawJson.trimStart();
-        if (!trimmedJson || trimmedJson.startsWith('<')) {
-          res.status(502).json({
-            error: `The ${sourceCfg.name} search endpoint returned an HTML page instead of results. Please try again in a moment.`,
-          });
-          return;
-        }
-        let parsed: {
-          ok?: boolean;
-          pages?: number;
-          total?: number;
-          items?: Array<Record<string, unknown>>;
-        };
-        try {
-          parsed = JSON.parse(rawJson) as typeof parsed;
-        } catch {
-          res.status(502).json({
-            error: `Could not parse search results from ${sourceCfg.name}. Please try again.`,
-          });
+        const searchKey = `search|${sourceCfg.id}|${category}|${langParam}|${genreParam}|${pageNum}|${queryText.toLowerCase()}`;
+        const now = Date.now();
+        const cachedSearch = catalogPageCache.get(searchKey);
+        if (cachedSearch && cachedSearch.expiresAt > now) {
+          setEdgeCache(res, 60, 180, 300);
+          res.json(cachedSearch.payload);
           return;
         }
 
-        const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
-        const items: CatalogItem[] = [];
-        const seenUrls = new Set<string>();
+        let inflightSearch = catalogPageInflight.get(searchKey);
+        if (!inflightSearch) {
+          inflightSearch = (async () => {
+            const searchParams = new URLSearchParams({
+              q: queryText,
+              per_page: '30',
+              page: String(pageNum),
+            });
+            if (category === 'movie' || category === 'series') {
+              searchParams.set('type', category);
+            } else if (
+              category === 'bollywood' ||
+              category === 'hollywood' ||
+              category === 'korean' ||
+              category === 'british' ||
+              category === 'japanese'
+            ) {
+              searchParams.set('industry', category);
+            }
+            if (langParam) searchParams.set('lang', langParam);
+            if (genreParam) searchParams.set('genre', genreParam);
 
-        for (const rec of rawItems) {
-          const watchPath =
-            (typeof rec.watch === 'string' && rec.watch) ||
-            (typeof rec.imdb === 'string' ? `/watch/${rec.imdb}` : '');
-          const pageUrl = resolveHttpUrl(watchPath, sourceCfg.baseUrl);
-          if (!pageUrl || seenUrls.has(pageUrl)) continue;
-          seenUrls.add(pageUrl);
+            const apiUrl = `${sourceCfg.baseUrl}/api/search.php?${searchParams.toString()}`;
+            const { response } = await fetchPublicWithSafeRedirects(apiUrl, {
+              Accept: 'application/json',
+              Referer: `${sourceCfg.baseUrl}/`,
+            });
+            const rawJson = await readTextUpTo(response, 1024 * 1024);
+            const trimmedJson = rawJson.trimStart();
+            if (!trimmedJson || trimmedJson.startsWith('<')) {
+              throw new Error(
+                `The ${sourceCfg.name} search endpoint returned an HTML page instead of results. Please try again in a moment.`,
+              );
+            }
+            let parsed: {
+              ok?: boolean;
+              pages?: number;
+              total?: number;
+              items?: Array<Record<string, unknown>>;
+            };
+            try {
+              parsed = JSON.parse(rawJson) as typeof parsed;
+            } catch {
+              throw new Error(`Could not parse search results from ${sourceCfg.name}. Please try again.`);
+            }
 
-          const rawTitle = typeof rec.title === 'string' && rec.title.trim() ? rec.title.trim() : 'Untitled';
-          const year = rec.year ? String(rec.year).trim() : undefined;
-          const runtime = typeof rec.runtime === 'string' ? rec.runtime.trim() : '';
-          const subtitle = [year, runtime].filter(Boolean).join(' · ') || sourceCfg.name;
-          const rawPoster =
-            (typeof rec.poster_sm === 'string' && rec.poster_sm) ||
-            (typeof rec.poster === 'string' && rec.poster) ||
-            (typeof rec.poster_url === 'string' && rec.poster_url) ||
-            undefined;
-          const langs = Array.isArray(rec.langs)
-            ? rec.langs.filter((l): l is string => typeof l === 'string').slice(0, 6)
-            : [];
+            const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
+            const items: CatalogItem[] = [];
+            const seenUrls = new Set<string>();
 
-          items.push({
-            id: `${sourceCfg.id}_${items.length + 1}`,
-            title: rawTitle,
-            subtitle,
-            year,
-            ageRating: typeof rec.age_rating === 'string' ? rec.age_rating.trim() : undefined,
-            languages: langs,
-            kind: pageUrl.includes('/series/') ? 'series' : 'movie',
-            posterUrl: resolveHttpUrl(rawPoster, sourceCfg.baseUrl) || undefined,
-            pageUrl,
-            source: sourceCfg.id,
+            for (const rec of rawItems) {
+              const watchPath =
+                (typeof rec.watch === 'string' && rec.watch) ||
+                (typeof rec.imdb === 'string' ? `/watch/${rec.imdb}` : '');
+              const pageUrl = resolveHttpUrl(watchPath, sourceCfg.baseUrl);
+              if (!pageUrl || seenUrls.has(pageUrl)) continue;
+              seenUrls.add(pageUrl);
+
+              const rawTitle = typeof rec.title === 'string' && rec.title.trim() ? rec.title.trim() : 'Untitled';
+              const year = rec.year ? String(rec.year).trim() : undefined;
+              const runtime = typeof rec.runtime === 'string' ? rec.runtime.trim() : '';
+              const subtitle = [year, runtime].filter(Boolean).join(' · ') || sourceCfg.name;
+              const rawPoster =
+                (typeof rec.poster_sm === 'string' && rec.poster_sm) ||
+                (typeof rec.poster === 'string' && rec.poster) ||
+                (typeof rec.poster_url === 'string' && rec.poster_url) ||
+                undefined;
+              const langs = Array.isArray(rec.langs)
+                ? rec.langs.filter((l): l is string => typeof l === 'string').slice(0, 6)
+                : [];
+
+              items.push({
+                id: `${sourceCfg.id}_${items.length + 1}`,
+                title: rawTitle,
+                subtitle,
+                year,
+                ageRating: typeof rec.age_rating === 'string' ? rec.age_rating.trim() : undefined,
+                languages: langs,
+                kind: pageUrl.includes('/series/') ? 'series' : 'movie',
+                posterUrl: resolveHttpUrl(rawPoster, sourceCfg.baseUrl) || undefined,
+                pageUrl,
+                source: sourceCfg.id,
+              });
+            }
+
+            if (category === 'latest') {
+              items.sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0));
+            }
+
+            const payload: Record<string, unknown> = {
+              source: sourceCfg.id,
+              sourceName: sourceCfg.name,
+              baseUrl: sourceCfg.baseUrl,
+              page: pageNum,
+              totalPages: Math.max(1, Number(parsed.pages) || 1),
+              countLabel: typeof parsed.total === 'number' ? `${items.length} of ${parsed.total}` : undefined,
+              query: queryText,
+              category,
+              tag: tagParam || undefined,
+              lang: langParam || undefined,
+              genre: genreParam || undefined,
+              items,
+            };
+            setBoundedCache(
+              catalogPageCache,
+              searchKey,
+              { expiresAt: Date.now() + CATALOG_SEARCH_TTL_MS, payload },
+              CATALOG_CACHE_MAX,
+            );
+            return payload;
+          })().finally(() => {
+            catalogPageInflight.delete(searchKey);
           });
+          catalogPageInflight.set(searchKey, inflightSearch);
         }
 
-        if (category === 'latest') {
-          items.sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0));
-        }
-
-        res.json({
-          source: sourceCfg.id,
-          sourceName: sourceCfg.name,
-          baseUrl: sourceCfg.baseUrl,
-          page: pageNum,
-          totalPages: Math.max(1, Number(parsed.pages) || 1),
-          countLabel: typeof parsed.total === 'number' ? `${items.length} of ${parsed.total}` : undefined,
-          query: queryText,
-          category,
-          tag: tagParam || undefined,
-          lang: langParam || undefined,
-          genre: genreParam || undefined,
-          items,
-        });
+        const payload = await inflightSearch;
+        setEdgeCache(res, 60, 180, 300);
+        res.json(payload);
         return;
       }
 
@@ -3071,65 +3397,76 @@ export function createApiApp(): express.Express {
         const now = Date.now();
         let pool = latestPoolCache.get(sourceCfg.id);
         if (!pool || pool.expiresAt <= now) {
-          const pageIndices = Array.from({ length: LATEST_PREFETCH_PAGES }, (_v, idx) => idx + 1);
-          const fetchedPages = await Promise.allSettled(
-            pageIndices.map(async (p) => {
-              const targetUrl =
-                p === 1
-                  ? `${sourceCfg.baseUrl}/?cat=latest`
-                  : `${sourceCfg.baseUrl}/?cat=latest&page=${p}`;
-              const { response, finalUrl } = await fetchPublicWithSafeRedirects(targetUrl, {
-                Accept: 'text/html,application/xhtml+xml,*/*;q=0.8',
-                Referer: `${sourceCfg.baseUrl}/`,
+          let inflightPool = latestPoolInflight.get(sourceCfg.id);
+          if (!inflightPool) {
+            inflightPool = (async () => {
+              const pageIndices = Array.from({ length: LATEST_PREFETCH_PAGES }, (_v, idx) => idx + 1);
+              const fetchedPages = await Promise.allSettled(
+                pageIndices.map(async (p) => {
+                  const targetUrl =
+                    p === 1
+                      ? `${sourceCfg.baseUrl}/?cat=latest`
+                      : `${sourceCfg.baseUrl}/?cat=latest&page=${p}`;
+                  const { response, finalUrl } = await fetchPublicWithSafeRedirects(targetUrl, {
+                    Accept: 'text/html,application/xhtml+xml,*/*;q=0.8',
+                    Referer: `${sourceCfg.baseUrl}/`,
+                  });
+                  const html = await readTextUpTo(response, MAX_HTML_BYTES);
+                  return parseCatalogHtml(html, finalUrl, sourceCfg, p);
+                }),
+              );
+
+              const merged: Array<{ item: CatalogItem; order: number; yearNum: number }> = [];
+              const seenUrls = new Set<string>();
+              let maxTotalPages = 1;
+              let orderCounter = 0;
+
+              for (const result of fetchedPages) {
+                if (result.status !== 'fulfilled') continue;
+                if (result.value.totalPages > maxTotalPages) {
+                  maxTotalPages = result.value.totalPages;
+                }
+                for (const item of result.value.items) {
+                  if (seenUrls.has(item.pageUrl)) continue;
+                  seenUrls.add(item.pageUrl);
+                  const yearNum = item.year ? Number.parseInt(item.year, 10) || 0 : 0;
+                  merged.push({ item, order: orderCounter++, yearNum });
+                }
+              }
+
+              if (merged.length === 0) {
+                throw new Error('Unable to load latest releases from this source.');
+              }
+
+              merged.sort((a, b) => {
+                if (b.yearNum !== a.yearNum) return b.yearNum - a.yearNum;
+                return a.order - b.order;
               });
-              const html = await readTextUpTo(response, MAX_HTML_BYTES);
-              return parseCatalogHtml(html, finalUrl, sourceCfg, p);
-            }),
-          );
 
-          const merged: Array<{ item: CatalogItem; order: number; yearNum: number }> = [];
-          const seenUrls = new Set<string>();
-          let maxTotalPages = 1;
-          let orderCounter = 0;
+              const sortedItems = merged.map((entry, idx) => ({
+                ...entry.item,
+                id: `${sourceCfg.id}_latest_${idx + 1}`,
+              }));
 
-          for (const result of fetchedPages) {
-            if (result.status !== 'fulfilled') continue;
-            if (result.value.totalPages > maxTotalPages) {
-              maxTotalPages = result.value.totalPages;
-            }
-            for (const item of result.value.items) {
-              if (seenUrls.has(item.pageUrl)) continue;
-              seenUrls.add(item.pageUrl);
-              const yearNum = item.year ? Number.parseInt(item.year, 10) || 0 : 0;
-              merged.push({ item, order: orderCounter++, yearNum });
-            }
+              const nextPool = {
+                expiresAt: Date.now() + LATEST_POOL_TTL_MS,
+                items: sortedItems,
+                totalPages: Math.max(maxTotalPages, Math.ceil(sortedItems.length / LATEST_PAGE_SIZE)),
+              };
+              latestPoolCache.set(sourceCfg.id, nextPool);
+              return nextPool;
+            })().finally(() => {
+              latestPoolInflight.delete(sourceCfg.id);
+            });
+            latestPoolInflight.set(sourceCfg.id, inflightPool);
           }
-
-          if (merged.length === 0) {
-            throw new Error('Unable to load latest releases from this source.');
-          }
-
-          merged.sort((a, b) => {
-            if (b.yearNum !== a.yearNum) return b.yearNum - a.yearNum;
-            return a.order - b.order;
-          });
-
-          const sortedItems = merged.map((entry, idx) => ({
-            ...entry.item,
-            id: `${sourceCfg.id}_latest_${idx + 1}`,
-          }));
-
-          pool = {
-            expiresAt: now + LATEST_POOL_TTL_MS,
-            items: sortedItems,
-            totalPages: Math.max(maxTotalPages, Math.ceil(sortedItems.length / LATEST_PAGE_SIZE)),
-          };
-          latestPoolCache.set(sourceCfg.id, pool);
+          pool = await inflightPool;
         }
 
         const startIdx = (pageNum - 1) * LATEST_PAGE_SIZE;
         if (startIdx < pool.items.length) {
           const slice = pool.items.slice(startIdx, startIdx + LATEST_PAGE_SIZE);
+          setEdgeCache(res, 60, 300, 600);
           res.json({
             source: sourceCfg.id,
             sourceName: sourceCfg.name,
@@ -3164,246 +3501,304 @@ export function createApiApp(): express.Express {
       }
 
       const qs = browseParams.toString();
-      const targetUrl = qs ? `${sourceCfg.baseUrl}/?${qs}` : `${sourceCfg.baseUrl}/`;
-      const { response, finalUrl } = await fetchPublicWithSafeRedirects(targetUrl, {
-        Accept: 'text/html,application/xhtml+xml,*/*;q=0.8',
-        Referer: `${sourceCfg.baseUrl}/`,
-      });
-      const html = await readTextUpTo(response, MAX_HTML_BYTES);
-      const { items, spotlight, totalPages, countLabel } = parseCatalogHtml(
-        html,
-        finalUrl,
-        sourceCfg,
-        pageNum,
-      );
-      if (category === 'latest') {
-        items.sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0));
+      const browseKey = `browse|${sourceCfg.id}|${category}|${qs}`;
+      const cachedBrowse = catalogPageCache.get(browseKey);
+      if (cachedBrowse && cachedBrowse.expiresAt > Date.now()) {
+        setEdgeCache(res, 60, 300, 600);
+        res.json(cachedBrowse.payload);
+        return;
       }
 
-      res.json({
-        source: sourceCfg.id,
-        sourceName: sourceCfg.name,
-        baseUrl: sourceCfg.baseUrl,
-        page: pageNum,
-        totalPages: Math.max(1, totalPages),
-        countLabel,
-        query: '',
-        category,
-        tag: tagParam || undefined,
-        lang: langParam || undefined,
-        genre: genreParam || undefined,
-        spotlight: !hasSubFilter && category === 'all' && pageNum === 1 ? spotlight : undefined,
-        items: items.slice(0, 48),
-      });
+      let inflightBrowse = catalogPageInflight.get(browseKey);
+      if (!inflightBrowse) {
+        inflightBrowse = (async () => {
+          const targetUrl = qs ? `${sourceCfg.baseUrl}/?${qs}` : `${sourceCfg.baseUrl}/`;
+          const { response, finalUrl } = await fetchPublicWithSafeRedirects(targetUrl, {
+            Accept: 'text/html,application/xhtml+xml,*/*;q=0.8',
+            Referer: `${sourceCfg.baseUrl}/`,
+          });
+          const html = await readTextUpTo(response, MAX_HTML_BYTES);
+          const { items, spotlight, totalPages, countLabel } = parseCatalogHtml(
+            html,
+            finalUrl,
+            sourceCfg,
+            pageNum,
+          );
+          if (category === 'latest') {
+            items.sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0));
+          }
+
+          const payload: Record<string, unknown> = {
+            source: sourceCfg.id,
+            sourceName: sourceCfg.name,
+            baseUrl: sourceCfg.baseUrl,
+            page: pageNum,
+            totalPages: Math.max(1, totalPages),
+            countLabel,
+            query: '',
+            category,
+            tag: tagParam || undefined,
+            lang: langParam || undefined,
+            genre: genreParam || undefined,
+            spotlight: !hasSubFilter && category === 'all' && pageNum === 1 ? spotlight : undefined,
+            items: items.slice(0, 48),
+          };
+          setBoundedCache(
+            catalogPageCache,
+            browseKey,
+            { expiresAt: Date.now() + CATALOG_BROWSE_TTL_MS, payload },
+            CATALOG_CACHE_MAX,
+          );
+          return payload;
+        })().finally(() => {
+          catalogPageInflight.delete(browseKey);
+        });
+        catalogPageInflight.set(browseKey, inflightBrowse);
+      }
+
+      const browsePayload = await inflightBrowse;
+      setEdgeCache(res, 60, 300, 600);
+      res.json(browsePayload);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unable to load catalog.';
+      res.setHeader('Cache-Control', 'no-store');
       res.status(502).json({ error: message });
     }
   });
 
   app.post('/api/inspect', async (req, res) => {
     try {
-      const rawUrl = typeof req.body?.url === 'string' ? req.body.url : '';
-      const { response, finalUrl } = await fetchPublicWithSafeRedirects(rawUrl, {
-        Accept: 'text/html,application/xhtml+xml,video/*,image/*,application/vnd.apple.mpegurl;q=0.9,*/*;q=0.8',
-      });
-
-      const contentType = (response.headers.get('content-type') || '').toLowerCase();
-      const parsedFinal = new URL(finalUrl);
-      const host = parsedFinal.hostname;
-      const pageOrigin = parsedFinal.origin;
-      const filename = decodeURIComponent(parsedFinal.pathname.split('/').pop() || host);
-
-      const directVideoFmt = inferVideoFormat(finalUrl, contentType);
-      if (directVideoFmt || contentType.startsWith('video/') || contentType.includes('mpegurl')) {
-        await response.body?.cancel();
-        const video: ExtractedVideo = {
-          id: 'vid_1',
-          url: finalUrl,
-          proxyUrl: buildProxyUrl(finalUrl, pageOrigin, {
-            isHls: directVideoFmt === 'hls',
-          }),
-          title: filename || host,
-          format: directVideoFmt || 'stream',
-          mimeType: contentType.split(';')[0] || undefined,
-          sourceKind: 'direct',
-          host,
-        };
-        res.json({
-          sourceUrl: rawUrl,
-          finalUrl,
-          pageTitle: filename || host,
-          siteName: host.replace(/^www\./, ''),
-          description: `Direct ${video.format.toUpperCase()} stream loaded cleanly without external scripts or ads.`,
-          videos: [video],
-          images: [],
-          embedCandidates: [],
-          blockedAdsCount: 0,
-          inspectedAt: Date.now(),
-        });
+      const rawUrl = typeof req.body?.url === 'string' ? req.body.url.trim() : '';
+      if (!rawUrl) {
+        res.status(400).json({ error: 'Missing url.' });
         return;
       }
 
-      const mayBeDisguisedHls =
-        contentType.startsWith('image/') ||
-        contentType.includes('text/css') ||
-        contentType.includes('text/plain') ||
-        contentType.includes('octet-stream');
-
-      let preReadHtml = '';
-      if (mayBeDisguisedHls && response.body) {
-        const peeked = await readTextUpTo(response, 4096);
-        if (peeked.trimStart().startsWith('#EXTM3U')) {
-          const video: ExtractedVideo = {
-            id: 'vid_1',
-            url: finalUrl,
-            proxyUrl: buildProxyUrl(finalUrl, pageOrigin, { isHls: true }),
-            title: filename || host,
-            format: 'hls',
-            mimeType: 'application/vnd.apple.mpegurl',
-            sourceKind: 'direct',
-            host,
-          };
-          res.json({
-            sourceUrl: rawUrl,
-            finalUrl,
-            pageTitle: filename || host,
-            siteName: host.replace(/^www\./, ''),
-            description: 'Direct HLS playlist stream loaded cleanly without external scripts or ads.',
-            videos: [video],
-            images: [],
-            embedCandidates: [],
-            blockedAdsCount: 0,
-            inspectedAt: Date.now(),
-          });
-          return;
-        }
-        if (contentType.startsWith('image/')) {
-          const img: ExtractedImage = {
-            id: 'img_1',
-            url: finalUrl,
-            proxyUrl: buildProxyUrl(finalUrl, pageOrigin),
-            alt: filename || host,
-            sourceKind: 'gallery',
-            host,
-          };
-          res.json({
-            sourceUrl: rawUrl,
-            finalUrl,
-            pageTitle: filename || host,
-            siteName: host.replace(/^www\./, ''),
-            description: 'Direct image asset fetched cleanly.',
-            videos: [],
-            images: [img],
-            embedCandidates: [],
-            blockedAdsCount: 0,
-            inspectedAt: Date.now(),
-          });
-          return;
-        }
-        preReadHtml = peeked;
+      const cacheKey = rawUrl;
+      const cached = inspectCache.get(cacheKey);
+      if (cached && cached.expiresAt > Date.now()) {
+        res.json({ ...cached.payload, inspectedAt: Date.now() });
+        return;
       }
 
-      const html = preReadHtml + (await readTextUpTo(response, MAX_HTML_BYTES));
-      const extracted = extractMediaFromHtml(html, finalUrl);
+      let inflight = inspectInflight.get(cacheKey);
+      if (!inflight) {
+        inflight = (async (): Promise<Record<string, unknown>> => {
+          const { response, finalUrl } = await fetchPublicWithSafeRedirects(rawUrl, {
+            Accept: 'text/html,application/xhtml+xml,video/*,image/*,application/vnd.apple.mpegurl;q=0.9,*/*;q=0.8',
+          });
 
-      const seenVideos = new Set(extracted.videos.map((v) => v.url));
-      const seenImages = new Set(extracted.images.map((i) => i.url));
-      const visitedEmbeds = new Set<string>([finalUrl]);
+          const contentType = (response.headers.get('content-type') || '').toLowerCase();
+          const parsedFinal = new URL(finalUrl);
+          const host = parsedFinal.hostname;
+          const pageOrigin = parsedFinal.origin;
+          const filename = decodeURIComponent(parsedFinal.pathname.split('/').pop() || host);
 
-      const inspectEmbedBatch = async (targets: string[]): Promise<string[]> => {
-        const nextHopCandidates: string[] = [];
-        const subResults = await Promise.allSettled(
-          targets.map(async (embedUrl) => {
-            visitedEmbeds.add(embedUrl);
-            const subOrigin = new URL(embedUrl).origin;
-            const subRes = await fetchPublicWithSafeRedirects(embedUrl, {
-              Accept: 'text/html,video/*,application/vnd.apple.mpegurl,*/*;q=0.8',
-              Referer: finalUrl,
-              Origin: pageOrigin,
-            });
-            const subType = (subRes.response.headers.get('content-type') || '').toLowerCase();
-            if (inferVideoFormat(subRes.finalUrl, subType)) {
-              await subRes.response.body?.cancel();
+          const directVideoFmt = inferVideoFormat(finalUrl, contentType);
+          if (directVideoFmt || contentType.startsWith('video/') || contentType.includes('mpegurl')) {
+            await response.body?.cancel();
+            const video: ExtractedVideo = {
+              id: 'vid_1',
+              url: finalUrl,
+              proxyUrl: buildProxyUrl(finalUrl, pageOrigin, {
+                isHls: directVideoFmt === 'hls',
+              }),
+              title: filename || host,
+              format: directVideoFmt || 'stream',
+              mimeType: contentType.split(';')[0] || undefined,
+              sourceKind: 'direct',
+              host,
+            };
+            return {
+              sourceUrl: rawUrl,
+              finalUrl,
+              pageTitle: filename || host,
+              siteName: host.replace(/^www\./, ''),
+              description: `Direct ${video.format.toUpperCase()} stream loaded cleanly without external scripts or ads.`,
+              videos: [video],
+              images: [],
+              embedCandidates: [],
+              blockedAdsCount: 0,
+              inspectedAt: Date.now(),
+            };
+          }
+
+          const mayBeDisguisedHls =
+            contentType.startsWith('image/') ||
+            contentType.includes('text/css') ||
+            contentType.includes('text/plain') ||
+            contentType.includes('octet-stream');
+
+          let preReadHtml = '';
+          if (mayBeDisguisedHls && response.body) {
+            const peeked = await readTextUpTo(response, 4096);
+            if (peeked.trimStart().startsWith('#EXTM3U')) {
+              const video: ExtractedVideo = {
+                id: 'vid_1',
+                url: finalUrl,
+                proxyUrl: buildProxyUrl(finalUrl, pageOrigin, { isHls: true }),
+                title: filename || host,
+                format: 'hls',
+                mimeType: 'application/vnd.apple.mpegurl',
+                sourceKind: 'direct',
+                host,
+              };
               return {
-                pageTitle: extracted.pageTitle,
-                siteName: extracted.siteName,
-                description: '',
-                videos: [
-                  {
-                    id: 'sub_direct',
-                    url: subRes.finalUrl,
-                    proxyUrl: buildProxyUrl(subRes.finalUrl, subOrigin, {
-                      isHls: inferVideoFormat(subRes.finalUrl, subType) === 'hls',
-                    }),
-                    title: `${extracted.pageTitle} (Extracted Player Stream)`,
-                    format: inferVideoFormat(subRes.finalUrl, subType) || 'stream',
-                    mimeType: subType.split(';')[0] || undefined,
-                    sourceKind: 'embed-extracted' as const,
-                    host: new URL(subRes.finalUrl).hostname,
-                  },
-                ],
-                images: [] as ExtractedImage[],
-                embedCandidates: [] as string[],
+                sourceUrl: rawUrl,
+                finalUrl,
+                pageTitle: filename || host,
+                siteName: host.replace(/^www\./, ''),
+                description: 'Direct HLS playlist stream loaded cleanly without external scripts or ads.',
+                videos: [video],
+                images: [],
+                embedCandidates: [],
                 blockedAdsCount: 0,
+                inspectedAt: Date.now(),
               };
             }
-            const subHtml = await readTextUpTo(subRes.response, 1024 * 1024);
-            return extractMediaFromHtml(subHtml, subRes.finalUrl, 'embed-extracted');
-          }),
-        );
+            if (contentType.startsWith('image/')) {
+              const img: ExtractedImage = {
+                id: 'img_1',
+                url: finalUrl,
+                proxyUrl: buildProxyUrl(finalUrl, pageOrigin),
+                alt: filename || host,
+                sourceKind: 'gallery',
+                host,
+              };
+              return {
+                sourceUrl: rawUrl,
+                finalUrl,
+                pageTitle: filename || host,
+                siteName: host.replace(/^www\./, ''),
+                description: 'Direct image asset fetched cleanly.',
+                videos: [],
+                images: [img],
+                embedCandidates: [],
+                blockedAdsCount: 0,
+                inspectedAt: Date.now(),
+              };
+            }
+            preReadHtml = peeked;
+          }
 
-        for (const result of subResults) {
-          if (result.status !== 'fulfilled') continue;
-          extracted.blockedAdsCount += result.value.blockedAdsCount;
-          for (const vid of result.value.videos) {
-            if (!seenVideos.has(vid.url)) {
-              seenVideos.add(vid.url);
-              extracted.videos.push({
-                ...vid,
-                id: `vid_${extracted.videos.length + 1}`,
-                title: vid.title === vid.host ? extracted.pageTitle : vid.title,
-              });
-            }
-          }
-          for (const img of result.value.images) {
-            if (!seenImages.has(img.url) && extracted.images.length < 80) {
-              seenImages.add(img.url);
-              extracted.images.push({
-                ...img,
-                id: `img_${extracted.images.length + 1}`,
-              });
-            }
-          }
-          for (const nested of result.value.embedCandidates) {
-            if (!visitedEmbeds.has(nested) && !nextHopCandidates.includes(nested)) {
-              nextHopCandidates.push(nested);
-            }
-          }
-        }
-        return nextHopCandidates;
-      };
+          const html = preReadHtml + (await readTextUpTo(response, MAX_HTML_BYTES));
+          const extracted = extractMediaFromHtml(html, finalUrl);
 
-      if (extracted.embedCandidates.length > 0 && extracted.videos.length < 4) {
-        const hop2Targets = await inspectEmbedBatch(extracted.embedCandidates.slice(0, 4));
-        if (extracted.videos.length === 0 && hop2Targets.length > 0) {
-          const hop3Targets = await inspectEmbedBatch(hop2Targets.slice(0, 4));
-          if (extracted.videos.length === 0 && hop3Targets.length > 0) {
-            await inspectEmbedBatch(hop3Targets.slice(0, 3));
+          const seenVideos = new Set(extracted.videos.map((v) => v.url));
+          const seenImages = new Set(extracted.images.map((i) => i.url));
+          const visitedEmbeds = new Set<string>([finalUrl]);
+
+          const inspectEmbedBatch = async (targets: string[]): Promise<string[]> => {
+            const nextHopCandidates: string[] = [];
+            const subResults = await Promise.allSettled(
+              targets.map(async (embedUrl) => {
+                visitedEmbeds.add(embedUrl);
+                const subOrigin = new URL(embedUrl).origin;
+                const subRes = await fetchPublicWithSafeRedirects(embedUrl, {
+                  Accept: 'text/html,video/*,application/vnd.apple.mpegurl,*/*;q=0.8',
+                  Referer: finalUrl,
+                  Origin: pageOrigin,
+                });
+                const subType = (subRes.response.headers.get('content-type') || '').toLowerCase();
+                if (inferVideoFormat(subRes.finalUrl, subType)) {
+                  await subRes.response.body?.cancel();
+                  return {
+                    pageTitle: extracted.pageTitle,
+                    siteName: extracted.siteName,
+                    description: '',
+                    videos: [
+                      {
+                        id: 'sub_direct',
+                        url: subRes.finalUrl,
+                        proxyUrl: buildProxyUrl(subRes.finalUrl, subOrigin, {
+                          isHls: inferVideoFormat(subRes.finalUrl, subType) === 'hls',
+                        }),
+                        title: `${extracted.pageTitle} (Extracted Player Stream)`,
+                        format: inferVideoFormat(subRes.finalUrl, subType) || 'stream',
+                        mimeType: subType.split(';')[0] || undefined,
+                        sourceKind: 'embed-extracted' as const,
+                        host: new URL(subRes.finalUrl).hostname,
+                      },
+                    ],
+                    images: [] as ExtractedImage[],
+                    embedCandidates: [] as string[],
+                    blockedAdsCount: 0,
+                  };
+                }
+                const subHtml = await readTextUpTo(subRes.response, 1024 * 1024);
+                return extractMediaFromHtml(subHtml, subRes.finalUrl, 'embed-extracted');
+              }),
+            );
+
+            for (const result of subResults) {
+              if (result.status !== 'fulfilled') continue;
+              extracted.blockedAdsCount += result.value.blockedAdsCount;
+              for (const vid of result.value.videos) {
+                if (!seenVideos.has(vid.url)) {
+                  seenVideos.add(vid.url);
+                  extracted.videos.push({
+                    ...vid,
+                    id: `vid_${extracted.videos.length + 1}`,
+                    title: vid.title === vid.host ? extracted.pageTitle : vid.title,
+                  });
+                }
+              }
+              for (const img of result.value.images) {
+                if (!seenImages.has(img.url) && extracted.images.length < 80) {
+                  seenImages.add(img.url);
+                  extracted.images.push({
+                    ...img,
+                    id: `img_${extracted.images.length + 1}`,
+                  });
+                }
+              }
+              for (const nested of result.value.embedCandidates) {
+                if (!visitedEmbeds.has(nested) && !nextHopCandidates.includes(nested)) {
+                  nextHopCandidates.push(nested);
+                }
+              }
+            }
+            return nextHopCandidates;
+          };
+
+          if (extracted.embedCandidates.length > 0 && extracted.videos.length < 4) {
+            const hop2Targets = await inspectEmbedBatch(extracted.embedCandidates.slice(0, 4));
+            if (extracted.videos.length === 0 && hop2Targets.length > 0) {
+              const hop3Targets = await inspectEmbedBatch(hop2Targets.slice(0, 4));
+              if (extracted.videos.length === 0 && hop3Targets.length > 0) {
+                await inspectEmbedBatch(hop3Targets.slice(0, 3));
+              }
+            }
           }
-        }
+
+          // Probe video streams in parallel so working 200 streams come first and 502 mirrors are dropped
+          extracted.videos = await prioritizeLiveVideos(extracted.videos, pageOrigin);
+          extracted.videos = extracted.videos.map((v, idx) => ({ ...v, id: `vid_${idx + 1}` }));
+
+          const payload: Record<string, unknown> = {
+            sourceUrl: rawUrl,
+            finalUrl,
+            ...extracted,
+            inspectedAt: Date.now(),
+          };
+          // Cache only successful extractions containing media so empty transient failures retry cleanly
+          if (extracted.videos.length > 0 || extracted.images.length > 0) {
+            setBoundedCache(
+              inspectCache,
+              cacheKey,
+              { expiresAt: Date.now() + INSPECT_CACHE_TTL_MS, payload },
+              INSPECT_CACHE_MAX,
+            );
+          }
+          return payload;
+        })().finally(() => {
+          inspectInflight.delete(cacheKey);
+        });
+        inspectInflight.set(cacheKey, inflight);
       }
 
-      // Probe video streams in parallel so working 200 streams come first and 502 mirrors are dropped
-      extracted.videos = await prioritizeLiveVideos(extracted.videos, pageOrigin);
-      extracted.videos = extracted.videos.map((v, idx) => ({ ...v, id: `vid_${idx + 1}` }));
-
-      res.json({
-        sourceUrl: rawUrl,
-        finalUrl,
-        ...extracted,
-        inspectedAt: Date.now(),
-      });
+      const payload = await inflight;
+      res.json({ ...payload, inspectedAt: Date.now() });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to inspect URL.';
       res.status(400).json({ error: message });
@@ -3469,7 +3864,12 @@ export function createApiApp(): express.Express {
           );
           res.status(200);
           res.setHeader('Content-Type', 'application/vnd.apple.mpegurl; charset=utf-8');
-          res.setHeader('Cache-Control', 'no-store');
+          // Cache completed VOD playlists briefly on Edge CDN; keep live/incomplete playlists fresh
+          if (text.includes('#EXT-X-ENDLIST')) {
+            setEdgeCache(res, 60, 120, 30);
+          } else {
+            res.setHeader('Cache-Control', 'no-store');
+          }
           res.send(rewritten);
           return;
         }
@@ -3501,6 +3901,14 @@ export function createApiApp(): express.Express {
         const reader = response.body.getReader();
         const headerChunks: Uint8Array[] = [];
         let bufferedBytes = 0;
+        let tsOffset = -1;
+        let detectedContentType: string | null = null;
+
+        const isDeclaredVideo =
+          !isActiveDocMime &&
+          (contentType.includes('video/mp2t') ||
+            contentType.includes('video/mp4') ||
+            contentType.includes('video/webm'));
 
         while (bufferedBytes < 512) {
           const { done, value } = await reader.read();
@@ -3508,60 +3916,94 @@ export function createApiApp(): express.Express {
           if (value && value.byteLength > 0) {
             headerChunks.push(value);
             bufferedBytes += value.byteLength;
-          }
-        }
-
-        let headBuf = Buffer.concat(headerChunks);
-        let tsOffset = -1;
-        let detectedContentType: string | null = null;
-
-        // Check MPEG-TS sync cadence (0x47 at i and i+188) or fake PNG header before TS bytes
-        if (headBuf.length > 0 && headBuf[0] === 0x47 && (headBuf.length < 189 || headBuf[188] === 0x47)) {
-          tsOffset = 0;
-          detectedContentType = 'video/mp2t';
-        } else if (headBuf.length > 196) {
-          const iendMarker = Buffer.from([0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82]);
-          const iendPos = headBuf.subarray(0, 512).indexOf(iendMarker);
-          if (iendPos !== -1) {
-            const afterIend = iendPos + iendMarker.length;
-            if (headBuf[afterIend] === 0x47) {
-              tsOffset = afterIend;
-              detectedContentType = 'video/mp2t';
-            }
-          }
-          if (tsOffset === -1) {
-            const limit = Math.min(512, headBuf.length - 189);
-            for (let i = 1; i < limit; i++) {
-              if (headBuf[i] === 0x47 && headBuf[i + 188] === 0x47) {
-                tsOffset = i;
+            // Fast path: when upstream declares a standard video MIME and first chunk matches, avoid extra buffering/scanning
+            if (isDeclaredVideo && headerChunks.length === 1) {
+              const first = value;
+              if (contentType.includes('mp2t') && first[0] === 0x47) {
+                tsOffset = 0;
                 detectedContentType = 'video/mp2t';
+                break;
+              }
+              if (contentType.includes('mp4') && first.byteLength >= 8) {
+                const box = Buffer.from(first.buffer, first.byteOffset + 4, 4).toString('ascii');
+                if (box === 'ftyp' || box === 'moof' || box === 'styp' || box === 'sidx') {
+                  detectedContentType = 'video/mp4';
+                  break;
+                }
+              }
+              if (
+                contentType.includes('webm') &&
+                first.byteLength >= 4 &&
+                first[0] === 0x1a &&
+                first[1] === 0x45 &&
+                first[2] === 0xdf &&
+                first[3] === 0xa3
+              ) {
+                detectedContentType = 'video/webm';
                 break;
               }
             }
           }
         }
 
-        // Check fMP4 (ftyp/moof/styp/sidx), WebM EBML, or WebVTT if not MPEG-TS
-        if (!detectedContentType && headBuf.length >= 8) {
-          const box = headBuf.subarray(4, 8).toString('ascii');
-          if (box === 'ftyp' || box === 'moof' || box === 'styp' || box === 'sidx') {
-            detectedContentType = 'video/mp4';
-          } else if (
-            headBuf[0] === 0x1a &&
-            headBuf[1] === 0x45 &&
-            headBuf[2] === 0xdf &&
-            headBuf[3] === 0xa3
-          ) {
-            detectedContentType = 'video/webm';
-          } else if (
-            headBuf
-              .subarray(0, 64)
-              .toString('utf8')
-              .replace(/^\uFEFF/, '')
-              .trimStart()
-              .startsWith('WEBVTT')
-          ) {
-            detectedContentType = 'text/vtt; charset=utf-8';
+        let headBuf =
+          headerChunks.length === 1
+            ? Buffer.from(
+                headerChunks[0].buffer,
+                headerChunks[0].byteOffset,
+                headerChunks[0].byteLength,
+              )
+            : Buffer.concat(headerChunks);
+
+        if (!detectedContentType) {
+          // Check MPEG-TS sync cadence (0x47 at i and i+188) or fake PNG header before TS bytes
+          if (headBuf.length > 0 && headBuf[0] === 0x47 && (headBuf.length < 189 || headBuf[188] === 0x47)) {
+            tsOffset = 0;
+            detectedContentType = 'video/mp2t';
+          } else if (headBuf.length > 196) {
+            const iendMarker = Buffer.from([0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82]);
+            const iendPos = headBuf.subarray(0, 512).indexOf(iendMarker);
+            if (iendPos !== -1) {
+              const afterIend = iendPos + iendMarker.length;
+              if (headBuf[afterIend] === 0x47) {
+                tsOffset = afterIend;
+                detectedContentType = 'video/mp2t';
+              }
+            }
+            if (tsOffset === -1) {
+              const limit = Math.min(512, headBuf.length - 189);
+              for (let i = 1; i < limit; i++) {
+                if (headBuf[i] === 0x47 && headBuf[i + 188] === 0x47) {
+                  tsOffset = i;
+                  detectedContentType = 'video/mp2t';
+                  break;
+                }
+              }
+            }
+          }
+
+          // Check fMP4 (ftyp/moof/styp/sidx), WebM EBML, or WebVTT if not MPEG-TS
+          if (!detectedContentType && headBuf.length >= 8) {
+            const box = headBuf.subarray(4, 8).toString('ascii');
+            if (box === 'ftyp' || box === 'moof' || box === 'styp' || box === 'sidx') {
+              detectedContentType = 'video/mp4';
+            } else if (
+              headBuf[0] === 0x1a &&
+              headBuf[1] === 0x45 &&
+              headBuf[2] === 0xdf &&
+              headBuf[3] === 0xa3
+            ) {
+              detectedContentType = 'video/webm';
+            } else if (
+              headBuf
+                .subarray(0, 64)
+                .toString('utf8')
+                .replace(/^\uFEFF/, '')
+                .trimStart()
+                .startsWith('WEBVTT')
+            ) {
+              detectedContentType = 'text/vtt; charset=utf-8';
+            }
           }
         }
 
@@ -3573,25 +4015,32 @@ export function createApiApp(): express.Express {
         }
 
         res.status(response.status);
+        const resolvedSegType =
+          tsOffset > 0
+            ? 'video/mp2t'
+            : detectedContentType || response.headers.get('content-type') || 'application/octet-stream';
+        res.setHeader('Content-Type', resolvedSegType);
         if (tsOffset > 0) {
-          res.setHeader('Content-Type', 'video/mp2t');
           const origLen = Number(response.headers.get('content-length'));
           if (Number.isFinite(origLen) && origLen > tsOffset) {
             res.setHeader('Content-Length', String(origLen - tsOffset));
           }
           headBuf = headBuf.subarray(tsOffset);
         } else {
-          res.setHeader(
-            'Content-Type',
-            detectedContentType || response.headers.get('content-type') || 'application/octet-stream',
-          );
           const origLen = response.headers.get('content-length');
           if (origLen) res.setHeader('Content-Length', origLen);
         }
-        const cacheHdr = response.headers.get('cache-control');
-        if (cacheHdr) res.setHeader('Cache-Control', cacheHdr);
+        applyMediaCacheControl(
+          res,
+          response.headers.get('cache-control'),
+          response.status,
+          Boolean(req.headers.range),
+          resolvedSegType.toLowerCase(),
+          true,
+        );
 
         let closed = false;
+        const isClosed = () => closed;
         res.on('close', () => {
           if (!res.writableEnded) {
             closed = true;
@@ -3599,17 +4048,18 @@ export function createApiApp(): express.Express {
           }
         });
 
-        if (headBuf.length > 0 && !closed) {
-          res.flushHeaders?.();
-          res.write(headBuf);
-        }
-
         try {
+          if (headBuf.length > 0 && !closed) {
+            res.flushHeaders?.();
+            const cont = await writeWithBackpressure(res, headBuf, isClosed);
+            if (!cont) return;
+          }
           while (!closed) {
             const { done, value } = await reader.read();
             if (done) break;
             if (value && value.byteLength > 0) {
-              res.write(value);
+              const cont = await writeWithBackpressure(res, value, isClosed);
+              if (!cont) break;
             }
           }
         } catch {
@@ -3630,7 +4080,9 @@ export function createApiApp(): express.Express {
       if (mayDisguiseManifest) {
         const reader = response.body.getReader();
         const first = await reader.read();
-        const firstChunk = first.value ? Buffer.from(first.value) : Buffer.alloc(0);
+        const firstChunk = first.value
+          ? Buffer.from(first.value.buffer, first.value.byteOffset, first.value.byteLength)
+          : Buffer.alloc(0);
 
         if (firstChunk.subarray(0, 64).toString('utf8').trimStart().startsWith('#EXTM3U')) {
           const chunks: Uint8Array[] = [firstChunk];
@@ -3657,20 +4109,34 @@ export function createApiApp(): express.Express {
           );
           res.status(200);
           res.setHeader('Content-Type', 'application/vnd.apple.mpegurl; charset=utf-8');
-          res.setHeader('Cache-Control', 'no-store');
+          if (manifestText.includes('#EXT-X-ENDLIST')) {
+            setEdgeCache(res, 60, 120, 30);
+          } else {
+            res.setHeader('Cache-Control', 'no-store');
+          }
           res.send(rewritten);
           return;
         }
 
+        const resolvedType = response.headers.get('content-type') || 'application/octet-stream';
         res.status(response.status);
-        res.setHeader('Content-Type', response.headers.get('content-type') || 'application/octet-stream');
-        const passthroughHeaders = ['content-length', 'content-range', 'accept-ranges', 'cache-control'];
+        res.setHeader('Content-Type', resolvedType);
+        const passthroughHeaders = ['content-length', 'content-range', 'accept-ranges'];
         for (const h of passthroughHeaders) {
           const val = response.headers.get(h);
           if (val) res.setHeader(h, val);
         }
+        applyMediaCacheControl(
+          res,
+          response.headers.get('cache-control'),
+          response.status,
+          Boolean(req.headers.range),
+          resolvedType.toLowerCase(),
+          false,
+        );
 
         let closed = false;
+        const isClosed = () => closed;
         res.on('close', () => {
           if (!res.writableEnded) {
             closed = true;
@@ -3678,15 +4144,17 @@ export function createApiApp(): express.Express {
           }
         });
 
-        if (firstChunk.length > 0 && !closed) {
-          res.write(firstChunk);
-        }
         try {
+          if (firstChunk.length > 0 && !closed) {
+            const cont = await writeWithBackpressure(res, firstChunk, isClosed);
+            if (!cont) return;
+          }
           while (!closed && !first.done) {
             const { done, value } = await reader.read();
             if (done) break;
             if (value && value.byteLength > 0) {
-              res.write(value);
+              const cont = await writeWithBackpressure(res, value, isClosed);
+              if (!cont) break;
             }
           }
         } catch {
@@ -3697,14 +4165,23 @@ export function createApiApp(): express.Express {
         return;
       }
 
+      const resolvedType = response.headers.get('content-type') || 'application/octet-stream';
       res.status(response.status);
-      res.setHeader('Content-Type', response.headers.get('content-type') || 'application/octet-stream');
+      res.setHeader('Content-Type', resolvedType);
 
-      const passthroughHeaders = ['content-length', 'content-range', 'accept-ranges', 'cache-control'];
+      const passthroughHeaders = ['content-length', 'content-range', 'accept-ranges'];
       for (const h of passthroughHeaders) {
         const val = response.headers.get(h);
         if (val) res.setHeader(h, val);
       }
+      applyMediaCacheControl(
+        res,
+        response.headers.get('cache-control'),
+        response.status,
+        Boolean(req.headers.range),
+        resolvedType.toLowerCase(),
+        false,
+      );
 
       const nodeStream = Readable.fromWeb(response.body as unknown as import('node:stream/web').ReadableStream);
       nodeStream.on('error', () => {
@@ -3864,51 +4341,106 @@ export function createApiApp(): express.Express {
 
   // Settled final scores for specific 365scores game IDs (for automatic prediction grading & "The Psychic")
   app.get('/api/rust-match-scores', async (req, res) => {
-    const rawIds = String(req.query.ids || '')
-      .split(',')
-      .map((s) => s.trim())
-      .filter((s) => /^\d{4,12}$/.test(s))
+    const rawIds = Array.from(
+      new Set(
+        String(req.query.ids || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter((s) => /^\d{4,12}$/.test(s)),
+      ),
+    )
+      .sort()
       .slice(0, 10);
 
     if (rawIds.length === 0) {
+      setEdgeCache(res, 60, 300, 600);
       res.json({ results: {} });
       return;
     }
 
-    const settled: Record<string, { status: 'live' | 'upcoming' | 'finished'; homeScore: number; awayScore: number }> = {};
-    await Promise.allSettled(
-      rawIds.map(async (gid) => {
-        try {
-          const url = `https://webws.365scores.com/web/game/?appTypeId=5&langId=1&gameId=${encodeURIComponent(gid)}`;
-          const { response } = await fetchPublicWithSafeRedirects(url, {
-            Accept: 'application/json',
-          });
-          const text = await readTextUpTo(response, 1024 * 1024);
-          const json = JSON.parse(text) as {
-            game?: {
-              statusGroup?: number;
-              homeCompetitor?: { score?: number };
-              awayCompetitor?: { score?: number };
-            };
-          };
-          const g = json.game;
-          if (!g) return;
-          const sg = Number(g.statusGroup);
-          const h = g.homeCompetitor?.score;
-          const a = g.awayCompetitor?.score;
-          if (typeof h === 'number' && h >= 0 && typeof a === 'number' && a >= 0) {
-            settled[gid] = {
-              status: sg === 3 ? 'live' : sg === 4 ? 'finished' : 'upcoming',
-              homeScore: h,
-              awayScore: a,
-            };
-          }
-        } catch {
-          // Ignore individual game lookup failure
-        }
-      }),
-    );
+    const now = Date.now();
+    const settled: Record<string, RustGameScoreResult> = {};
+    const pendingIds: string[] = [];
 
+    for (const gid of rawIds) {
+      const cached = rustGameScoreCache.get(gid);
+      if (cached && cached.expiresAt > now) {
+        settled[gid] = cached.result;
+      } else {
+        pendingIds.push(gid);
+      }
+    }
+
+    const fetchSingleGameScore = async (gid: string): Promise<RustGameScoreResult | null> => {
+      let inflight = rustGameScoreInflight.get(gid);
+      if (!inflight) {
+        inflight = (async () => {
+          try {
+            const url = `https://webws.365scores.com/web/game/?appTypeId=5&langId=1&gameId=${encodeURIComponent(gid)}`;
+            const { response } = await fetchPublicWithSafeRedirects(url, {
+              Accept: 'application/json',
+            });
+            const text = await readTextUpTo(response, 1024 * 1024);
+            const json = JSON.parse(text) as {
+              game?: {
+                statusGroup?: number;
+                homeCompetitor?: { score?: number };
+                awayCompetitor?: { score?: number };
+              };
+            };
+            const g = json.game;
+            if (!g) return null;
+            const sg = Number(g.statusGroup);
+            const h = g.homeCompetitor?.score;
+            const a = g.awayCompetitor?.score;
+            if (typeof h === 'number' && h >= 0 && typeof a === 'number' && a >= 0) {
+              const status: RustGameScoreResult['status'] =
+                sg === 3 ? 'live' : sg === 4 ? 'finished' : 'upcoming';
+              const result: RustGameScoreResult = { status, homeScore: h, awayScore: a };
+              const ttlMs =
+                status === 'finished'
+                  ? 24 * 60 * 60 * 1000
+                  : status === 'upcoming'
+                    ? 5 * 60 * 1000
+                    : 60 * 1000;
+              setBoundedCache(
+                rustGameScoreCache,
+                gid,
+                { expiresAt: Date.now() + ttlMs, result },
+                RUST_SCORE_MAX_CACHE,
+              );
+              return result;
+            }
+            return null;
+          } catch {
+            return null;
+          }
+        })().finally(() => {
+          rustGameScoreInflight.delete(gid);
+        });
+        rustGameScoreInflight.set(gid, inflight);
+      }
+      return inflight;
+    };
+
+    // Cap upstream concurrency to 5 at a time to avoid bursty fan-out
+    for (let i = 0; i < pendingIds.length; i += 5) {
+      const batch = pendingIds.slice(i, i + 5);
+      const batchResults = await Promise.all(
+        batch.map(async (gid) => ({ gid, result: await fetchSingleGameScore(gid) })),
+      );
+      for (const entry of batchResults) {
+        if (entry.result) settled[entry.gid] = entry.result;
+      }
+    }
+
+    const allFinished =
+      rawIds.length > 0 && rawIds.every((gid) => settled[gid]?.status === 'finished');
+    if (allFinished) {
+      setEdgeCache(res, 300, 3600, 86400);
+    } else {
+      setEdgeCache(res, 30, 60, 120);
+    }
     res.json({ results: settled });
   });
 

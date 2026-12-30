@@ -120,11 +120,11 @@ async function fetchLatestReleaseDirectFallback(): Promise<RawUpdateApiResponse 
 
 export async function checkForAppUpdate(): Promise<AppUpdateInfo | null> {
   const currentVersion = await getCurrentAppVersion();
-  const apiPayload = await fetchLatestReleaseFromApi();
+  const directPayload = await fetchLatestReleaseDirectFallback();
   const payload =
-    apiPayload?.available && apiPayload.tagName
-      ? apiPayload
-      : await fetchLatestReleaseDirectFallback();
+    directPayload?.available && directPayload.tagName
+      ? directPayload
+      : await fetchLatestReleaseFromApi();
 
   if (!payload?.available || !payload.tagName) {
     return null;

@@ -11,6 +11,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CatalogItem, CatalogResponse, CatalogSourceId, HistoryEntry } from '../types';
 import { playSpinTick, playWinChime } from '../utils/funSounds';
+import { tryFetchStaticCatalog } from '../utils/staticCatalog';
 
 interface MysterySpinModalProps {
   isOpen: boolean;
@@ -111,6 +112,7 @@ export function MysterySpinModal({
   const timerRef = useRef<number | null>(null);
   const recentSpinsRef = useRef<string[]>(loadRecentSpins());
   const spinPageCursorRef = useRef<number>(Math.floor(Math.random() * 6));
+  const spinPageCacheRef = useRef<Map<string, { items: CatalogItem[]; at: number }>>(new Map());
 
   useEffect(() => {
     if (isOpen && (initialSource === 'horizon' || initialSource === 'sodium')) {
@@ -210,12 +212,36 @@ export function MysterySpinModal({
       category: kindChoice === 'all' ? 'latest' : kindChoice,
     });
     if (mood !== 'any') params.set('genre', mood);
+    const cacheKey = params.toString();
+    const cached = spinPageCacheRef.current.get(cacheKey);
+    if (cached && Date.now() - cached.at < 5 * 60_000) {
+      return cached.items;
+    }
 
     try {
-      const res = await fetchWithTimeout(`/api/catalog?${params.toString()}`, undefined, 5500);
+      if (mood === 'any' && kindChoice === 'all' && pageNum >= 1 && pageNum <= 4) {
+        const staticPage = await tryFetchStaticCatalog({
+          source: sourceChoice,
+          category: 'latest',
+          page: pageNum,
+        });
+        if (staticPage && Array.isArray(staticPage.items) && staticPage.items.length > 0) {
+          spinPageCacheRef.current.set(cacheKey, { items: staticPage.items, at: Date.now() });
+          return staticPage.items;
+        }
+      }
+      const res = await fetchWithTimeout(`/api/catalog?${cacheKey}`, undefined, 5500);
       if (res.ok) {
         const data = (await res.json()) as CatalogResponse;
-        return Array.isArray(data.items) ? data.items : [];
+        const items = Array.isArray(data.items) ? data.items : [];
+        if (items.length > 0) {
+          if (spinPageCacheRef.current.size >= 24) {
+            const oldestKey = spinPageCacheRef.current.keys().next().value;
+            if (oldestKey !== undefined) spinPageCacheRef.current.delete(oldestKey);
+          }
+          spinPageCacheRef.current.set(cacheKey, { items, at: Date.now() });
+        }
+        return items;
       }
     } catch {
       // Fallback handled below
@@ -226,17 +252,16 @@ export function MysterySpinModal({
   const fetchCandidatePool = async (): Promise<CatalogItem[]> => {
     spinPageCursorRef.current = (spinPageCursorRef.current + 1) % 6;
     const primaryPage = spinPageCursorRef.current + 1;
-    const secondaryPage = ((spinPageCursorRef.current + 2) % 6) + 1;
-
-    // Fetch two distinct catalog pages in parallel so every spin sees a wide fresh set
-    const [pageA, pageB] = await Promise.all([
-      fetchCatalogPage(primaryPage),
-      fetchCatalogPage(secondaryPage),
-    ]);
-
     const fallback = seedItems.filter(
       (x) => (kindChoice === 'all' || x.kind === kindChoice) && x.source === sourceChoice,
     );
+    const pageA = await fetchCatalogPage(primaryPage);
+    // Only fetch a second page if the first page + seed items are too small for variety
+    const pageB =
+      pageA.length + fallback.length < 18
+        ? await fetchCatalogPage(((spinPageCursorRef.current + 2) % 6) + 1)
+        : [];
+
     const anySeed = seedItems.filter((x) => kindChoice === 'all' || x.kind === kindChoice);
     const combined = [
       ...pageA,

@@ -61982,8 +61982,8 @@ async function fetchLatestReleaseDirectFallback() {
 }
 async function checkForAppUpdate() {
 	const currentVersion = await getCurrentAppVersion();
-	const apiPayload = await fetchLatestReleaseFromApi();
-	const payload = apiPayload?.available && apiPayload.tagName ? apiPayload : await fetchLatestReleaseDirectFallback();
+	const directPayload = await fetchLatestReleaseDirectFallback();
+	const payload = directPayload?.available && directPayload.tagName ? directPayload : await fetchLatestReleaseFromApi();
 	if (!payload?.available || !payload.tagName) return null;
 	const latestVersion = normalizeVersion(payload.version || payload.tagName);
 	if (!(compareVersions(latestVersion, currentVersion) > 0)) return {
@@ -63461,6 +63461,162 @@ async function safeFetchJson(input, init, fallbackError = "Request failed. Pleas
 	}
 	return parsed;
 }
+// src/utils/staticCatalog.ts
+var STATIC_CDN_BASES = ["https://cdn.jsdelivr.net/gh/zecarxus/StreamVault-App@static-data", "https://raw.githubusercontent.com/zecarxus/StreamVault-App/static-data"];
+var RUST_MAX_AGE_MS = 27e5;
+var RUST_LIVE_MAX_AGE_MS = 18e5;
+var CATALOG_MAX_AGE_MS = 432e5;
+var FETCH_TIMEOUT_MS = 4500;
+var MISSING_COOLDOWN_MS = 6e5;
+var memCache = /* @__PURE__ */ new Map();
+var inflight = /* @__PURE__ */ new Map();
+var unavailableUntil = /* @__PURE__ */ new Map();
+function isFresh(generatedAt, maxAgeMs) {
+	if (typeof generatedAt !== "string") return false;
+	const ts = Date.parse(generatedAt);
+	if (!Number.isFinite(ts)) return false;
+	return Date.now() - ts <= maxAgeMs;
+}
+async function fetchStaticJson(filename, maxAgeMs, localMemTtlMs) {
+	const now = Date.now();
+	const cached = memCache.get(filename);
+	if (cached && now - cached.fetchedAt < localMemTtlMs && isFresh(cached.data.generatedAt, maxAgeMs)) return cached.data;
+	const cooldown = unavailableUntil.get(filename);
+	if (cooldown && cooldown > now) return null;
+	let pending = inflight.get(filename);
+	if (!pending) {
+		pending = (async () => {
+			for (const base of STATIC_CDN_BASES) {
+				const controller = new AbortController();
+				const timer = window.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+				try {
+					const res = await fetch(`${base}/${filename}`, {
+						signal: controller.signal,
+						headers: { Accept: "application/json" }
+					});
+					if (!res.ok) continue;
+					const json = await res.json();
+					if (!json || typeof json !== "object" || !isFresh(json.generatedAt, maxAgeMs)) continue;
+					memCache.set(filename, {
+						data: json,
+						fetchedAt: Date.now()
+					});
+					unavailableUntil.delete(filename);
+					return json;
+				} catch {} finally {
+					window.clearTimeout(timer);
+				}
+			}
+			unavailableUntil.set(filename, Date.now() + MISSING_COOLDOWN_MS);
+			return null;
+		})().finally(() => {
+			inflight.delete(filename);
+		});
+		inflight.set(filename, pending);
+	}
+	return pending;
+}
+function normalizeTeam(value) {
+	return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+}
+function matchStreamTeams(streamTitle, homeTeam, awayTeam) {
+	const title = normalizeTeam(streamTitle);
+	const home = normalizeTeam(homeTeam);
+	const away = normalizeTeam(awayTeam);
+	if (!title || !home || !away) return false;
+	if (title.includes(home) && title.includes(away)) return true;
+	const homeToken = home.split(" ").find((t) => t.length >= 4);
+	const awayToken = away.split(" ").find((t) => t.length >= 4);
+	return Boolean(homeToken && awayToken && homeToken !== awayToken && title.includes(homeToken) && title.includes(awayToken));
+}
+function filterRustPayload(raw, category, tag, query) {
+	const q = (query || "").trim().toLowerCase();
+	const rawTag = (tag || "").trim().toLowerCase();
+	const allMatches = Array.isArray(raw.sportsMatches) ? raw.sportsMatches : [];
+	const allArticles = Array.isArray(raw.sportsArticles) ? raw.sportsArticles : [];
+	let filteredMatches = allMatches;
+	if (category === "live") filteredMatches = filteredMatches.filter((m) => m.status === "live" && (m.isFeatured || Boolean(m.liveStreams?.length)));
+	else if (category === "featured") filteredMatches = filteredMatches.filter((m) => m.isFeatured);
+	else if (category === "football") filteredMatches = filteredMatches.filter((m) => m.sport === "football");
+	else if (category === "news") filteredMatches = [];
+	if (rawTag) {
+		const tagKey = rawTag.replace(/-/g, " ");
+		filteredMatches = filteredMatches.filter((m) => m.competition.toLowerCase().includes(tagKey) || m.sport.toLowerCase().includes(tagKey));
+	}
+	if (q) filteredMatches = filteredMatches.filter((m) => m.homeTeam.toLowerCase().includes(q) || m.awayTeam.toLowerCase().includes(q) || m.competition.toLowerCase().includes(q) || m.sport.toLowerCase().includes(q));
+	const filteredArticles = q ? allArticles.filter((a) => a.title.toLowerCase().includes(q) || a.summary.toLowerCase().includes(q)) : allArticles;
+	const items = filteredMatches.filter((m) => Boolean(m.watchUrl)).slice(0, 30).map((m, idx) => ({
+		id: `rust_item_${idx + 1}`,
+		title: `${m.homeTeam} vs ${m.awayTeam}`,
+		subtitle: `${m.competition} · ${m.statusText}`,
+		languages: [m.sport.toUpperCase()],
+		kind: "movie",
+		posterUrl: m.homeLogo || m.awayLogo,
+		pageUrl: m.watchUrl,
+		source: "rust"
+	}));
+	return {
+		source: "rust",
+		sourceName: "Rust",
+		baseUrl: raw.baseUrl || "https://www.hellosports.lol",
+		page: 1,
+		totalPages: 1,
+		countLabel: category === "news" ? `${filteredArticles.length} stories` : `${filteredMatches.length} matches`,
+		query: query || "",
+		category,
+		tag: rawTag || void 0,
+		items,
+		sportsMatches: filteredMatches.slice(0, 600),
+		sportsArticles: filteredArticles,
+		sportsStandings: raw.sportsStandings || []
+	};
+}
+async function tryFetchStaticCatalog(params) {
+	if (typeof window === "undefined") return null;
+	if (params.source === "rust") {
+		const raw = await fetchStaticJson("rust-catalog.json", RUST_MAX_AGE_MS, 12e4);
+		if (!raw || !Array.isArray(raw.sportsMatches)) return null;
+		return filterRustPayload(raw, params.category, params.tag, params.query);
+	}
+	if (Boolean(params.query || params.tag || params.lang || params.genre)) return null;
+	if (params.category === "all" && params.page === 1) {
+		const home = await fetchStaticJson(`${params.source}-all-p1.json`, CATALOG_MAX_AGE_MS, 3e5);
+		if (!home || !Array.isArray(home.items) || home.items.length === 0) return null;
+		return home;
+	}
+	if (params.category === "latest" && params.page >= 1 && params.page <= 4) {
+		const pool = await fetchStaticJson(`${params.source}-latest.json`, CATALOG_MAX_AGE_MS, 3e5);
+		if (!pool || !Array.isArray(pool.items) || pool.items.length === 0) return null;
+		const pageSize = pool.pageSize || 30;
+		const startIdx = (params.page - 1) * pageSize;
+		if (startIdx >= pool.items.length) return null;
+		const slice = pool.items.slice(startIdx, startIdx + pageSize);
+		return {
+			source: params.source,
+			sourceName: pool.sourceName,
+			baseUrl: pool.baseUrl,
+			page: params.page,
+			totalPages: Math.max(1, pool.totalPages),
+			countLabel: `${startIdx + 1}–${startIdx + slice.length}`,
+			query: "",
+			category: "latest",
+			items: slice
+		};
+	}
+	return null;
+}
+async function tryFetchStaticRustLive(match) {
+	if (typeof window === "undefined") return null;
+	const raw = await fetchStaticJson("rust-live.json", RUST_LIVE_MAX_AGE_MS, 6e4);
+	if (!raw || !Array.isArray(raw.streams)) return null;
+	const matched = match?.homeTeam && match?.awayTeam ? raw.streams.filter((s) => matchStreamTeams(s.title, match.homeTeam, match.awayTeam)) : raw.streams;
+	return {
+		updated: raw.updated ?? null,
+		checkedAt: raw.generatedAt || raw.checkedAt || (/* @__PURE__ */ new Date()).toISOString(),
+		streams: raw.streams,
+		matched
+	};
+}
 // src/utils/watchParty.ts
 var ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 var WATCH_INVITE_TTL_MS = 3e4;
@@ -63859,6 +64015,7 @@ function MysterySpinModal({ isOpen, initialSource, seedItems, history = [], watc
 	const timerRef = (0, import_react.useRef)(null);
 	const recentSpinsRef = (0, import_react.useRef)(loadRecentSpins());
 	const spinPageCursorRef = (0, import_react.useRef)(Math.floor(Math.random() * 6));
+	const spinPageCacheRef = (0, import_react.useRef)(/* @__PURE__ */ new Map());
 	(0, import_react.useEffect)(() => {
 		if (isOpen && (initialSource === "horizon" || initialSource === "sodium")) setSourceChoice(initialSource);
 	}, [isOpen, initialSource]);
@@ -63939,11 +64096,39 @@ function MysterySpinModal({ isOpen, initialSource, seedItems, history = [], watc
 			category: kindChoice === "all" ? "latest" : kindChoice
 		});
 		if (mood !== "any") params.set("genre", mood);
+		const cacheKey = params.toString();
+		const cached = spinPageCacheRef.current.get(cacheKey);
+		if (cached && Date.now() - cached.at < 3e5) return cached.items;
 		try {
-			const res = await fetchWithTimeout(`/api/catalog?${params.toString()}`, void 0, 5500);
+			if (mood === "any" && kindChoice === "all" && pageNum >= 1 && pageNum <= 4) {
+				const staticPage = await tryFetchStaticCatalog({
+					source: sourceChoice,
+					category: "latest",
+					page: pageNum
+				});
+				if (staticPage && Array.isArray(staticPage.items) && staticPage.items.length > 0) {
+					spinPageCacheRef.current.set(cacheKey, {
+						items: staticPage.items,
+						at: Date.now()
+					});
+					return staticPage.items;
+				}
+			}
+			const res = await fetchWithTimeout(`/api/catalog?${cacheKey}`, void 0, 5500);
 			if (res.ok) {
 				const data = await res.json();
-				return Array.isArray(data.items) ? data.items : [];
+				const items = Array.isArray(data.items) ? data.items : [];
+				if (items.length > 0) {
+					if (spinPageCacheRef.current.size >= 24) {
+						const oldestKey = spinPageCacheRef.current.keys().next().value;
+						if (oldestKey !== void 0) spinPageCacheRef.current.delete(oldestKey);
+					}
+					spinPageCacheRef.current.set(cacheKey, {
+						items,
+						at: Date.now()
+					});
+				}
+				return items;
 			}
 		} catch {}
 		return [];
@@ -63951,9 +64136,9 @@ function MysterySpinModal({ isOpen, initialSource, seedItems, history = [], watc
 	const fetchCandidatePool = async () => {
 		spinPageCursorRef.current = (spinPageCursorRef.current + 1) % 6;
 		const primaryPage = spinPageCursorRef.current + 1;
-		const secondaryPage = (spinPageCursorRef.current + 2) % 6 + 1;
-		const [pageA, pageB] = await Promise.all([fetchCatalogPage(primaryPage), fetchCatalogPage(secondaryPage)]);
 		const fallback = seedItems.filter((x) => (kindChoice === "all" || x.kind === kindChoice) && x.source === sourceChoice);
+		const pageA = await fetchCatalogPage(primaryPage);
+		const pageB = pageA.length + fallback.length < 18 ? await fetchCatalogPage((spinPageCursorRef.current + 2) % 6 + 1) : [];
 		const anySeed = seedItems.filter((x) => kindChoice === "all" || x.kind === kindChoice);
 		const combined = [
 			...pageA,
@@ -102570,6 +102755,7 @@ function BrowseSection({ useRelay, theaterGlow, defaultPlaybackRate, onToggleRel
 	const inspectCacheRef = (0, import_react.useRef)(/* @__PURE__ */ new Map());
 	const [activeResumeTime, setActiveResumeTime] = (0, import_react.useState)(initialResumeTime);
 	const catalogSeqRef = (0, import_react.useRef)(0);
+	const catalogCacheRef = (0, import_react.useRef)(/* @__PURE__ */ new Map());
 	const rustLiveSeqRef = (0, import_react.useRef)(0);
 	const sourceRef = (0, import_react.useRef)(source);
 	const lastPlayNonceRef = (0, import_react.useRef)(null);
@@ -102766,22 +102952,51 @@ function BrowseSection({ useRelay, theaterGlow, defaultPlaybackRate, onToggleRel
 		window.addEventListener("keydown", onKeyDown);
 		return () => window.removeEventListener("keydown", onKeyDown);
 	}, [drawerOpen]);
-	const fetchCatalog = (0, import_react.useCallback)(async (nextSource, nextFilter, nextQuery, nextPage) => {
+	const fetchCatalog = (0, import_react.useCallback)(async (nextSource, nextFilter, nextQuery, nextPage, bypassCache = false) => {
 		const reqId = ++catalogSeqRef.current;
+		const params = new URLSearchParams({
+			source: nextSource,
+			category: nextFilter.category,
+			page: String(nextPage)
+		});
+		if (nextFilter.tag) params.set("tag", nextFilter.tag);
+		if (nextFilter.lang) params.set("lang", nextFilter.lang);
+		if (nextFilter.genre) params.set("genre", nextFilter.genre);
+		if (nextQuery) params.set("q", nextQuery);
+		const url = `/api/catalog?${params.toString()}`;
+		const ttlMs = nextSource === "rust" ? 6e4 : 12e4;
+		const cached = !bypassCache ? catalogCacheRef.current.get(url) : void 0;
+		if (cached && Date.now() - cached.cachedAt < ttlMs) {
+			setCatalogError(null);
+			setCatalogLoading(false);
+			setCatalog(cached.data);
+			setBrokenPosters({});
+			return;
+		}
 		setCatalogLoading(true);
 		setCatalogError(null);
 		try {
-			const params = new URLSearchParams({
+			let payload = null;
+			if (!bypassCache) payload = await tryFetchStaticCatalog({
 				source: nextSource,
 				category: nextFilter.category,
-				page: String(nextPage)
+				page: nextPage,
+				tag: nextFilter.tag,
+				lang: nextFilter.lang,
+				genre: nextFilter.genre,
+				query: nextQuery
 			});
-			if (nextFilter.tag) params.set("tag", nextFilter.tag);
-			if (nextFilter.lang) params.set("lang", nextFilter.lang);
-			if (nextFilter.genre) params.set("genre", nextFilter.genre);
-			if (nextQuery) params.set("q", nextQuery);
-			const payload = await safeFetchJson(`/api/catalog?${params.toString()}`, void 0, "Could not load titles from this source.");
+			if (!payload) payload = await safeFetchJson(url, void 0, "Could not load titles from this source.");
 			if (catalogSeqRef.current !== reqId) return;
+			const cache = catalogCacheRef.current;
+			if (cache.size >= 25) {
+				const oldestKey = cache.keys().next().value;
+				if (oldestKey !== void 0) cache.delete(oldestKey);
+			}
+			cache.set(url, {
+				data: payload,
+				cachedAt: Date.now()
+			});
 			setCatalog(payload);
 			setBrokenPosters({});
 		} catch (err) {
@@ -102796,14 +103011,18 @@ function BrowseSection({ useRelay, theaterGlow, defaultPlaybackRate, onToggleRel
 		setRustLiveLoading(true);
 		setRustLiveError(null);
 		try {
-			const params = new URLSearchParams();
-			if (force) params.set("refresh", "1");
-			if (match) {
-				params.set("home", match.homeTeam);
-				params.set("away", match.awayTeam);
+			let data = null;
+			if (!force) data = await tryFetchStaticRustLive(match);
+			if (!data) {
+				const params = new URLSearchParams();
+				if (force) params.set("refresh", "1");
+				if (match) {
+					params.set("home", match.homeTeam);
+					params.set("away", match.awayTeam);
+				}
+				const qs = params.toString();
+				data = await safeFetchJson(`/api/rust-live${qs ? `?${qs}` : ""}`, void 0, "Could not check live feeds right now.");
 			}
-			const qs = params.toString();
-			const data = await safeFetchJson(`/api/rust-live${qs ? `?${qs}` : ""}`, void 0, "Could not check live feeds right now.");
 			if (rustLiveSeqRef.current !== reqId) return;
 			setGlobalLiveStreams(Array.isArray(data.streams) ? data.streams : []);
 			setRustLiveUpdated(data.updated || null);
@@ -104187,7 +104406,7 @@ function BrowseSection({ useRelay, theaterGlow, defaultPlaybackRate, onToggleRel
 						onOpenPreferences: () => setPrefsOpen(true),
 						onOpenFavorites: openFavoritesDrawer,
 						onToggleFavoriteTeam,
-						onRetry: () => void fetchCatalog(source, activeFilter, activeQuery, page),
+						onRetry: () => void fetchCatalog(source, activeFilter, activeQuery, page, true),
 						onResetFilter: () => applyFilter(DEFAULT_FILTER),
 						onPlayMatch: handlePlayRustMatch,
 						onOpenArticle: (article) => {
@@ -104212,7 +104431,7 @@ function BrowseSection({ useRelay, theaterGlow, defaultPlaybackRate, onToggleRel
 								children: catalogError
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
-								onClick: () => void fetchCatalog(source, activeFilter, activeQuery, page),
+								onClick: () => void fetchCatalog(source, activeFilter, activeQuery, page, true),
 								className: "mt-3 inline-flex items-center gap-1.5 rounded-xl border border-red-500/40 bg-[var(--sv-bg)] px-3.5 py-2 text-xs font-semibold text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97]",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "h-3.5 w-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Retry" })]
 							})]
@@ -114041,8 +114260,9 @@ function App() {
 			return Number.isNaN(startMs) || startMs + 54e5 < Date.now();
 		});
 		if (pending.length === 0) return;
-		const idsKey = Array.from(new Set(pending.map((p) => p.rawMatchId))).slice(0, 10).join(",");
+		const idsKey = Array.from(new Set(pending.map((p) => p.rawMatchId))).sort().slice(0, 10).join(",");
 		const now = Date.now();
+		if (typeof document !== "undefined" && document.hidden) return;
 		if (predictionScoreCheckRef.current.idsKey === idsKey && now - predictionScoreCheckRef.current.lastAt < 3e5) return;
 		predictionScoreCheckRef.current = {
 			lastAt: now,
@@ -114102,11 +114322,24 @@ function App() {
 		const hasPlayerClubs = favoritePlayers.some((p) => Boolean(p.clubName));
 		if (favoriteTeams.length === 0 && !hasPlayerClubs || rustPreferences.kickoffReminder === "off") return;
 		let cancelled = false;
+		let inFlight = false;
+		let lastCheckedAt = 0;
+		const POLL_INTERVAL_MS = 3e5;
 		const favClubNames = [...favoriteTeams.map((t) => t.name), ...favoritePlayers.map((p) => p.clubName).filter((c) => Boolean(c))];
 		const leadMins = Number(rustPreferences.kickoffReminder);
-		const checkFavoriteMatches = async () => {
+		const checkFavoriteMatches = async (force = false) => {
+			if (cancelled || inFlight) return;
+			if (!force && typeof document !== "undefined" && document.hidden) return;
+			const checkNow = Date.now();
+			if (!force && checkNow - lastCheckedAt < 6e4) return;
+			inFlight = true;
+			lastCheckedAt = checkNow;
 			try {
-				const data = await safeFetchJson("/api/catalog?source=rust&category=all");
+				const data = await tryFetchStaticCatalog({
+					source: "rust",
+					category: "all",
+					page: 1
+				}) || await safeFetchJson("/api/catalog?source=rust&category=all");
 				if (cancelled) return;
 				const matches = data.sportsMatches || [];
 				const now = Date.now();
@@ -114217,13 +114450,20 @@ function App() {
 					}
 				}
 				if (keysChanged) saveNotifiedMatchKeys(notifiedMatchKeysRef.current);
-			} catch {}
+			} catch {} finally {
+				inFlight = false;
+			}
 		};
-		checkFavoriteMatches();
-		const timer = window.setInterval(() => void checkFavoriteMatches(), 18e4);
+		const handleVisibilityChange = () => {
+			if (!document.hidden && Date.now() - lastCheckedAt >= POLL_INTERVAL_MS) checkFavoriteMatches(true);
+		};
+		checkFavoriteMatches(true);
+		const timer = window.setInterval(() => void checkFavoriteMatches(false), POLL_INTERVAL_MS);
+		document.addEventListener("visibilitychange", handleVisibilityChange);
 		return () => {
 			cancelled = true;
 			window.clearInterval(timer);
+			document.removeEventListener("visibilitychange", handleVisibilityChange);
 		};
 	}, [
 		favoriteTeams,

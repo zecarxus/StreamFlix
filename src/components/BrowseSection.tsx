@@ -66,6 +66,7 @@ import {
   type RustPreferences,
 } from '../utils/rustPreferences';
 import { safeFetchJson } from '../utils/safeFetchJson';
+import { tryFetchStaticCatalog, tryFetchStaticRustLive } from '../utils/staticCatalog';
 import { formatPartyTimestamp } from '../utils/watchParty';
 import { MysterySpinModal } from './MysterySpinModal';
 import type { BrowserNotifPermission } from './NotificationCenter';
@@ -504,6 +505,9 @@ export function BrowseSection({
   );
   const [activeResumeTime, setActiveResumeTime] = useState<number>(initialResumeTime);
   const catalogSeqRef = useRef(0);
+  const catalogCacheRef = useRef<Map<string, { data: CatalogResponse; cachedAt: number }>>(
+    new Map(),
+  );
   const rustLiveSeqRef = useRef(0);
   const sourceRef = useRef<CatalogSourceId>(source);
   const lastPlayNonceRef = useRef<number | null>(null);
@@ -765,27 +769,59 @@ export function BrowseSection({
       nextFilter: ActiveCatalogFilter,
       nextQuery: string,
       nextPage: number,
+      bypassCache = false,
     ) => {
       const reqId = ++catalogSeqRef.current;
+      const params = new URLSearchParams({
+        source: nextSource,
+        category: nextFilter.category,
+        page: String(nextPage),
+      });
+      if (nextFilter.tag) params.set('tag', nextFilter.tag);
+      if (nextFilter.lang) params.set('lang', nextFilter.lang);
+      if (nextFilter.genre) params.set('genre', nextFilter.genre);
+      if (nextQuery) params.set('q', nextQuery);
+      const url = `/api/catalog?${params.toString()}`;
+
+      const ttlMs = nextSource === 'rust' ? 60_000 : 120_000;
+      const cached = !bypassCache ? catalogCacheRef.current.get(url) : undefined;
+      if (cached && Date.now() - cached.cachedAt < ttlMs) {
+        setCatalogError(null);
+        setCatalogLoading(false);
+        setCatalog(cached.data);
+        setBrokenPosters({});
+        return;
+      }
+
       setCatalogLoading(true);
       setCatalogError(null);
       try {
-        const params = new URLSearchParams({
-          source: nextSource,
-          category: nextFilter.category,
-          page: String(nextPage),
-        });
-        if (nextFilter.tag) params.set('tag', nextFilter.tag);
-        if (nextFilter.lang) params.set('lang', nextFilter.lang);
-        if (nextFilter.genre) params.set('genre', nextFilter.genre);
-        if (nextQuery) params.set('q', nextQuery);
-
-        const payload = await safeFetchJson<CatalogResponse>(
-          `/api/catalog?${params.toString()}`,
-          undefined,
-          'Could not load titles from this source.',
-        );
+        let payload: CatalogResponse | null = null;
+        if (!bypassCache) {
+          payload = await tryFetchStaticCatalog({
+            source: nextSource,
+            category: nextFilter.category,
+            page: nextPage,
+            tag: nextFilter.tag,
+            lang: nextFilter.lang,
+            genre: nextFilter.genre,
+            query: nextQuery,
+          });
+        }
+        if (!payload) {
+          payload = await safeFetchJson<CatalogResponse>(
+            url,
+            undefined,
+            'Could not load titles from this source.',
+          );
+        }
         if (catalogSeqRef.current !== reqId) return;
+        const cache = catalogCacheRef.current;
+        if (cache.size >= 25) {
+          const oldestKey = cache.keys().next().value;
+          if (oldestKey !== undefined) cache.delete(oldestKey);
+        }
+        cache.set(url, { data: payload, cachedAt: Date.now() });
         setCatalog(payload);
         setBrokenPosters({});
       } catch (err) {
@@ -806,18 +842,24 @@ export function BrowseSection({
       setRustLiveLoading(true);
       setRustLiveError(null);
       try {
-        const params = new URLSearchParams();
-        if (force) params.set('refresh', '1');
-        if (match) {
-          params.set('home', match.homeTeam);
-          params.set('away', match.awayTeam);
+        let data: RustLiveApiResponse | null = null;
+        if (!force) {
+          data = await tryFetchStaticRustLive(match);
         }
-        const qs = params.toString();
-        const data = await safeFetchJson<RustLiveApiResponse>(
-          `/api/rust-live${qs ? `?${qs}` : ''}`,
-          undefined,
-          'Could not check live feeds right now.',
-        );
+        if (!data) {
+          const params = new URLSearchParams();
+          if (force) params.set('refresh', '1');
+          if (match) {
+            params.set('home', match.homeTeam);
+            params.set('away', match.awayTeam);
+          }
+          const qs = params.toString();
+          data = await safeFetchJson<RustLiveApiResponse>(
+            `/api/rust-live${qs ? `?${qs}` : ''}`,
+            undefined,
+            'Could not check live feeds right now.',
+          );
+        }
         if (rustLiveSeqRef.current !== reqId) return;
         setGlobalLiveStreams(Array.isArray(data.streams) ? data.streams : []);
         setRustLiveUpdated(data.updated || null);
@@ -2598,7 +2640,7 @@ export function BrowseSection({
             onOpenPreferences={() => setPrefsOpen(true)}
             onOpenFavorites={openFavoritesDrawer}
             onToggleFavoriteTeam={onToggleFavoriteTeam}
-            onRetry={() => void fetchCatalog(source, activeFilter, activeQuery, page)}
+            onRetry={() => void fetchCatalog(source, activeFilter, activeQuery, page, true)}
             onResetFilter={() => applyFilter(DEFAULT_FILTER)}
             onPlayMatch={handlePlayRustMatch}
             onOpenArticle={(article) => {
@@ -2627,7 +2669,7 @@ export function BrowseSection({
           <p className="text-sm font-medium text-red-400">{catalogError}</p>
           <button
             type="button"
-            onClick={() => void fetchCatalog(source, activeFilter, activeQuery, page)}
+            onClick={() => void fetchCatalog(source, activeFilter, activeQuery, page, true)}
             className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-red-500/40 bg-[var(--sv-bg)] px-3.5 py-2 text-xs font-semibold text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97]"
           >
             <RefreshCw className="h-3.5 w-3.5" />
