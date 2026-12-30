@@ -93,6 +93,37 @@ export function makeId(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 }
 
+function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error(message)), ms);
+    promise.then(
+      (value) => {
+        window.clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        window.clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
+}
+
+function formatWatchPartyError(err: unknown, fallback: string): string {
+  const code =
+    err && typeof err === 'object' && 'code' in err ? String((err as { code?: unknown }).code) : '';
+  if (code === 'permission-denied') {
+    return 'Permission denied while starting Watch Party. Please sign out and back in, or check your connection.';
+  }
+  if (code === 'unavailable' || code === 'deadline-exceeded') {
+    return 'Network is slow or offline. Please try again in a moment.';
+  }
+  if (err instanceof Error && err.message) {
+    return err.message;
+  }
+  return fallback;
+}
+
 export async function createWatchRoom(opts: {
   profile: UserProfile;
   seed: WatchPartySeed;
@@ -101,22 +132,17 @@ export async function createWatchRoom(opts: {
   invitedUids: string[];
 }): Promise<WatchRoom> {
   const { profile, seed, privacy, controlMode } = opts;
+  const cleanStreamUrl = (seed.streamUrl || '').trim().slice(0, 1500);
+  if (!cleanStreamUrl) {
+    throw new Error('This video stream is not ready yet. Wait a second for it to load and try again.');
+  }
+  if (!profile.uid || !profile.username) {
+    throw new Error('Please sign in again before starting a Watch Party.');
+  }
+
   const cleanInvites = Array.from(
     new Set(opts.invitedUids.filter((uid) => uid && uid !== profile.uid)),
   ).slice(0, 50);
-
-  // Try up to 4 times to avoid a random code collision
-  let roomId = generateWatchRoomCode();
-  for (let i = 0; i < 4; i++) {
-    try {
-      const snap = await getDoc(doc(db, 'watchRooms', roomId));
-      if (!snap.exists()) break;
-      roomId = generateWatchRoomCode();
-    } catch {
-      // Permission-denied on an existing private room means collision — regenerate
-      roomId = generateWatchRoomCode();
-    }
-  }
 
   const inviteExpiresAt = Date.now() + WATCH_INVITE_TTL_MS;
   const inviteExpiresMap: Record<string, number> = {};
@@ -124,58 +150,93 @@ export async function createWatchRoom(opts: {
     inviteExpiresMap[invUid] = inviteExpiresAt;
   }
 
-  const cleanTitle = seed.title.trim().slice(0, 200) || 'Watch Party';
-  const cleanStreamUrl = seed.streamUrl.trim().slice(0, 1500);
-  const payload: Record<string, unknown> = {
-    id: roomId,
-    hostId: profile.uid,
-    hostUsername: profile.username,
-    hostDisplayName: (profile.displayName || profile.username).slice(0, 48),
-    title: cleanTitle,
-    streamUrl: cleanStreamUrl,
-    source: seed.source,
-    playbackKind: seed.playbackKind,
-    format: seed.format,
-    privacy,
-    controlMode,
-    status: 'active',
-    isPlaying: false,
-    playbackTime: 0,
-    playbackRate: 1,
-    syncVersion: 1,
-    invitedUids: cleanInvites,
-    inviteExpiresAt: cleanInvites.length > 0 ? inviteExpiresAt : 0,
-    inviteExpiresMap,
-    coHostUids: [],
-    queue: [],
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  };
+  const cleanTitle = (seed.title || '').trim().slice(0, 200) || 'Watch Party';
+  const cleanDisplayName = (profile.displayName || profile.username).trim().slice(0, 48) || profile.username;
+  const cleanPageUrl = seed.pageUrl?.trim().slice(0, 1200) || undefined;
+  const cleanPosterUrl = seed.posterUrl?.trim().slice(0, 1200) || undefined;
 
-  if (seed.pageUrl && seed.pageUrl.trim()) {
-    payload.pageUrl = seed.pageUrl.trim().slice(0, 1200);
-  }
-  if (seed.posterUrl && seed.posterUrl.trim()) {
-    payload.posterUrl = seed.posterUrl.trim().slice(0, 1200);
+  let roomId = generateWatchRoomCode();
+  let created = false;
+  let lastError: unknown = null;
+
+  // Create directly without failing getDoc probes (private rooms reject get on missing docs).
+  // Retry once with a fresh 6-char code only if a rare collision triggers permission-denied.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const payload: Record<string, unknown> = {
+      id: roomId,
+      hostId: profile.uid,
+      hostUsername: profile.username,
+      hostDisplayName: cleanDisplayName,
+      title: cleanTitle,
+      streamUrl: cleanStreamUrl,
+      source: seed.source,
+      playbackKind: seed.playbackKind,
+      format: seed.format,
+      privacy,
+      controlMode,
+      status: 'active',
+      isPlaying: false,
+      playbackTime: 0,
+      playbackRate: 1,
+      syncVersion: 1,
+      invitedUids: cleanInvites,
+      inviteExpiresAt: cleanInvites.length > 0 ? inviteExpiresAt : 0,
+      inviteExpiresMap,
+      coHostUids: [],
+      queue: [],
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+
+    if (cleanPageUrl) payload.pageUrl = cleanPageUrl;
+    if (cleanPosterUrl) payload.posterUrl = cleanPosterUrl;
+
+    try {
+      await withTimeout(
+        setDoc(doc(db, 'watchRooms', roomId), payload),
+        12_000,
+        'Starting the Watch Party timed out. Check your connection and try again.',
+      );
+      created = true;
+      break;
+    } catch (err) {
+      lastError = err;
+      const code =
+        err && typeof err === 'object' && 'code' in err ? String((err as { code?: unknown }).code) : '';
+      if (code === 'permission-denied' && attempt === 0) {
+        roomId = generateWatchRoomCode();
+        continue;
+      }
+      throw new Error(formatWatchPartyError(err, 'Could not start Watch Party right now.'));
+    }
   }
 
-  await setDoc(doc(db, 'watchRooms', roomId), payload);
-  await joinWatchRoom(roomId, profile, 'host');
-  await sendRoomSystemMessage(
+  if (!created) {
+    throw new Error(formatWatchPartyError(lastError, 'Could not start Watch Party right now.'));
+  }
+
+  // Add host member immediately (don't block launching the room if system message lags)
+  await withTimeout(
+    joinWatchRoom(roomId, profile, 'host', { isNewHost: true }),
+    10_000,
+    'Room created, but joining member list timed out.',
+  ).catch(() => {});
+
+  void sendRoomSystemMessage(
     roomId,
     profile,
-    `${profile.displayName} started the Watch Party`,
+    `${cleanDisplayName} started the Watch Party`,
   );
 
   return {
     id: roomId,
     hostId: profile.uid,
     hostUsername: profile.username,
-    hostDisplayName: (profile.displayName || profile.username).slice(0, 48),
+    hostDisplayName: cleanDisplayName,
     title: cleanTitle,
     streamUrl: cleanStreamUrl,
-    pageUrl: seed.pageUrl?.trim().slice(0, 1200),
-    posterUrl: seed.posterUrl?.trim().slice(0, 1200),
+    pageUrl: cleanPageUrl,
+    posterUrl: cleanPosterUrl,
     source: seed.source,
     playbackKind: seed.playbackKind,
     format: seed.format,
@@ -198,21 +259,48 @@ export async function joinWatchRoom(
   roomId: string,
   profile: UserProfile,
   role: 'host' | 'cohost' | 'guest' = 'guest',
+  opts?: { isNewHost?: boolean },
 ): Promise<void> {
+  const memberRef = doc(db, 'watchRooms', roomId, 'members', profile.uid);
+  const cleanDisplayName = (profile.displayName || profile.username).trim().slice(0, 48) || profile.username;
+  const safeAvatar =
+    profile.avatarData && profile.avatarData.length <= 24000 ? profile.avatarData : undefined;
+
+  if (!opts?.isNewHost) {
+    try {
+      const existing = await getDoc(memberRef);
+      if (existing.exists()) {
+        // Preserve immutable joinedAt field required by Firestore rules on update
+        const updatePayload: Record<string, unknown> = {
+          displayName: cleanDisplayName,
+          state: 'ready',
+          lastSeenAt: serverTimestamp(),
+        };
+        if (safeAvatar) {
+          updatePayload.avatarData = safeAvatar;
+        }
+        await updateDoc(memberRef, updatePayload);
+        return;
+      }
+    } catch {
+      // Fall through to create attempt
+    }
+  }
+
   const memberPayload: Record<string, unknown> = {
     uid: profile.uid,
     username: profile.username,
-    displayName: (profile.displayName || profile.username).slice(0, 48),
+    displayName: cleanDisplayName,
     role,
     state: 'ready',
     currentTime: 0,
     joinedAt: serverTimestamp(),
     lastSeenAt: serverTimestamp(),
   };
-  if (profile.avatarData && profile.avatarData.length <= 24000) {
-    memberPayload.avatarData = profile.avatarData;
+  if (safeAvatar) {
+    memberPayload.avatarData = safeAvatar;
   }
-  await setDoc(doc(db, 'watchRooms', roomId, 'members', profile.uid), memberPayload);
+  await setDoc(memberRef, memberPayload);
 }
 
 export async function updateMemberStatus(

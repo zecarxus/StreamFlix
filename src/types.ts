@@ -1,6 +1,6 @@
 export type MediaFilter = 'all' | 'videos' | 'images';
 
-export type AppSection = 'browse' | 'extractor' | 'party' | 'friends' | 'history';
+export type AppSection = 'browse' | 'sports' | 'extractor' | 'party' | 'friends' | 'history' | 'profile';
 
 export type CatalogSourceId = 'horizon' | 'sodium' | 'rust';
 
@@ -393,6 +393,60 @@ export interface PredictedGoalEvent {
   assist?: string;
 }
 
+export interface LineupPlayer {
+  id: string;
+  name: string;
+  number?: string;
+  position?: string;
+  photo?: string;
+  line?: number;
+  linePos?: number;
+  fieldSide?: number;
+  role: 'xi' | 'bench';
+}
+
+export interface TeamLineupPayload {
+  name: string;
+  formation?: string;
+  status?: string;
+  starting: LineupPlayer[];
+  bench: LineupPlayer[];
+}
+
+export interface MatchLineupResponse {
+  gameId: string;
+  announced: boolean;
+  statusLabel: string;
+  home: TeamLineupPayload;
+  away: TeamLineupPayload;
+}
+
+export interface PlayerPredictionEntry {
+  id: string;
+  name: string;
+  team: 'home' | 'away';
+  number?: string;
+  position?: string;
+  photo?: string;
+  line?: number;
+  linePos?: number;
+  fieldSide?: number;
+  rating: number;
+  goals?: number;
+  ownGoals?: number;
+  penalties?: number;
+  freekicks?: number;
+  penMissed?: number;
+  varDisallowed?: number;
+  assists?: number;
+  saves?: number;
+  yellow?: boolean;
+  secondYellow?: boolean;
+  red?: boolean;
+  subbedOff?: boolean;
+  motm?: boolean;
+}
+
 export interface MatchPredictionEntry {
   matchId: string;
   rawMatchId?: string;
@@ -404,6 +458,9 @@ export interface MatchPredictionEntry {
   homeScore: number;
   awayScore: number;
   goalScorers?: PredictedGoalEvent[];
+  squadPredictions?: PlayerPredictionEntry[];
+  homeFormation?: string;
+  awayFormation?: string;
   actualHomeScore?: number;
   actualAwayScore?: number;
   isHit?: boolean;

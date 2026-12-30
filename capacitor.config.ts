@@ -26,7 +26,7 @@ const { url: serverUrl, host: serverHost } = resolveServerUrl(process.env.CAPACI
 
 const config: CapacitorConfig = {
   appId: 'com.zecarxus.streamvault',
-  appName: 'StreamVault',
+  appName: 'SFlix',
   webDir: 'dist',
   android: {
     // Needed so WebView loaded over HTTPS can fetch media segments from the local 127.0.0.1 OkHttp relay.

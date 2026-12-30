@@ -26,7 +26,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error('StreamVault boundary caught:', error, info.componentStack);
+    console.error('StreamFlix boundary caught:', error, info.componentStack);
   }
 
   render() {
@@ -43,7 +43,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               onClick={() => window.location.reload()}
               className="mt-5 inline-flex items-center justify-center rounded-lg bg-[var(--sv-accent)] px-4 py-2 text-sm font-semibold text-[var(--sv-accent-fg)]"
             >
-              Reload StreamVault
+              Reload StreamFlix
             </button>
           </div>
         </div>

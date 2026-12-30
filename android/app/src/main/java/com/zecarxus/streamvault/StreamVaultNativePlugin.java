@@ -178,7 +178,7 @@ public class StreamVaultNativePlugin extends Plugin {
     @PluginMethod
     public void showNotification(PluginCall call) {
         int id = call.getInt("id", (int) (System.currentTimeMillis() & 0xfffffff));
-        String title = call.getString("title", "StreamVault");
+        String title = call.getString("title", "StreamFlix");
         String body = call.getString("body", "");
         String channel = call.getString("channel", NotificationReceiver.CHANNEL_ALERTS);
         JSObject payload = call.getObject("payload");
@@ -195,7 +195,7 @@ public class StreamVaultNativePlugin extends Plugin {
     @PluginMethod
     public void scheduleNotification(PluginCall call) {
         int id = call.getInt("id", (int) (System.currentTimeMillis() & 0xfffffff));
-        String title = call.getString("title", "StreamVault");
+        String title = call.getString("title", "StreamFlix");
         String body = call.getString("body", "");
         String channel = call.getString("channel", NotificationReceiver.CHANNEL_MATCHES);
         Long triggerAtMs = call.getLong("triggerAtMs", null);

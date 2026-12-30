@@ -3,20 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>StreamVault — Media Player &amp; TV Cast</title>
+    <title>StreamFlix — Media Player &amp; TV Cast</title>
     <meta
       name="description"
-      content="Find playable videos and images from public webpage links, watch in StreamVault, and cast compatible playback to another screen."
+      content="Find playable videos and images from public webpage links, watch in StreamFlix, and cast compatible playback to another screen."
     />
-    <meta name="theme-color" content="#0B0E14" />
+    <meta name="theme-color" content="#090909" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="StreamVault" />
+    <meta name="apple-mobile-web-app-title" content="SFlix" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <meta property="og:title" content="StreamVault — Media Player &amp; TV Cast" />
+    <meta property="og:title" content="StreamFlix — Media Player &amp; TV Cast" />
     <meta
       property="og:description"
       content="Find playable media from public links, watch in a clean player, and cast compatible playback."
@@ -42,7 +42,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #050507;
+        background: #090909;
         overflow: hidden;
         user-select: none;
         -webkit-user-select: none;
@@ -52,7 +52,7 @@
         width: 520px;
         height: 520px;
         border-radius: 9999px;
-        background: radial-gradient(circle, rgba(229, 9, 20, 0.36) 0%, rgba(139, 6, 14, 0.14) 44%, rgba(5, 5, 7, 0) 72%);
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(163, 163, 163, 0.06) 44%, rgba(9, 9, 9, 0) 72%);
         pointer-events: none;
       }
       #sv-boot-curtain .sv-boot-lockup {
@@ -75,18 +75,18 @@
         font-size: 42px;
         font-weight: 700;
         letter-spacing: 0.055em;
-        color: #ffffff;
+        color: #d4d4d4;
         line-height: 1.05;
       }
       #sv-boot-curtain .sv-boot-wordmark span {
-        color: #e50914;
+        color: #ffffff;
       }
       #sv-boot-curtain .sv-boot-line {
         margin-top: 14px;
         width: 180px;
         height: 2px;
         border-radius: 9999px;
-        background: linear-gradient(90deg, rgba(229, 9, 20, 0) 0%, rgba(229, 9, 20, 0.55) 50%, rgba(229, 9, 20, 0) 100%);
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%);
       }
     </style>
   </head>
@@ -97,20 +97,20 @@
         <svg class="sv-boot-logo" viewBox="0 0 120 132" fill="none">
           <defs>
             <linearGradient id="svBootSBase" x1="20" y1="16" x2="96" y2="116" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#ff3b46" />
-              <stop offset="48%" stop-color="#e50914" />
-              <stop offset="100%" stop-color="#8b040c" />
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="48%" stop-color="#d4d4d4" />
+              <stop offset="100%" stop-color="#525252" />
             </linearGradient>
             <linearGradient id="svBootSHighlight" x1="30" y1="14" x2="88" y2="118" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#ffb3b8" stop-opacity="0.72" />
-              <stop offset="45%" stop-color="#ff2b37" stop-opacity="0.16" />
-              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.28" />
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85" />
+              <stop offset="45%" stop-color="#d4d4d4" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.32" />
             </linearGradient>
           </defs>
           <path
             d="M90 31C84 18 67 14 49 17C31 20 22 33 25 46C28 60 45 63 62 67C80 71 95 79 92 96C89 112 72 119 50 116C34 114 24 106 19 95"
             transform="translate(2.5 3.5)"
-            stroke="#460106"
+            stroke="#262626"
             stroke-width="24"
             stroke-linecap="butt"
             stroke-linejoin="round"
@@ -129,7 +129,7 @@
             stroke-linecap="round"
           />
         </svg>
-        <div class="sv-boot-wordmark"><span>Stream</span>Vault</div>
+        <div class="sv-boot-wordmark"><span>Stream</span>Flix</div>
         <div class="sv-boot-line"></div>
       </div>
     </div>

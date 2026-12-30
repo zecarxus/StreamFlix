@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Clapperboard,
   Clock,
+  Compass,
   Dices,
   ExternalLink,
   Film,
@@ -22,6 +23,7 @@ import {
   RefreshCw,
   Search,
   Send,
+  Shield,
   SlidersHorizontal,
   Sparkles,
   Star,
@@ -53,8 +55,11 @@ import type {
   HistoryEntry,
   InspectResult,
   MatchPredictionEntry,
+  PlayerPredictionEntry,
   PredictedGoalEvent,
   ResumeWatchItem,
+  SeriesEpisodeLink,
+  SeriesSeasonLink,
   SportsMatchItem,
   SportsStreamOption,
   WatchPartySeed,
@@ -68,6 +73,7 @@ import {
 import { safeFetchJson } from '../utils/safeFetchJson';
 import { tryFetchStaticCatalog, tryFetchStaticRustLive } from '../utils/staticCatalog';
 import { formatPartyTimestamp } from '../utils/watchParty';
+import { HorizontalSlider } from './HorizontalSlider';
 import { MysterySpinModal } from './MysterySpinModal';
 import type { BrowserNotifPermission } from './NotificationCenter';
 import { RustEmbedPlayer } from './RustEmbedPlayer';
@@ -76,6 +82,13 @@ import { RUST_BG_IMAGE, RustSportsView } from './RustSportsView';
 import { VideoTheater } from './VideoTheater';
 
 interface BrowseSectionProps {
+  mode?: 'movies' | 'sports';
+  isVisible?: boolean;
+  movieSource?: 'horizon' | 'sodium';
+  searchOpenNonce?: number;
+  browseHomeNonce?: number;
+  sportsHomeNonce?: number;
+  onOpenSettings?: () => void;
   useRelay: boolean;
   theaterGlow: boolean;
   defaultPlaybackRate: number;
@@ -103,7 +116,6 @@ interface BrowseSectionProps {
   onUpdateRustPreferences: (next: RustPreferences) => void;
   browserPermission: BrowserNotifPermission;
   onRequestBrowserPermission: () => void;
-  onSendTestNotification?: () => void;
   externalPlayRequest: {
     url: string;
     title?: string;
@@ -151,6 +163,9 @@ interface BrowseSectionProps {
     homeScore: number,
     awayScore: number,
     goalScorers?: PredictedGoalEvent[],
+    squadPredictions?: PlayerPredictionEntry[],
+    homeFormation?: string,
+    awayFormation?: string,
   ) => void | Promise<{ ok: boolean; error?: string } | void>;
   history?: HistoryEntry[];
   watchLaterTitles?: string[];
@@ -166,34 +181,12 @@ interface ActiveCatalogFilter {
 
 const DEFAULT_FILTER: ActiveCatalogFilter = {
   category: 'all',
-  label: 'Now playing',
+  label: 'Latest Drops',
 };
 
 const SOURCE_THEME_VARS: Record<CatalogSourceId, CSSProperties> = {
-  horizon: {
-    '--sv-bg': '#090B10',
-    '--sv-surface': '#11141D',
-    '--sv-surface-2': '#181C28',
-    '--sv-border': '#242A3A',
-    '--sv-text': '#F8FAFC',
-    '--sv-muted': '#94A3B8',
-    '--sv-accent': '#EF4444',
-    '--sv-accent-hover': '#F87171',
-    '--sv-accent-fg': '#FFFFFF',
-    '--sv-accent-soft': 'rgba(239, 68, 68, 0.14)',
-  } as CSSProperties,
-  sodium: {
-    '--sv-bg': '#070C15',
-    '--sv-surface': '#0E1626',
-    '--sv-surface-2': '#152036',
-    '--sv-border': '#223250',
-    '--sv-text': '#F0F9FF',
-    '--sv-muted': '#94A3B8',
-    '--sv-accent': '#3B82F6',
-    '--sv-accent-hover': '#60A5FA',
-    '--sv-accent-fg': '#FFFFFF',
-    '--sv-accent-soft': 'rgba(59, 130, 246, 0.16)',
-  } as CSSProperties,
+  horizon: {} as CSSProperties,
+  sodium: {} as CSSProperties,
   rust: {
     '--sv-bg': '#0B0714',
     '--sv-surface': '#140E24',
@@ -209,9 +202,9 @@ const SOURCE_THEME_VARS: Record<CatalogSourceId, CSSProperties> = {
 };
 
 const SOURCE_LABELS: Record<CatalogSourceId, string> = {
-  horizon: 'Horizon',
-  sodium: 'Sodium',
-  rust: 'Rust',
+  horizon: 'Movies',
+  sodium: 'Movies',
+  rust: 'Sports',
 };
 
 const RUST_QUICK_CATEGORIES: Array<{ id: string; label: string; filter: ActiveCatalogFilter }> = [
@@ -402,6 +395,13 @@ function buildDirectStreamVideo(stream: SportsStreamOption, rawUrl: string): Ext
 }
 
 export function BrowseSection({
+  mode = 'movies',
+  isVisible = true,
+  movieSource = 'horizon',
+  searchOpenNonce = 0,
+  browseHomeNonce = 0,
+  sportsHomeNonce = 0,
+  onOpenSettings,
   useRelay,
   theaterGlow,
   defaultPlaybackRate,
@@ -425,7 +425,6 @@ export function BrowseSection({
   onUpdateRustPreferences,
   browserPermission,
   onRequestBrowserPermission,
-  onSendTestNotification,
   externalPlayRequest,
   onConsumeExternalPlayRequest,
   externalRustMatchRequest,
@@ -445,7 +444,19 @@ export function BrowseSection({
   history = [],
   watchLaterTitles = [],
 }: BrowseSectionProps) {
-  const [source, setSource] = useState<CatalogSourceId>('horizon');
+  const targetSource: CatalogSourceId = mode === 'sports' ? 'rust' : movieSource;
+  const [source, setSource] = useState<CatalogSourceId>(targetSource);
+  const [searchBarOpen, setSearchBarOpen] = useState(false);
+  const [heroIndex, setHeroIndex] = useState(0);
+  const heroSwipeRef = useRef<{ x: number; y: number; active: boolean }>({
+    x: 0,
+    y: 0,
+    active: false,
+  });
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const lastSearchNonceRef = useRef(searchOpenNonce);
+  const lastBrowseHomeNonceRef = useRef(browseHomeNonce);
+  const lastSportsHomeNonceRef = useRef(sportsHomeNonce);
   const [spinOpen, setSpinOpen] = useState(false);
   const [hypeBanner, setHypeBanner] = useState<{
     id: string;
@@ -485,6 +496,14 @@ export function BrowseSection({
   const [inspectData, setInspectData] = useState<InspectResult | null>(null);
   const [activeVideo, setActiveVideo] = useState<ExtractedVideo | null>(null);
 
+  // Separate season browsing state so tapping Season 1/2 lets users pick an episode
+  // instead of force-jumping straight into playing Episode 1.
+  const [browsedSeasonUrl, setBrowsedSeasonUrl] = useState<string | null>(null);
+  const [browsedSeasonLabel, setBrowsedSeasonLabel] = useState<string | null>(null);
+  const [browsedEpisodes, setBrowsedEpisodes] = useState<SeriesEpisodeLink[] | null>(null);
+  const [seasonLoading, setSeasonLoading] = useState(false);
+  const [seasonError, setSeasonError] = useState<string | null>(null);
+
   const [brokenPosters, setBrokenPosters] = useState<Record<string, boolean>>({});
 
   const [selectedMatch, setSelectedMatch] = useState<SportsMatchItem | null>(null);
@@ -500,6 +519,8 @@ export function BrowseSection({
   // Cancellation & stale-response guards so closed/old movies never pop back up on another tab
   const inspectSeqRef = useRef(0);
   const inspectAbortRef = useRef<AbortController | null>(null);
+  const seasonSeqRef = useRef(0);
+  const seasonAbortRef = useRef<AbortController | null>(null);
   const inspectCacheRef = useRef<Map<string, { data: InspectResult; cachedAt: number }>>(
     new Map(),
   );
@@ -521,17 +542,78 @@ export function BrowseSection({
     sourceRef.current = source;
   }, [source]);
 
+  const movieVideoElRef = useRef<HTMLVideoElement | null>(null);
+  const rustVideoElRef = useRef<HTMLVideoElement | null>(null);
+
+  const handleMovieVideoElementReady = useCallback(
+    (el: HTMLVideoElement | null) => {
+      movieVideoElRef.current = el;
+      if (isVisible && mode === 'movies') {
+        onVideoElementReady(el);
+      }
+    },
+    [isVisible, mode, onVideoElementReady],
+  );
+
+  const handleRustVideoElementReady = useCallback(
+    (el: HTMLVideoElement | null) => {
+      rustVideoElRef.current = el;
+      if (isVisible && mode === 'sports') {
+        onVideoElementReady(el);
+      }
+    },
+    [isVisible, mode, onVideoElementReady],
+  );
+
+  useEffect(() => {
+    if (!isVisible || mode !== 'movies') {
+      const el = movieVideoElRef.current;
+      if (el && !el.paused) {
+        try {
+          el.pause();
+        } catch {
+          // Ignore pause errors
+        }
+      }
+    }
+    if (!isVisible || mode !== 'sports') {
+      const el = rustVideoElRef.current;
+      if (el && !el.paused) {
+        try {
+          el.pause();
+        } catch {
+          // Ignore pause errors
+        }
+      }
+    }
+    if (isVisible) {
+      onVideoElementReady(
+        mode === 'movies' ? movieVideoElRef.current : rustVideoElRef.current,
+      );
+    }
+  }, [isVisible, mode, onVideoElementReady]);
+
   const closeMoviePlayer = useCallback(() => {
     inspectSeqRef.current += 1;
+    seasonSeqRef.current += 1;
     if (inspectAbortRef.current) {
       inspectAbortRef.current.abort();
       inspectAbortRef.current = null;
+    }
+    if (seasonAbortRef.current) {
+      seasonAbortRef.current.abort();
+      seasonAbortRef.current = null;
     }
     setInspectLoading(false);
     setInspectData(null);
     setActiveVideo(null);
     setInspectError(null);
     setSelectedTitle(null);
+    setBrowsedSeasonUrl(null);
+    setBrowsedSeasonLabel(null);
+    setBrowsedEpisodes(null);
+    setSeasonLoading(false);
+    setSeasonError(null);
     onVideoElementReady(null);
     onNowWatchingChange?.(null);
   }, [onVideoElementReady, onNowWatchingChange]);
@@ -552,11 +634,16 @@ export function BrowseSection({
   useEffect(() => {
     return () => {
       inspectSeqRef.current += 1;
+      seasonSeqRef.current += 1;
       rustLiveSeqRef.current += 1;
       catalogSeqRef.current += 1;
       if (inspectAbortRef.current) {
         inspectAbortRef.current.abort();
         inspectAbortRef.current = null;
+      }
+      if (seasonAbortRef.current) {
+        seasonAbortRef.current.abort();
+        seasonAbortRef.current = null;
       }
       if (hypeTimerRef.current !== null) {
         window.clearTimeout(hypeTimerRef.current);
@@ -922,6 +1009,18 @@ export function BrowseSection({
         setActiveResumeTime(resumeAt > 1 ? resumeAt : 0);
       }
 
+      // Reset season browse state when explicitly loading a playable movie/episode
+      seasonSeqRef.current += 1;
+      if (seasonAbortRef.current) {
+        seasonAbortRef.current.abort();
+        seasonAbortRef.current = null;
+      }
+      setBrowsedSeasonUrl(null);
+      setBrowsedSeasonLabel(null);
+      setBrowsedEpisodes(null);
+      setSeasonLoading(false);
+      setSeasonError(null);
+
       closeRustPlayer();
 
       const cached = inspectCacheRef.current.get(targetUrl);
@@ -987,6 +1086,65 @@ export function BrowseSection({
     [closeRustPlayer, onRecordHistory],
   );
 
+  // Browse episodes for a season WITHOUT changing activeVideo or auto-playing Episode 1
+  const loadSeasonEpisodes = useCallback(
+    async (season: SeriesSeasonLink) => {
+      if (season.active && !browsedSeasonUrl) {
+        setBrowsedSeasonUrl(null);
+        setBrowsedSeasonLabel(null);
+        setBrowsedEpisodes(null);
+        setSeasonError(null);
+        setSeasonLoading(false);
+        return;
+      }
+
+      const reqId = ++seasonSeqRef.current;
+      if (seasonAbortRef.current) {
+        seasonAbortRef.current.abort();
+      }
+      const controller = new AbortController();
+      seasonAbortRef.current = controller;
+
+      setBrowsedSeasonUrl(season.url);
+      setBrowsedSeasonLabel(season.label);
+      setSeasonError(null);
+
+      const cached = inspectCacheRef.current.get(season.url);
+      if (cached && Date.now() - cached.cachedAt < 30 * 60_000) {
+        setBrowsedEpisodes(cached.data.episodes || []);
+        setSeasonLoading(false);
+        return;
+      }
+
+      setSeasonLoading(true);
+      try {
+        const payload = await safeFetchJson<InspectResult>(
+          '/api/inspect',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url: season.url }),
+            signal: controller.signal,
+          },
+          'Could not load episodes for this season.',
+        );
+        if (controller.signal.aborted || seasonSeqRef.current !== reqId) return;
+        inspectCacheRef.current.set(season.url, { data: payload, cachedAt: Date.now() });
+        setBrowsedEpisodes(payload.episodes || []);
+      } catch (err) {
+        if (controller.signal.aborted || seasonSeqRef.current !== reqId) return;
+        setSeasonError(err instanceof Error ? err.message : 'Failed to load season episodes.');
+        setBrowsedEpisodes([]);
+      } finally {
+        if (seasonSeqRef.current === reqId) {
+          seasonAbortRef.current = null;
+          setSeasonLoading(false);
+        }
+      }
+    },
+    [browsedSeasonUrl],
+  );
+
   useEffect(() => {
     if (!externalPlayRequest) return;
     if (lastPlayNonceRef.current === externalPlayRequest.nonce) return;
@@ -1022,18 +1180,92 @@ export function BrowseSection({
   const spotlightItems = catalog?.spotlight || [];
   const showSpotlight = !isRust && !activeQuery && spotlightItems.length > 0;
 
-  const switchSource = (nextSource: CatalogSourceId) => {
-    if (nextSource === source) return;
-    // Always stop and clear any open movie/series or live match player when changing sources
-    closeMoviePlayer();
-    closeRustPlayer();
-    setSource(nextSource);
+  const isWatchingMovie = Boolean(inspectLoading || inspectData || inspectError);
+  const isActiveModeWatching = mode === 'movies' ? isWatchingMovie : Boolean(selectedMatch);
+
+  const heroItems = useMemo(() => {
+    if (isRust) return [];
+    const pool = spotlightItems.length > 0 ? spotlightItems : catalog?.items || [];
+    const withPosters = pool.filter((item) => item.posterUrl && !brokenPosters[item.id]);
+    return (withPosters.length > 0 ? withPosters : pool).slice(0, 5);
+  }, [isRust, spotlightItems, catalog?.items, brokenPosters]);
+
+  const activeHero = heroItems.length > 0 ? heroItems[heroIndex % heroItems.length] : null;
+  const showHero =
+    !isRust &&
+    !isActiveModeWatching &&
+    !activeQuery &&
+    page === 1 &&
+    !selectedTitle &&
+    !catalogLoading &&
+    !catalogError &&
+    Boolean(activeHero);
+
+  useEffect(() => {
+    if (!showHero || heroItems.length <= 1 || searchBarOpen) return;
+    const timer = window.setInterval(() => {
+      setHeroIndex((idx) => (idx + 1) % heroItems.length);
+    }, 7000);
+    return () => window.clearInterval(timer);
+  }, [showHero, heroItems.length, searchBarOpen]);
+
+  useEffect(() => {
+    setHeroIndex(0);
+  }, [source, activeFilter.category, activeFilter.tag, activeFilter.genre, activeFilter.lang]);
+
+  // Sync catalog source whenever app switches between Movies / Sports or user changes Movie Source in Settings
+  // Preserve active movie/match playback so accidental tab switches never discard what you were watching.
+  const prevTargetSourceRef = useRef<CatalogSourceId>(targetSource);
+  useEffect(() => {
+    if (prevTargetSourceRef.current === targetSource) return;
+    prevTargetSourceRef.current = targetSource;
+    setSource(targetSource);
     setActiveFilter(DEFAULT_FILTER);
     setActiveQuery('');
     setSearchInput('');
+    setSearchBarOpen(false);
     setPage(1);
-    setOpenAccordion(nextSource === 'rust' ? 'favorites' : 'categories');
-  };
+    setOpenAccordion(targetSource === 'rust' ? 'favorites' : 'categories');
+  }, [targetSource]);
+
+  // Expand & focus the search bar when the user taps the top-bar search icon
+  useEffect(() => {
+    if (searchOpenNonce === lastSearchNonceRef.current) return;
+    lastSearchNonceRef.current = searchOpenNonce;
+    setSearchBarOpen(true);
+    window.setTimeout(() => {
+      searchInputRef.current?.focus();
+    }, 60);
+  }, [searchOpenNonce]);
+
+  // Return to Browse Home when tapping/double-tapping Browse while already on Browse
+  useEffect(() => {
+    if (browseHomeNonce === lastBrowseHomeNonceRef.current) return;
+    lastBrowseHomeNonceRef.current = browseHomeNonce;
+    closeMoviePlayer();
+    setSource(movieSource);
+    setActiveFilter(DEFAULT_FILTER);
+    setActiveQuery('');
+    setSearchInput('');
+    setSearchBarOpen(false);
+    setPage(1);
+    setDrawerOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [browseHomeNonce, closeMoviePlayer, movieSource]);
+
+  // Return to Sports Home when tapping/double-tapping Sports while already on Sports
+  useEffect(() => {
+    if (sportsHomeNonce === lastSportsHomeNonceRef.current) return;
+    lastSportsHomeNonceRef.current = sportsHomeNonce;
+    closeRustPlayer();
+    setActiveFilter(DEFAULT_FILTER);
+    setActiveQuery('');
+    setSearchInput('');
+    setSearchBarOpen(false);
+    setPage(1);
+    setDrawerOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [sportsHomeNonce, closeRustPlayer]);
 
   const handlePlayRustMatch = useCallback(
     (match: SportsMatchItem) => {
@@ -1048,6 +1280,33 @@ export function BrowseSection({
       void refreshRustLiveFeeds(match, false);
     },
     [closeMoviePlayer, refreshRustLiveFeeds],
+  );
+
+  const handlePlayGlobalLiveStream = useCallback(
+    (stream: SportsStreamOption) => {
+      const sameTitle = globalLiveStreams.filter((s) => s.title === stream.title);
+      const parts = stream.title.split(/\s+vs\.?\s+|\s+-\s+/i);
+      const syntheticMatch: SportsMatchItem = {
+        id: `live_${stream.id}`,
+        homeTeam: parts[0]?.trim() || stream.title,
+        awayTeam: parts[1]?.trim() || 'Live Broadcast',
+        competition: 'Live Stream',
+        sport: 'Sports',
+        status: 'live',
+        statusText: 'LIVE',
+        startTime: new Date().toISOString(),
+        isFeatured: true,
+        liveStreams: sameTitle.length > 0 ? sameTitle : [stream],
+      };
+      closeMoviePlayer();
+      setSelectedMatch(syntheticMatch);
+      setMatchLiveStreams(sameTitle.length > 0 ? sameTitle : [stream]);
+      setActiveRustStream(stream);
+      setUseBackupStream(false);
+      setRustLiveError(null);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [closeMoviePlayer, globalLiveStreams],
   );
 
   useEffect(() => {
@@ -1127,11 +1386,27 @@ export function BrowseSection({
                 >
                   <X className="h-4 w-4" />
                 </button>
-                <span className="font-display text-lg font-extrabold tracking-tight uppercase">
-                  <span className="text-[var(--sv-accent)]">{activeSourceName.slice(0, 2)}</span>
-                  <span className="text-[var(--sv-text)]">{activeSourceName.slice(2)}</span>
+                <span className="font-display text-lg font-extrabold tracking-tight">
+                  <span className="text-[var(--sv-text)]">{isRust ? 'Sports' : 'Movies'}</span>
+                  {!isRust && (
+                    <span className="ml-2 font-mono text-[10px] font-medium uppercase tracking-wider text-[var(--sv-muted)]">
+                      {source}
+                    </span>
+                  )}
                 </span>
               </div>
+              {!isRust && onOpenSettings && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    onOpenSettings();
+                  }}
+                  className="rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2 py-1 text-[11px] font-medium text-[var(--sv-muted)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-text)]"
+                >
+                  Switch
+                </button>
+              )}
             </div>
 
             <div className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
@@ -1725,104 +2000,62 @@ export function BrowseSection({
       )}
 
       <div className="relative space-y-5">
-      {/* Direct Rust Live Match Player (Language / Channel Selector) */}
-      {selectedMatch && (
-        <section className="overflow-hidden rounded-2xl border border-[#5B36A8]/80 bg-[#140E24]/95 p-4 shadow-xl shadow-purple-950/40 sm:p-5">
-          <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-purple-300">
-                <Radio className="h-3.5 w-3.5 text-[#A855F7]" />
-                <span>Rust Live</span>
-                {selectedMatch.competition && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span className="text-purple-200/80">{selectedMatch.competition}</span>
-                  </>
-                )}
-                {selectedMatch.status === 'live' && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-red-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-red-300 ring-1 ring-red-500/40">
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-400" />
-                    LIVE
-                  </span>
-                )}
-              </div>
-              <h2 className="mt-1 truncate font-display text-lg font-bold text-white sm:text-xl">
-                {selectedMatch.homeTeam} vs {selectedMatch.awayTeam}
-              </h2>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-2">
-              <button
-                type="button"
-                disabled={rustLiveLoading}
-                onClick={() => void refreshRustLiveFeeds(selectedMatch, true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#34245C] bg-[#0B0714]/85 px-3 py-1.5 text-xs font-semibold text-purple-100 transition hover:border-[#A855F7] disabled:opacity-60"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 ${rustLiveLoading ? 'animate-spin' : ''}`} />
-                <span>{rustLiveLoading ? 'Checking…' : 'Check Live Feeds'}</span>
-              </button>
-
+      {/* Dedicated Obsidian & Amber Live Sports Watch Page */}
+      {mode === 'sports' && selectedMatch && (
+        <div className="sv-fade-up space-y-5">
+          {/* Sleek Dedicated Sports Top Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
                 onClick={closeRustPlayer}
-                className="rounded-lg border border-[#34245C] bg-[#0B0714]/85 p-1.5 text-purple-200/80 transition hover:border-[#A855F7] hover:text-white"
-                aria-label="Close live player"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[var(--sv-surface)] px-3.5 text-xs font-semibold text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)] active:scale-[0.97]"
+                aria-label="Back to Sports"
               >
-                <X className="h-4 w-4" />
+                <ChevronLeft className="h-4 w-4" />
+                <span>Back</span>
               </button>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.18em] text-[var(--sv-accent)] uppercase">
+                  <Radio className="h-3 w-3 shrink-0" />
+                  <span>Live Sports</span>
+                  {selectedMatch.competition && (
+                    <>
+                      <span className="text-white/30" aria-hidden="true">·</span>
+                      <span className="truncate text-white/70">{selectedMatch.competition}</span>
+                    </>
+                  )}
+                  {selectedMatch.status === 'live' && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-red-500/20 px-2 py-0.5 text-[9px] font-bold tracking-wider text-red-300 ring-1 ring-red-500/40">
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-400" />
+                      {selectedMatch.statusText || 'LIVE'}
+                    </span>
+                  )}
+                </div>
+                <h2 className="truncate font-display text-base font-bold text-[var(--sv-text)] sm:text-lg">
+                  {selectedMatch.homeTeam} vs {selectedMatch.awayTeam}
+                </h2>
+              </div>
             </div>
+
+            <button
+              type="button"
+              disabled={rustLiveLoading}
+              onClick={() => void refreshRustLiveFeeds(selectedMatch, true)}
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[var(--sv-surface)] px-3.5 text-xs font-semibold text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] disabled:opacity-60 active:scale-[0.96]"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 text-[var(--sv-accent)] ${rustLiveLoading ? 'animate-spin' : ''}`} />
+              <span>{rustLiveLoading ? 'Scanning…' : 'Check Live Site'}</span>
+            </button>
           </div>
 
-          {/* Language & Channel Picker */}
-          {matchLiveStreams.length > 0 && (
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-semibold tracking-wider text-purple-300/80 uppercase">
-                Channels:
-              </span>
-              {matchLiveStreams.map((stream) => {
-                const isSelected = activeRustStream?.id === stream.id;
-                return (
-                  <button
-                    key={stream.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveRustStream(stream);
-                      setUseBackupStream(false);
-                    }}
-                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                      isSelected
-                        ? 'border-[#A855F7] bg-[#A855F7] text-white shadow-sm'
-                        : 'border-[#34245C] bg-[#0B0714]/85 text-purple-100 hover:border-[#A855F7]'
-                    }`}
-                  >
-                    {stream.label}
-                  </button>
-                );
-              })}
-
-              {activeRustStream?.backupUrl && (
-                <button
-                  type="button"
-                  onClick={() => setUseBackupStream((prev) => !prev)}
-                  className={`ml-auto rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
-                    useBackupStream
-                      ? 'border-amber-400/70 bg-amber-500/20 text-amber-200'
-                      : 'border-[#34245C] bg-[#0B0714]/85 text-purple-200/85 hover:border-[#A855F7]'
-                  }`}
-                >
-                  {useBackupStream ? 'Using Backup' : 'Backup Server'}
-                </button>
-              )}
-            </div>
-          )}
-
           {rustLiveError && (
-            <div className="mb-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200">
+            <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-300">
               {rustLiveError}
             </div>
           )}
 
-          {/* Direct Playback Viewport */}
+          {/* Unobstructed Theater Stage (zero transform/overflow wrapping VideoTheater/RustEmbedPlayer) */}
           {activeRustStream && activeRustStreamUrl ? (
             activeRustDirectVideo ? (
               <VideoTheater
@@ -1835,7 +2068,7 @@ export function BrowseSection({
                 onRelaySessionBind={onRelaySessionBind}
                 onRelaySessionEnd={onRelaySessionEnd}
                 onOpenCast={(el) => onOpenCast(activeRustDirectVideo, el)}
-                onVideoElementReady={onVideoElementReady}
+                onVideoElementReady={handleRustVideoElementReady}
                 onMinimizeToMini={
                   onMinimizeToMini
                     ? (curTime) => {
@@ -1864,65 +2097,37 @@ export function BrowseSection({
                 }
               />
             ) : (
-              <div className="space-y-2">
-                <RustEmbedPlayer
-                  src={activeRustStreamUrl}
-                  title={`${selectedMatch.homeTeam} vs ${selectedMatch.awayTeam}`}
-                  channelLabel={activeRustStream.label}
-                  isLive={selectedMatch.status === 'live'}
-                />
-                {onStartWatchParty && (
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onStartWatchParty({
-                          title: `${selectedMatch.homeTeam} vs ${selectedMatch.awayTeam}`,
-                          streamUrl: activeRustStreamUrl,
-                          pageUrl: activeRustStreamUrl,
-                          posterUrl: selectedMatch.competitionLogo,
-                          source: 'rust',
-                          playbackKind: 'embed',
-                          format: 'embed',
-                        })
-                      }
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#4C3482] bg-[#1D1433]/90 px-3.5 py-2 text-xs font-semibold text-purple-100 transition hover:border-[#A855F7] hover:text-white"
-                    >
-                      <Users className="h-3.5 w-3.5 text-[#C084FC]" />
-                      <span>Watch Party (Chat &amp; Reactions)</span>
-                    </button>
-                  </div>
-                )}
-              </div>
+              <RustEmbedPlayer
+                src={activeRustStreamUrl}
+                title={`${selectedMatch.homeTeam} vs ${selectedMatch.awayTeam}`}
+                channelLabel={activeRustStream.label}
+                isLive={selectedMatch.status === 'live'}
+              />
             )
           ) : (
-            <div className="rounded-xl border border-[#34245C] bg-[#0B0714]/80 px-5 py-8 text-center">
+            <div className="rounded-3xl border border-white/10 bg-[#101218] px-5 py-10 text-center">
               {rustLiveLoading ? (
-                <div className="flex flex-col items-center gap-2.5 text-sm text-purple-200/85">
-                  <Loader2 className="h-6 w-6 animate-spin text-[#A855F7]" />
-                  <span>Looking for active language channels…</span>
+                <div className="flex flex-col items-center gap-3 text-sm text-[var(--sv-muted)]">
+                  <Loader2 className="h-7 w-7 animate-spin text-[var(--sv-accent)]" />
+                  <span>Scanning fetched website for live channels…</span>
                 </div>
               ) : (
                 <>
-                  <Radio className="mx-auto h-7 w-7 text-purple-300/60" />
-                  <p className="mt-2.5 text-sm font-semibold text-white">
-                    No live feed yet
+                  <Radio className="mx-auto h-8 w-8 text-[var(--sv-accent)]/70" />
+                  <p className="mt-3 text-sm font-bold text-white">
+                    No live stream found on the site yet
                   </p>
-                  <p className="mx-auto mt-1 max-w-sm text-xs text-purple-200/70">
-                    Links usually go live ~15 min before kickoff.
+                  <p className="mx-auto mt-1 max-w-sm text-xs text-white/60">
+                    Live broadcasts usually appear ~15 minutes before kickoff. Tap Check Live Site to scan again.
                   </p>
                   {(rustLiveCheckedAt || rustLiveUpdated) && (
-                    <p className="mt-2 font-mono text-[10px] text-purple-300/65">
+                    <p className="mt-2 font-mono text-[10px] text-white/45">
                       {rustLiveCheckedAt && (
-                        <span>
-                          Last checked: {new Date(rustLiveCheckedAt).toLocaleString()}
-                        </span>
+                        <span>Checked {new Date(rustLiveCheckedAt).toLocaleTimeString()}</span>
                       )}
                       {rustLiveCheckedAt && rustLiveUpdated && <span aria-hidden="true"> · </span>}
                       {rustLiveUpdated && (
-                        <span>
-                          Schedule updated: {new Date(rustLiveUpdated).toLocaleString()}
-                        </span>
+                        <span>Updated {new Date(rustLiveUpdated).toLocaleTimeString()}</span>
                       )}
                     </p>
                   )}
@@ -1930,10 +2135,10 @@ export function BrowseSection({
                     <button
                       type="button"
                       onClick={() => void refreshRustLiveFeeds(selectedMatch, true)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#A855F7] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#C084FC]"
+                      className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--sv-accent)] px-5 text-xs font-bold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)]"
                     >
                       <RefreshCw className="h-3.5 w-3.5" />
-                      <span>Check Live Feeds</span>
+                      <span>Check Live Site</span>
                     </button>
                     {selectedMatch.watchUrl && (
                       <button
@@ -1946,7 +2151,7 @@ export function BrowseSection({
                             selectedMatch.homeLogo || selectedMatch.awayLogo,
                           )
                         }
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#34245C] bg-[#140E24] px-3.5 py-2 text-xs font-semibold text-purple-100 transition hover:border-[#A855F7]"
+                        className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-4 text-xs font-semibold text-white transition hover:border-[var(--sv-accent)]"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
                         <span>Try Match Page</span>
@@ -1958,450 +2163,1140 @@ export function BrowseSection({
             </div>
           )}
 
+          {/* Cinematic Match Scoreboard & Controls Card */}
+          <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#101218] p-4 sm:p-6">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 left-1/2 h-48 w-96 -translate-x-1/2 rounded-full bg-amber-500/10 blur-3xl"
+            />
+            <div className="relative space-y-4">
+              {/* Team Matchup Scoreboard Row */}
+              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+                <div className="flex min-w-0 flex-col items-center gap-2 text-center sm:flex-row sm:justify-end sm:gap-3 sm:text-right">
+                  <span className="line-clamp-2 font-display text-sm font-bold text-white sm:order-1 sm:text-lg">
+                    {selectedMatch.homeTeam}
+                  </span>
+                  {selectedMatch.homeLogo ? (
+                    <img
+                      src={selectedMatch.homeLogo}
+                      alt={selectedMatch.homeTeam}
+                      referrerPolicy="no-referrer"
+                      className="h-11 w-11 shrink-0 rounded-full border border-white/15 bg-black/40 object-contain p-1.5 sm:order-2 sm:h-12 sm:w-12"
+                    />
+                  ) : (
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/60 sm:order-2 sm:h-12 sm:w-12">
+                      <Shield className="h-5 w-5" />
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex min-w-[88px] flex-col items-center text-center font-mono">
+                  {typeof selectedMatch.homeScore === 'number' &&
+                  typeof selectedMatch.awayScore === 'number' ? (
+                    <div className="rounded-2xl border border-amber-500/35 bg-black/55 px-3.5 py-1.5 text-xl font-extrabold text-white tabular-nums sm:text-2xl">
+                      {selectedMatch.homeScore} – {selectedMatch.awayScore}
+                    </div>
+                  ) : (
+                    <span className="rounded-full border border-white/15 bg-black/50 px-3 py-1 text-xs font-bold tracking-wider text-[var(--sv-accent)]">
+                      VS
+                    </span>
+                  )}
+                  <span className="mt-1 text-[10px] font-semibold tracking-wider text-white/55 uppercase">
+                    {selectedMatch.status === 'live'
+                      ? selectedMatch.statusText || 'LIVE NOW'
+                      : new Date(selectedMatch.startTime).toLocaleString([], {
+                          month: 'short',
+                          day: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                  </span>
+                </div>
+
+                <div className="flex min-w-0 flex-col items-center gap-2 text-center sm:flex-row sm:justify-start sm:gap-3 sm:text-left">
+                  {selectedMatch.awayLogo ? (
+                    <img
+                      src={selectedMatch.awayLogo}
+                      alt={selectedMatch.awayTeam}
+                      referrerPolicy="no-referrer"
+                      className="h-11 w-11 shrink-0 rounded-full border border-white/15 bg-black/40 object-contain p-1.5 sm:h-12 sm:w-12"
+                    />
+                  ) : (
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/60 sm:h-12 sm:w-12">
+                      <Shield className="h-5 w-5" />
+                    </span>
+                  )}
+                  <span className="line-clamp-2 font-display text-sm font-bold text-white sm:text-lg">
+                    {selectedMatch.awayTeam}
+                  </span>
+                </div>
+              </div>
+
+              {/* Primary Action Pills */}
+              <div className="flex flex-wrap items-center justify-center gap-2 border-t border-white/10 pt-4 sm:justify-start">
+                {onStartWatchParty && activeRustStream && activeRustStreamUrl && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onStartWatchParty({
+                        title: `${selectedMatch.homeTeam} vs ${selectedMatch.awayTeam}`,
+                        streamUrl: activeRustDirectVideo ? activeRustDirectVideo.url : activeRustStreamUrl,
+                        pageUrl: activeRustStreamUrl,
+                        posterUrl: selectedMatch.competitionLogo,
+                        source: 'rust',
+                        playbackKind: activeRustDirectVideo ? 'video' : 'embed',
+                        format: activeRustDirectVideo
+                          ? activeRustDirectVideo.format === 'mp4' || activeRustDirectVideo.format === 'webm'
+                            ? activeRustDirectVideo.format
+                            : 'hls'
+                          : 'embed',
+                      })
+                    }
+                    className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--sv-accent)] px-5 text-xs font-bold whitespace-nowrap text-[var(--sv-accent-fg)] shadow-lg shadow-black/40 transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]"
+                  >
+                    <Users className="h-4 w-4" />
+                    <span>Watch Party</span>
+                  </button>
+                )}
+
+                {activeRustDirectVideo && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenCast(activeRustDirectVideo)}
+                    className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-4 text-xs font-semibold text-white transition hover:border-[var(--sv-accent)] active:scale-[0.97]"
+                  >
+                    <Tv className="h-3.5 w-3.5" />
+                    <span>Cast</span>
+                  </button>
+                )}
+
+                {activeRustStream?.backupUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setUseBackupStream((prev) => !prev)}
+                    className={`inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition active:scale-[0.97] ${
+                      useBackupStream
+                        ? 'border-amber-400/70 bg-amber-500/20 text-amber-200'
+                        : 'border-white/15 bg-white/5 text-white/85 hover:border-[var(--sv-accent)]'
+                    }`}
+                  >
+                    <span>{useBackupStream ? 'Using Backup' : 'Backup Server'}</span>
+                  </button>
+                )}
+              </div>
+
+              {/* Channel / Language Selector Chips */}
+              {matchLiveStreams.length > 0 && (
+                <div className="space-y-2 border-t border-white/10 pt-3">
+                  <div className="font-mono text-[10px] font-semibold tracking-[0.18em] text-white/55 uppercase">
+                    Broadcast Channels ({matchLiveStreams.length})
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {matchLiveStreams.map((stream) => {
+                      const isSelected = activeRustStream?.id === stream.id;
+                      return (
+                        <button
+                          key={stream.id}
+                          type="button"
+                          onClick={() => {
+                            setActiveRustStream(stream);
+                            setUseBackupStream(false);
+                          }}
+                          className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition active:scale-[0.96] ${
+                            isSelected
+                              ? 'border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]'
+                              : 'border-white/15 bg-black/45 text-white/85 hover:border-[var(--sv-accent)]/70'
+                          }`}
+                        >
+                          {stream.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+
           {/* Other Live Broadcasts On Air Right Now */}
           {otherLiveStreams.length > 0 && (
-            <div className="mt-4 border-t border-[#34245C]/80 pt-3">
-              <div className="mb-2 text-[11px] font-semibold tracking-wider text-purple-300/80 uppercase">
-                Live Right Now
+            <section className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-display text-base font-bold text-[var(--sv-text)]">
+                  Live Right Now
+                </h3>
+                <span className="font-mono text-[11px] text-white/55 tabular-nums">
+                  {otherLiveStreams.length} on air
+                </span>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {otherLiveStreams.slice(0, 8).map((stream) => (
+              <HorizontalSlider className="flex gap-2 pb-1" ariaLabel="Live broadcasts">
+                {otherLiveStreams.slice(0, 12).map((stream) => (
                   <button
                     key={stream.id}
                     type="button"
-                    onClick={() => {
-                      setMatchLiveStreams(globalLiveStreams.filter((s) => s.title === stream.title));
-                      setActiveRustStream(stream);
-                      setUseBackupStream(false);
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#34245C] bg-[#0B0714]/85 px-2.5 py-1.5 text-xs font-medium text-purple-100 transition hover:border-[#A855F7]"
+                    onClick={() => handlePlayGlobalLiveStream(stream)}
+                    className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/12 bg-[var(--sv-surface)] px-3.5 py-2 text-xs font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]"
                   >
-                    <span className="h-1.5 w-1.5 rounded-full bg-red-400" />
-                    <span className="max-w-[180px] truncate">{stream.title}</span>
-                    <span className="rounded bg-purple-500/25 px-1.5 py-0.5 font-mono text-[10px] text-purple-200">
+                    <span className="h-2 w-2 rounded-full bg-red-400 animate-pulse" />
+                    <span className="max-w-[190px] truncate">{stream.title}</span>
+                    <span className="rounded-full bg-[var(--sv-accent-soft)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--sv-accent)]">
                       {stream.label}
                     </span>
                   </button>
                 ))}
-              </div>
-            </div>
+              </HorizontalSlider>
+            </section>
           )}
-        </section>
+        </div>
       )}
 
-      {/* Active Movie / Series Theater Player */}
-      {(inspectLoading || inspectData || inspectError) && (
-        <section className="rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-4 sm:p-5">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 text-xs font-medium text-[var(--sv-accent)]">
-                <Flame className="h-3.5 w-3.5" />
-                <span>{SOURCE_LABELS[selectedSource]} Stream</span>
+      {/* Dedicated Netflix / Prime Video Movie & Web Series Watch Page */}
+      {isWatchingMovie && (() => {
+        const isSeries = Boolean(inspectData?.seasons?.length || inspectData?.episodes?.length);
+        const displayTitle = selectedTitle || inspectData?.pageTitle || activeVideo?.title || 'Now Playing';
+        const posterUrl = activeVideo?.posterUrl || inspectData?.images?.[0]?.url;
+        const baseEpisodes = inspectData?.episodes || [];
+        const episodes = browsedEpisodes !== null ? browsedEpisodes : baseEpisodes;
+        const activeEpIdx = baseEpisodes.findIndex((ep) => ep.active);
+        const nextEpisode =
+          activeEpIdx >= 0 && activeEpIdx + 1 < baseEpisodes.length ? baseEpisodes[activeEpIdx + 1] : null;
+        const isBrowsingDifferentSeason = Boolean(browsedSeasonUrl);
+        const matchingCatalogItem =
+          catalog?.items.find((it) => it.pageUrl === inspectData?.finalUrl) ||
+          catalog?.spotlight?.find((it) => it.pageUrl === inspectData?.finalUrl) ||
+          null;
+        const isSavedLater = Boolean(
+          matchingCatalogItem && watchLaterUrls?.has(matchingCatalogItem.pageUrl),
+        );
+        const relatedItems = (catalog?.items || [])
+          .filter((it) => it.pageUrl !== inspectData?.finalUrl && it.title !== displayTitle)
+          .slice(0, 6);
+
+        return (
+          <div className={`sv-fade-up space-y-5 ${mode === 'movies' ? '' : 'hidden'}`}>
+            {/* Sleek Dedicated Watch Top Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex min-w-0 items-center gap-3">
+                <button
+                  type="button"
+                  onClick={closeMoviePlayer}
+                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-[var(--sv-surface)] px-3.5 text-xs font-semibold text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)] active:scale-[0.97]"
+                  aria-label="Back to Browse"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  <span>Back</span>
+                </button>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.2em] text-[var(--sv-accent)] uppercase">
+                    <Flame className="h-3 w-3" />
+                    <span>{isSeries ? 'Web Series' : 'Movie'}</span>
+                  </div>
+                  <h2 className="truncate font-display text-base font-bold text-[var(--sv-text)] sm:text-lg">
+                    {displayTitle}
+                  </h2>
+                </div>
               </div>
-              <h2 className="mt-0.5 truncate font-display text-lg font-bold text-[var(--sv-text)]">
-                {selectedTitle || inspectData?.pageTitle}
-              </h2>
+
+              <div className="flex shrink-0 items-center gap-2">
+                {inspectData && onShareMovieToChat && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onShareMovieToChat(
+                        inspectData.pageTitle || selectedTitle || 'Movie',
+                        inspectData.finalUrl,
+                      )
+                    }
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/15 bg-[var(--sv-surface)] px-3 text-xs font-semibold text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.96]"
+                    title="Send to a friend"
+                  >
+                    <Send className="h-3.5 w-3.5 text-[var(--sv-accent)]" />
+                    <span className="hidden sm:inline">Send</span>
+                  </button>
+                )}
+
+                {inspectData && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenInExtractor(inspectData.finalUrl)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/15 bg-[var(--sv-surface)] px-3 text-xs font-semibold text-[var(--sv-muted)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-text)] active:scale-[0.96]"
+                    title="Open in Link Extractor"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Extractor</span>
+                  </button>
+                )}
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              {inspectData && onShareMovieToChat && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    onShareMovieToChat(
-                      inspectData.pageTitle || selectedTitle || 'Movie',
-                      inspectData.finalUrl,
-                    )
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3 py-1.5 text-xs font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]"
-                >
-                  <Send className="h-3.5 w-3.5 text-[var(--sv-accent)]" />
-                  <span>Send to Friend</span>
-                </button>
-              )}
+            {/* Unobstructed Theater Stage (zero transform/overflow wrapping VideoTheater) */}
+            {inspectLoading ? (
+              <div className="flex aspect-video flex-col items-center justify-center gap-3 rounded-2xl border border-white/10 bg-[var(--sv-surface)] text-sm text-[var(--sv-muted)]">
+                <Loader2 className="h-7 w-7 animate-spin text-[var(--sv-accent)]" />
+                <span>Preparing stream from {SOURCE_LABELS[selectedSource]}…</span>
+              </div>
+            ) : (
+              <div className="space-y-5">
+                {inspectError && (
+                  <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-300">
+                    {inspectError}
+                  </div>
+                )}
 
-              {inspectData && (
-                <button
-                  type="button"
-                  onClick={() => onOpenInExtractor(inspectData.finalUrl)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3 py-1.5 text-xs font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]"
-                >
-                  <ExternalLink className="h-3.5 w-3.5 text-[var(--sv-muted)]" />
-                  <span>Extractor View</span>
-                </button>
-              )}
+                {activeVideo && (
+                  <VideoTheater
+                    key={`${activeVideo.id}:${activeVideo.url}`}
+                    video={activeVideo}
+                    useRelay={useRelay}
+                    theaterGlow={theaterGlow}
+                    defaultPlaybackRate={defaultPlaybackRate}
+                    initialTime={activeResumeTime}
+                    onToggleRelay={onToggleRelay}
+                    onRelaySessionBind={onRelaySessionBind}
+                    onRelaySessionEnd={onRelaySessionEnd}
+                    onOpenCast={(el) => onOpenCast(activeVideo, el)}
+                    onVideoElementReady={handleMovieVideoElementReady}
+                    onMinimizeToMini={
+                      onMinimizeToMini
+                        ? (curTime) => {
+                            onMinimizeToMini(activeVideo, curTime);
+                            closeMoviePlayer();
+                          }
+                        : undefined
+                    }
+                    onProgressUpdate={
+                      onProgressUpdate && inspectData
+                        ? (currentTime, duration) =>
+                            onProgressUpdate({
+                              key: inspectData.finalUrl,
+                              title: inspectData.pageTitle || selectedTitle || activeVideo.title,
+                              pageUrl: inspectData.finalUrl,
+                              streamUrl: activeVideo.url,
+                              posterUrl: activeVideo.posterUrl || inspectData.images?.[0]?.url,
+                              source: selectedSource,
+                              currentTime,
+                              duration,
+                            })
+                        : undefined
+                    }
+                    onOpenWatchParty={
+                      onStartWatchParty
+                        ? () =>
+                            onStartWatchParty({
+                              title: activeVideo.title || selectedTitle || 'Watch Party',
+                              streamUrl: activeVideo.url,
+                              pageUrl: inspectData?.finalUrl || undefined,
+                              posterUrl: activeVideo.posterUrl,
+                              source: selectedSource,
+                              playbackKind: 'video',
+                              format:
+                                activeVideo.format === 'mp4' || activeVideo.format === 'webm'
+                                  ? activeVideo.format
+                                  : 'hls',
+                            })
+                        : undefined
+                    }
+                  />
+                )}
 
+                {/* Cinematic Title Detail Card */}
+                <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#101218] p-4 sm:p-6">
+                  {posterUrl && (
+                    <>
+                      <img
+                        src={posterUrl}
+                        alt=""
+                        aria-hidden="true"
+                        referrerPolicy="no-referrer"
+                        className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-15 blur-2xl"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#08090C]/95 via-[#08090C]/85 to-[#08090C]/70"
+                      />
+                    </>
+                  )}
+
+                  <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start">
+                    {posterUrl && (
+                      <img
+                        src={posterUrl}
+                        alt={displayTitle}
+                        referrerPolicy="no-referrer"
+                        className="hidden aspect-[2/3] w-28 shrink-0 rounded-2xl border border-white/15 object-cover shadow-xl sm:block"
+                      />
+                    )}
+
+                    <div className="min-w-0 flex-1 space-y-3">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-white/70">
+                          <span className="font-semibold text-[var(--sv-accent)]">
+                            {isSeries ? 'Web Series' : 'Movie'}
+                          </span>
+                          {activeVideo?.format && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-mono uppercase">{activeVideo.format}</span>
+                            </>
+                          )}
+                          {inspectData && inspectData.videos.length > 0 && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="tabular-nums">
+                                {inspectData.videos.length}{' '}
+                                {inspectData.videos.length === 1 ? 'stream' : 'streams'}
+                              </span>
+                            </>
+                          )}
+                          {episodes.length > 0 && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="tabular-nums">{episodes.length} episodes</span>
+                            </>
+                          )}
+                        </div>
+                        <h1 className="mt-1 font-display text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
+                          {displayTitle}
+                        </h1>
+                      </div>
+
+                      {/* Primary Action Pills */}
+                      <div className="flex flex-wrap items-center gap-2">
+                        {onStartWatchParty && activeVideo && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onStartWatchParty({
+                                title: activeVideo.title || selectedTitle || 'Watch Party',
+                                streamUrl: activeVideo.url,
+                                pageUrl: inspectData?.finalUrl || undefined,
+                                posterUrl: activeVideo.posterUrl,
+                                source: selectedSource,
+                                playbackKind: 'video',
+                                format:
+                                  activeVideo.format === 'mp4' || activeVideo.format === 'webm'
+                                    ? activeVideo.format
+                                    : 'hls',
+                              })
+                            }
+                            className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--sv-accent)] px-5 text-xs font-bold whitespace-nowrap text-[var(--sv-accent-fg)] shadow-lg shadow-black/40 transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]"
+                          >
+                            <Users className="h-4 w-4" />
+                            <span>Watch Party</span>
+                          </button>
+                        )}
+
+                        {activeVideo && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenCast(activeVideo)}
+                            className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-4 text-xs font-semibold text-white backdrop-blur-xs transition hover:border-[var(--sv-accent)] active:scale-[0.97]"
+                          >
+                            <Tv className="h-3.5 w-3.5" />
+                            <span>Cast</span>
+                          </button>
+                        )}
+
+                        {matchingCatalogItem && onToggleWatchLater && (
+                          <button
+                            type="button"
+                            onClick={() => onToggleWatchLater(matchingCatalogItem)}
+                            className={`inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition active:scale-[0.97] ${
+                              isSavedLater
+                                ? 'border-[var(--sv-accent)] bg-[var(--sv-accent-soft)] text-[var(--sv-accent)]'
+                                : 'border-white/20 bg-white/10 text-white hover:border-white/40'
+                            }`}
+                          >
+                            <Bookmark className={`h-3.5 w-3.5 ${isSavedLater ? 'fill-current' : ''}`} />
+                            <span>{isSavedLater ? 'Saved' : 'Watch Later'}</span>
+                          </button>
+                        )}
+
+                        {nextEpisode && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void loadPlayablePage(
+                                nextEpisode.url,
+                                `${nextEpisode.number} · ${nextEpisode.title}`,
+                                selectedSource,
+                              )
+                            }
+                            className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--sv-accent)]/60 bg-[var(--sv-accent-soft)] px-4 text-xs font-bold text-[var(--sv-accent)] transition hover:bg-[var(--sv-accent)] hover:text-[var(--sv-accent-fg)] active:scale-[0.97]"
+                          >
+                            <Play className="h-3.5 w-3.5 fill-current" />
+                            <span>Next: E{nextEpisode.number}</span>
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Quality / Server Selector Chips */}
+                      {inspectData && inspectData.videos.length > 1 && (
+                        <div className="space-y-2 border-t border-white/10 pt-3">
+                          <div className="font-mono text-[10px] font-semibold tracking-[0.18em] text-white/60 uppercase">
+                            Streams &amp; Quality
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            {inspectData.videos.map((v, idx) => {
+                              const active = activeVideo?.id === v.id;
+                              return (
+                                <button
+                                  key={v.id}
+                                  type="button"
+                                  onClick={() => setActiveVideo(v)}
+                                  className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition active:scale-[0.96] ${
+                                    active
+                                      ? 'border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]'
+                                      : 'border-white/15 bg-black/45 text-white/85 hover:border-[var(--sv-accent)]/70'
+                                  }`}
+                                >
+                                  {v.qualityLabel || `Server ${idx + 1}`} · {v.format.toUpperCase()}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </section>
+
+                {/* Netflix-Style Web Series Seasons & Episodes Browser */}
+                {inspectData && (inspectData.seasons?.length || episodes.length > 0) && (
+                  <section className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <h2 className="font-display text-xl font-extrabold tracking-tight text-[var(--sv-text)]">
+                        Episodes
+                      </h2>
+                      {nextEpisode && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void loadPlayablePage(
+                              nextEpisode.url,
+                              `${nextEpisode.number} · ${nextEpisode.title}`,
+                              selectedSource,
+                            )
+                          }
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--sv-accent)] transition hover:text-[var(--sv-accent-hover)]"
+                        >
+                          <span>Play Next (E{nextEpisode.number})</span>
+                          <ChevronRight className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Season Tabs — selects season to browse episodes WITHOUT auto-playing E1 */}
+                    {inspectData.seasons && inspectData.seasons.length > 0 && (
+                      <HorizontalSlider className="flex items-center gap-2 pb-1" ariaLabel="Seasons">
+                        {inspectData.seasons.map((s) => {
+                          const isSelectedSeason = browsedSeasonUrl
+                            ? browsedSeasonUrl === s.url
+                            : s.active;
+                          return (
+                            <button
+                              key={s.url}
+                              type="button"
+                              onClick={() => void loadSeasonEpisodes(s)}
+                              className={`shrink-0 rounded-full border px-4 py-2 text-xs font-bold whitespace-nowrap transition active:scale-[0.97] ${
+                                isSelectedSeason
+                                  ? 'border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]'
+                                  : 'border-white/10 bg-[var(--sv-surface)] text-[var(--sv-text)]/85 hover:border-[var(--sv-accent)]/60'
+                              }`}
+                            >
+                              {s.label}
+                            </button>
+                          );
+                        })}
+                      </HorizontalSlider>
+                    )}
+
+                    {/* Browsing Hint when viewing a different season than what's currently playing */}
+                    {isBrowsingDifferentSeason && !seasonLoading && (
+                      <p className="text-xs text-[var(--sv-muted)]">
+                        Showing <span className="font-semibold text-[var(--sv-text)]">{browsedSeasonLabel}</span> — tap any episode below to play it.
+                      </p>
+                    )}
+
+                    {/* Season Loading State */}
+                    {seasonLoading ? (
+                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                        {[0, 1, 2, 3, 4, 5].map((i) => (
+                          <div
+                            key={i}
+                            className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[var(--sv-surface)] p-2.5"
+                          >
+                            <div className="aspect-video w-28 shrink-0 animate-pulse rounded-xl bg-white/10" />
+                            <div className="flex-1 space-y-2">
+                              <div className="h-3 w-16 animate-pulse rounded bg-white/10" />
+                              <div className="h-4 w-3/4 animate-pulse rounded bg-white/10" />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : seasonError ? (
+                      <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-300">
+                        {seasonError}
+                      </div>
+                    ) : episodes.length > 0 ? (
+                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                        {episodes.map((ep) => {
+                          const isPlayingNow =
+                            ep.url === inspectData.finalUrl || (!isBrowsingDifferentSeason && ep.active);
+                          return (
+                            <button
+                              key={ep.url}
+                              type="button"
+                              onClick={() =>
+                                void loadPlayablePage(
+                                  ep.url,
+                                  `${ep.number} · ${ep.title}`,
+                                  selectedSource,
+                                )
+                              }
+                              className={`group flex items-center gap-3 overflow-hidden rounded-2xl border p-2.5 text-left transition active:scale-[0.98] ${
+                                isPlayingNow
+                                  ? 'border-[var(--sv-accent)] bg-[var(--sv-accent-soft)] shadow-lg shadow-black/30'
+                                  : 'border-white/10 bg-[var(--sv-surface)] hover:border-[var(--sv-accent)]/50 hover:bg-[var(--sv-surface-2)]'
+                              }`}
+                            >
+                              {/* Cinematic 16:9 Episode Preview Tile */}
+                              <div className="relative flex aspect-video w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[#08090C]">
+                                {posterUrl ? (
+                                  <img
+                                    src={posterUrl}
+                                    alt=""
+                                    aria-hidden="true"
+                                    referrerPolicy="no-referrer"
+                                    className="h-full w-full object-cover opacity-55 transition duration-300 group-hover:scale-105 group-hover:opacity-75"
+                                  />
+                                ) : null}
+                                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/30" />
+                                <span
+                                  className={`relative inline-flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-xs transition ${
+                                    isPlayingNow
+                                      ? 'border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]'
+                                      : 'border-white/35 bg-black/55 text-white group-hover:border-[var(--sv-accent)] group-hover:bg-[var(--sv-accent)] group-hover:text-[var(--sv-accent-fg)]'
+                                  }`}
+                                >
+                                  <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+                                </span>
+                                <span className="absolute bottom-1 left-1.5 font-mono text-[9px] font-bold tracking-wider text-white/95 uppercase drop-shadow">
+                                  {isPlayingNow ? 'Playing' : `EP ${ep.number}`}
+                                </span>
+                              </div>
+
+                              {/* Episode Info */}
+                              <div className="min-w-0 flex-1 space-y-1">
+                                <div className="flex items-center gap-1.5">
+                                  <span
+                                    className={`font-mono text-[10px] font-bold uppercase ${
+                                      isPlayingNow ? 'text-[var(--sv-accent)]' : 'text-[var(--sv-muted)]'
+                                    }`}
+                                  >
+                                    Episode {ep.number}
+                                  </span>
+                                  {ep.duration && (
+                                    <>
+                                      <span className="text-[var(--sv-muted)]" aria-hidden="true">
+                                        ·
+                                      </span>
+                                      <span className="font-mono text-[10px] text-[var(--sv-muted)] tabular-nums">
+                                        {ep.duration}
+                                      </span>
+                                    </>
+                                  )}
+                                </div>
+                                <div
+                                  className={`line-clamp-2 text-xs font-bold leading-snug sm:text-sm ${
+                                    isPlayingNow
+                                      ? 'text-white'
+                                      : 'text-[var(--sv-text)] group-hover:text-[var(--sv-accent)]'
+                                  }`}
+                                >
+                                  {ep.title}
+                                </div>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="rounded-2xl border border-white/10 bg-[var(--sv-surface)] px-4 py-6 text-center text-xs text-[var(--sv-muted)]">
+                        No episodes listed for this season yet.
+                      </div>
+                    )}
+                  </section>
+                )}
+
+                {/* More Like This (3-column poster rail from loaded catalog) */}
+                {relatedItems.length > 0 && (
+                  <section className="space-y-3 pt-2">
+                    <h2 className="font-display text-lg font-bold tracking-tight text-[var(--sv-text)] sm:text-xl">
+                      More Like This
+                    </h2>
+                    <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3.5 md:grid-cols-6">
+                      {relatedItems.map((rel) => {
+                        const showRelImg = rel.posterUrl && !brokenPosters[rel.id];
+                        return (
+                          <button
+                            key={rel.pageUrl}
+                            type="button"
+                            onClick={() => handleSelectItem(rel)}
+                            className="group flex flex-col text-left active:scale-[0.97]"
+                          >
+                            <div className="sv-poster-card relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-white/10 bg-[var(--sv-surface)]">
+                              {showRelImg ? (
+                                <img
+                                  src={rel.posterUrl}
+                                  alt={rel.title}
+                                  referrerPolicy="no-referrer"
+                                  loading="lazy"
+                                  onError={() =>
+                                    setBrokenPosters((prev) => ({ ...prev, [rel.id]: true }))
+                                  }
+                                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                                />
+                              ) : (
+                                <div className="flex h-full w-full items-center justify-center bg-[var(--sv-surface-2)] text-[var(--sv-muted)]">
+                                  <Clapperboard className="h-6 w-6 opacity-60" />
+                                </div>
+                              )}
+                              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/80 to-transparent" />
+                            </div>
+                            <div className="mt-1.5 line-clamp-1 text-[12px] font-semibold text-[var(--sv-text)] group-hover:text-[var(--sv-accent)]">
+                              {rel.title}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
+      {/* Browse Feed (hidden while active mode's Watch Page or Sports match player is open) */}
+      {!isActiveModeWatching && (
+      <>
+      {/* Movies View: Expandable Search + Cinematic Hero Carousel + Category Strip */}
+      {!isRust ? (
+        <div className="space-y-4">
+          {/* Expandable Search Bar (opened via top bar Search icon or when a query is active) */}
+          {(searchBarOpen || activeQuery) && (
+            <form onSubmit={handleSearchSubmit} className="sv-fade-up flex items-center gap-2">
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[var(--sv-muted)]" />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  placeholder="Search movies, series, year, genre, or language…"
+                  aria-label="Search Movies"
+                  className="w-full rounded-full border border-[var(--sv-border)] bg-[var(--sv-surface)] py-2.5 pr-10 pl-11 text-sm text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
+                />
+                {(searchInput || activeQuery) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchInput('');
+                      setActiveQuery('');
+                      setPage(1);
+                    }}
+                    className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1 text-[var(--sv-muted)] hover:text-[var(--sv-text)]"
+                    aria-label="Clear search"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+              <button
+                type="submit"
+                disabled={catalogLoading}
+                className="inline-flex h-10 shrink-0 items-center justify-center rounded-full bg-[var(--sv-accent)] px-5 text-xs font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] disabled:opacity-60"
+              >
+                Search
+              </button>
               <button
                 type="button"
-                onClick={closeMoviePlayer}
-                className="rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] p-1.5 text-[var(--sv-muted)] hover:text-[var(--sv-text)]"
-                aria-label="Close player"
+                onClick={() => {
+                  setSearchBarOpen(false);
+                  if (!activeQuery) setSearchInput('');
+                }}
+                aria-label="Close search bar"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--sv-border)] bg-[var(--sv-surface)] text-[var(--sv-muted)] transition hover:text-[var(--sv-text)]"
               >
                 <X className="h-4 w-4" />
               </button>
-            </div>
-          </div>
+            </form>
+          )}
 
-          {inspectLoading ? (
-            <div className="flex aspect-video flex-col items-center justify-center gap-3 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] text-sm text-[var(--sv-muted)]">
-              <Loader2 className="h-6 w-6 animate-spin text-[var(--sv-accent)]" />
-              <span>Fetching ad-free stream from {SOURCE_LABELS[selectedSource]}…</span>
-            </div>
-          ) : (
-            <>
-              {inspectError && (
-                <div className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-300">
-                  {inspectError}
-                </div>
-              )}
+          {/* Cinematic Featured Hero Banner (Netflix / Prime Video style) */}
+          {showHero && activeHero && (() => {
+            const heroSaved = Boolean(watchLaterUrls?.has(activeHero.pageUrl));
+            const heroMeta = [
+              activeHero.kind === 'series' ? 'Series' : 'Movie',
+              ...activeHero.languages.slice(0, 2).map((l) => l.toUpperCase()),
+              activeHero.qualityBadge,
+            ].filter(Boolean);
+            const stepHero = (delta: number) => {
+              if (heroItems.length <= 1) return;
+              setHeroIndex((idx) => (idx + delta + heroItems.length) % heroItems.length);
+            };
+            const handleHeroSwipeStart = (clientX: number, clientY: number) => {
+              heroSwipeRef.current = { x: clientX, y: clientY, active: true };
+            };
+            const handleHeroSwipeMove = (clientX: number, clientY: number) => {
+              const s = heroSwipeRef.current;
+              if (!s.active) return;
+              const dx = clientX - s.x;
+              const dy = clientY - s.y;
+              if (Math.abs(dx) >= 34 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+                s.active = false;
+                stepHero(dx < 0 ? 1 : -1);
+              }
+            };
+            const handleHeroSwipeEnd = (clientX: number, clientY: number) => {
+              const s = heroSwipeRef.current;
+              if (!s.active) return;
+              s.active = false;
+              const dx = clientX - s.x;
+              const dy = clientY - s.y;
+              if (Math.abs(dx) >= 28 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+                stepHero(dx < 0 ? 1 : -1);
+              }
+            };
+            return (
+              <section
+                onTouchStart={(e) => {
+                  const t = e.touches[0];
+                  if (t) handleHeroSwipeStart(t.clientX, t.clientY);
+                }}
+                onTouchMove={(e) => {
+                  const t = e.touches[0];
+                  if (t) handleHeroSwipeMove(t.clientX, t.clientY);
+                }}
+                onTouchEnd={(e) => {
+                  const t = e.changedTouches[0];
+                  if (t) handleHeroSwipeEnd(t.clientX, t.clientY);
+                }}
+                onTouchCancel={() => {
+                  heroSwipeRef.current.active = false;
+                }}
+                onPointerDown={(e) => {
+                  if (e.pointerType === 'mouse' && e.button === 0) {
+                    handleHeroSwipeStart(e.clientX, e.clientY);
+                  }
+                }}
+                onPointerUp={(e) => {
+                  if (e.pointerType === 'mouse') {
+                    handleHeroSwipeEnd(e.clientX, e.clientY);
+                  }
+                }}
+                style={{ touchAction: 'pan-y' }}
+                className="relative min-h-[290px] overflow-hidden rounded-3xl border border-white/10 bg-[var(--sv-surface)] select-none sm:min-h-[380px] lg:min-h-[430px]"
+              >
+                {activeHero.posterUrl && !brokenPosters[activeHero.id] ? (
+                  <img
+                    key={activeHero.pageUrl}
+                    src={activeHero.posterUrl}
+                    alt={activeHero.title}
+                    draggable={false}
+                    referrerPolicy="no-referrer"
+                    onError={() =>
+                      setBrokenPosters((prev) => ({ ...prev, [activeHero.id]: true }))
+                    }
+                    className="sv-fade-up absolute inset-0 h-full w-full object-cover object-center sm:object-[center_22%]"
+                  />
+                ) : (
+                  <div className="absolute inset-0 bg-gradient-to-br from-[var(--sv-surface-2)] via-[var(--sv-surface)] to-[var(--sv-bg)]" />
+                )}
 
-              {activeVideo && (
-                <VideoTheater
-                  key={`${activeVideo.id}:${activeVideo.url}`}
-                  video={activeVideo}
-                  useRelay={useRelay}
-                  theaterGlow={theaterGlow}
-                  defaultPlaybackRate={defaultPlaybackRate}
-                  initialTime={activeResumeTime}
-                  onToggleRelay={onToggleRelay}
-                  onRelaySessionBind={onRelaySessionBind}
-                  onRelaySessionEnd={onRelaySessionEnd}
-                  onOpenCast={(el) => onOpenCast(activeVideo, el)}
-                  onVideoElementReady={onVideoElementReady}
-                  onMinimizeToMini={
-                    onMinimizeToMini
-                      ? (curTime) => {
-                          onMinimizeToMini(activeVideo, curTime);
-                          closeMoviePlayer();
-                        }
-                      : undefined
-                  }
-                  onProgressUpdate={
-                    onProgressUpdate && inspectData
-                      ? (currentTime, duration) =>
-                          onProgressUpdate({
-                            key: inspectData.finalUrl,
-                            title: inspectData.pageTitle || selectedTitle || activeVideo.title,
-                            pageUrl: inspectData.finalUrl,
-                            streamUrl: activeVideo.url,
-                            posterUrl: activeVideo.posterUrl || inspectData.images?.[0]?.url,
-                            source: selectedSource,
-                            currentTime,
-                            duration,
-                          })
-                      : undefined
-                  }
-                  onOpenWatchParty={
-                    onStartWatchParty
-                      ? () =>
-                          onStartWatchParty({
-                            title: activeVideo.title || selectedTitle || 'Watch Party',
-                            streamUrl: activeVideo.url,
-                            pageUrl: inspectData?.finalUrl || undefined,
-                            posterUrl: activeVideo.posterUrl,
-                            source: selectedSource,
-                            playbackKind: 'video',
-                            format:
-                              activeVideo.format === 'mp4' || activeVideo.format === 'webm'
-                                ? activeVideo.format
-                                : 'hls',
-                          })
-                      : undefined
-                  }
+                {/* Layered measured contrast scrims so headline & CTA stay sharp on any artwork */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#08090C]/95 via-[#08090C]/65 to-[#08090C]/15"
                 />
-              )}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#08090C] via-transparent to-[#08090C]/25"
+                />
 
-              {inspectData && inspectData.videos.length > 1 && (
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-[var(--sv-muted)]">Sources:</span>
-                  {inspectData.videos.map((v, idx) => (
-                    <button
-                      key={v.id}
-                      type="button"
-                      onClick={() => setActiveVideo(v)}
-                      className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
-                        activeVideo?.id === v.id
-                          ? 'border-[var(--sv-accent)] bg-[var(--sv-accent-soft)] text-[var(--sv-accent)]'
-                          : 'border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-text)] hover:border-[var(--sv-accent)]'
-                      }`}
-                    >
-                      {v.qualityLabel || `Stream ${idx + 1}`} ({v.format.toUpperCase()})
-                    </button>
-                  ))}
-                  {activeVideo && (
-                    <button
-                      type="button"
-                      onClick={() => onOpenCast(activeVideo)}
-                      className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-[var(--sv-accent)] px-3 py-1.5 text-xs font-semibold text-[var(--sv-accent-fg)]"
-                    >
-                      <Tv className="h-3.5 w-3.5" />
-                      <span>Cast</span>
-                    </button>
-                  )}
-                </div>
-              )}
+                <div className="relative z-10 flex min-h-[290px] flex-col justify-end p-5 pb-9 sm:min-h-[380px] sm:max-w-xl sm:justify-center sm:p-9 lg:min-h-[430px] lg:max-w-2xl lg:p-11">
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono text-[11px] font-semibold tracking-[0.22em] text-[var(--sv-accent)] uppercase">
+                      Featured
+                    </span>
+                    <span className="h-px w-12 bg-[var(--sv-accent)]/60" aria-hidden="true" />
+                  </div>
 
-              {inspectData && (inspectData.seasons?.length || inspectData.episodes?.length) ? (
-                <div className="mt-4 space-y-3 border-t border-[var(--sv-border)] pt-4">
-                  {inspectData.seasons && inspectData.seasons.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-semibold text-[var(--sv-muted)]">Seasons:</span>
-                      {inspectData.seasons.map((s) => (
-                        <button
-                          key={s.url}
-                          type="button"
-                          onClick={() => void loadPlayablePage(s.url, `${selectedTitle} · ${s.label}`, selectedSource)}
-                          className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                            s.active
-                              ? 'border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]'
-                              : 'border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-text)] hover:border-[var(--sv-accent)]'
-                          }`}
-                        >
-                          {s.label}
-                        </button>
+                  <h1 className="mt-2.5 line-clamp-2 font-display text-3xl font-extrabold leading-[1.06] tracking-tight text-white [text-wrap:balance] sm:text-4xl lg:text-5xl">
+                    {activeHero.title}
+                  </h1>
+
+                  <p className="mt-2.5 line-clamp-2 text-sm text-white/80 sm:text-base">
+                    {activeHero.subtitle || heroMeta.join(' · ')}
+                  </p>
+
+                  {activeHero.subtitle && heroMeta.length > 0 && (
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 text-xs text-white/65">
+                      {heroMeta.map((part, idx) => (
+                        <span key={`${part}-${idx}`} className="inline-flex items-center gap-2">
+                          {idx > 0 && <span aria-hidden="true">·</span>}
+                          <span>{part}</span>
+                        </span>
                       ))}
                     </div>
                   )}
 
-                  {inspectData.episodes && inspectData.episodes.length > 0 && (
-                    <div>
-                      <div className="mb-2 text-xs font-semibold text-[var(--sv-muted)]">
-                        Episodes ({inspectData.episodes.length})
-                      </div>
-                      <div className="grid max-h-60 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
-                        {inspectData.episodes.map((ep) => (
-                          <button
-                            key={ep.url}
-                            type="button"
-                            onClick={() => void loadPlayablePage(ep.url, `${ep.number} · ${ep.title}`, selectedSource)}
-                            className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs transition ${
-                              ep.active
-                                ? 'border-[var(--sv-accent)] bg-[var(--sv-accent-soft)] text-[var(--sv-text)]'
-                                : 'border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-text)] hover:border-[var(--sv-accent)]'
-                            }`}
-                          >
-                            <div className="min-w-0 flex-1">
-                              <span className="font-mono font-semibold text-[var(--sv-accent)]">
-                                E{ep.number}
-                              </span>{' '}
-                              <span className="truncate">{ep.title}</span>
-                            </div>
-                            {ep.duration && (
-                              <span className="shrink-0 font-mono text-[11px] text-[var(--sv-muted)] tabular-nums">
-                                {ep.duration}
-                              </span>
-                            )}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                  <div className="mt-5 flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => handleSelectItem(activeHero)}
+                      className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--sv-accent)] px-6 text-sm font-bold whitespace-nowrap text-[var(--sv-accent-fg)] shadow-lg shadow-black/40 transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]"
+                    >
+                      <Play className="h-4 w-4 fill-current" />
+                      <span>Play Now</span>
+                    </button>
+
+                    {onToggleWatchLater && (
+                      <button
+                        type="button"
+                        onClick={() => onToggleWatchLater(activeHero)}
+                        aria-label={heroSaved ? 'Remove from Watch Later' : 'Save to Watch Later'}
+                        title={heroSaved ? 'Remove from Watch Later' : 'Save to Watch Later'}
+                        className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border backdrop-blur-sm transition active:scale-[0.95] ${
+                          heroSaved
+                            ? 'border-[var(--sv-accent)] bg-[var(--sv-accent)]/20 text-[var(--sv-accent)]'
+                            : 'border-white/25 bg-white/10 text-white hover:border-white/50 hover:bg-white/20'
+                        }`}
+                      >
+                        <Bookmark className={`h-4.5 w-4.5 ${heroSaved ? 'fill-current' : ''}`} />
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => setSpinOpen(true)}
+                      aria-label="Open Mystery Spin picker"
+                      title="Mystery Spin — pick something for me"
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur-sm transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)] active:scale-[0.95]"
+                    >
+                      <Dices className="h-4.5 w-4.5" />
+                    </button>
+                  </div>
                 </div>
-              ) : null}
-            </>
-          )}
-        </section>
-      )}
 
-      {/* Horizon / Sodium / Rust Shell Header + Search + Quick Strip */}
-      <section
-        className={`relative overflow-hidden rounded-2xl border border-[var(--sv-border)] p-4 sm:p-5 ${
-          isRust
-            ? 'bg-gradient-to-br from-[#190D33]/92 via-[#2E1065]/78 to-[#140E24]/92 backdrop-blur-md'
-            : 'sv-glass'
-        }`}
-      >
-        {/* Featured Ronaldo/Messi/Neymar banner layer inside Rust header */}
-        {isRust && (
-          <>
-            <img
-              src={RUST_BG_IMAGE}
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 h-full w-full object-cover object-[center_18%] opacity-45 mix-blend-multiply sm:w-3/4"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(90deg, rgba(20, 14, 36, 0.92) 0%, rgba(20, 14, 36, 0.65) 48%, rgba(46, 16, 101, 0.25) 100%)',
-              }}
-            />
-          </>
-        )}
+                {/* Hero Carousel Dots */}
+                {heroItems.length > 1 && (
+                  <div className="absolute right-0 bottom-3.5 left-0 z-10 flex items-center justify-center gap-1.5">
+                    {heroItems.map((item, idx) => {
+                      const active = idx === heroIndex % heroItems.length;
+                      return (
+                        <button
+                          key={item.pageUrl}
+                          type="button"
+                          onClick={() => setHeroIndex(idx)}
+                          aria-label={`Show featured title ${idx + 1}: ${item.title}`}
+                          className={`h-1.5 rounded-full transition-all ${
+                            active
+                              ? 'w-5 bg-[var(--sv-accent)]'
+                              : 'w-1.5 bg-white/40 hover:bg-white/70'
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            );
+          })()}
 
-        <div className="relative z-10">
-          {/* Top Source Bar: Hamburger + Stylized Wordmark + Horizon/Sodium Switcher */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(true)}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/85 text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)]"
-                aria-label="Open browse categories menu"
-                title={isRust ? 'Matches, Leagues & News' : 'Categories, Platforms, Languages & Genres'}
-              >
-                <Menu className="h-4.5 w-4.5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => applyFilter(DEFAULT_FILTER)}
-                className="group flex items-center gap-2 text-left"
-              >
-                <span className="relative inline-flex items-center border-y border-l border-[var(--sv-accent)]/70 px-2 py-0.5 font-display text-lg font-extrabold tracking-tight uppercase sm:text-xl">
-                  <span className="text-[var(--sv-accent)]">
-                    {isRust ? activeSourceName.slice(0, 2) : activeSourceName.slice(0, 3)}
-                  </span>
-                  <span className="text-[var(--sv-text)]">
-                    {isRust ? activeSourceName.slice(2) : activeSourceName.slice(3)}
-                  </span>
-                </span>
-              </button>
-            </div>
-
-            {/* 2-Source Top Switcher: Horizon (Red) | Sodium (Blue) */}
-            <div
-              role="tablist"
-              aria-label="Catalog source"
-              className="grid grid-cols-2 gap-1 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/90 p-1"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={source === 'horizon'}
-                onClick={() => switchSource('horizon')}
-                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition sm:px-4 ${
-                  source === 'horizon'
-                    ? 'bg-[#EF4444] text-white shadow-sm'
-                    : 'text-[var(--sv-muted)] hover:text-[var(--sv-text)]'
-                }`}
-              >
-                Horizon
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={source === 'sodium'}
-                onClick={() => switchSource('sodium')}
-                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition sm:px-4 ${
-                  source === 'sodium'
-                    ? 'bg-[#3B82F6] text-white shadow-sm'
-                    : 'text-[var(--sv-muted)] hover:text-[var(--sv-text)]'
-                }`}
-              >
-                Sodium
-              </button>
-            </div>
-          </div>
-
-          {/* Rust Sports Bar positioned cleanly below Horizon & Sodium */}
-          <button
-            type="button"
-            role="tab"
-            aria-selected={isRust}
-            onClick={() => switchSource('rust')}
-            className={`group relative mt-2.5 flex w-full items-center justify-between gap-3 overflow-hidden rounded-xl border px-3.5 py-2 text-left transition ${
-              isRust
-                ? 'border-[#A855F7] bg-[#A855F7]/24 text-white shadow-sm shadow-purple-950/50'
-                : 'border-[#34245C]/80 bg-[#130C24]/75 text-purple-100 hover:border-[#A855F7]/80 hover:bg-[#1B1133]/85'
-            }`}
-          >
-            <img
-              src={RUST_BG_IMAGE}
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 h-full w-1/2 object-cover object-[center_20%] opacity-25 transition duration-300 group-hover:opacity-40 sm:w-2/5"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(90deg, rgba(19, 12, 36, 0.96) 0%, rgba(19, 12, 36, 0.85) 55%, rgba(88, 28, 135, 0.25) 100%)',
-              }}
-            />
-            <div className="relative z-10 flex min-w-0 items-center gap-2.5">
-              <span
-                className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${
-                  isRust ? 'bg-[#A855F7] text-white' : 'bg-[#A855F7]/20 text-purple-300'
-                }`}
-              >
-                <Trophy className="h-3.5 w-3.5" />
-              </span>
-              <span className="truncate text-xs font-bold tracking-wide text-white">Rust</span>
-              <span className="hidden truncate text-[11px] text-purple-200/75 sm:inline">
-                Live Football, Cricket &amp; Scores
-              </span>
-            </div>
-            <span
-              className={`relative z-10 shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase ${
-                isRust
-                  ? 'bg-[#A855F7] text-white'
-                  : 'border border-[#A855F7]/40 bg-[#A855F7]/15 text-purple-200'
-              }`}
-            >
-              {isRust ? 'Active' : 'Sports'}
-            </span>
-          </button>
-
-          {/* Search Input */}
-          <form onSubmit={handleSearchSubmit} className="mt-4 flex gap-2">
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[var(--sv-muted)]" />
-              <input
-                type="text"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder={
-                  isRust
-                    ? 'Search teams, leagues, or matches on Rust…'
-                    : `Title, year, IMDb, genre, lang on ${activeSourceName}…`
-                }
-                aria-label={`Search ${activeSourceName}`}
-                className="w-full rounded-full border border-[var(--sv-border)] bg-[var(--sv-bg)]/90 py-2.5 pr-10 pl-10 text-sm text-[var(--sv-text)] placeholder:text-[var(--sv-muted)]/70 focus:border-[var(--sv-accent)] focus:outline-none"
-              />
-              {(searchInput || activeQuery) && (
+          {/* Horizontal Category & Platform Bar (matches mockup) */}
+          <HorizontalSlider className="flex items-center gap-2 pb-1" ariaLabel="Categories and platforms">
+            {(
+              [
+                { id: 'for-you', label: 'For You', icon: Compass, filter: DEFAULT_FILTER },
+                {
+                  id: 'movies',
+                  label: 'Movies',
+                  icon: Clapperboard,
+                  filter: { category: 'movie' as CatalogCategory, label: 'Movies' },
+                },
+                {
+                  id: 'series',
+                  label: 'Series',
+                  icon: Tv,
+                  filter: { category: 'series' as CatalogCategory, label: 'Series' },
+                },
+                {
+                  id: 'latest',
+                  label: 'Recently Added',
+                  icon: Star,
+                  filter: { category: 'latest' as CatalogCategory, label: 'Recently Added' },
+                },
+              ]
+            ).map((cat) => {
+              const Icon = cat.icon;
+              const active = !activeQuery && isFilterEqual(activeFilter, cat.filter);
+              return (
                 <button
+                  key={cat.id}
                   type="button"
-                  onClick={() => {
-                    setSearchInput('');
-                    setActiveQuery('');
-                    setPage(1);
-                  }}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1 text-[var(--sv-muted)] hover:text-[var(--sv-text)]"
-                  aria-label="Clear search"
+                  onClick={() => applyFilter(cat.filter)}
+                  className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold whitespace-nowrap transition active:scale-[0.97] ${
+                    active
+                      ? 'border-[var(--sv-accent)] bg-[var(--sv-accent-soft)] text-[var(--sv-accent)]'
+                      : 'border-[var(--sv-border)] bg-[var(--sv-surface)] text-[var(--sv-text)]/90 hover:border-[var(--sv-muted)]/60 hover:text-[var(--sv-text)]'
+                  }`}
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span>{cat.label}</span>
                 </button>
-              )}
-            </div>
+              );
+            })}
 
             <button
-              type="submit"
-              disabled={catalogLoading}
-              className="inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--sv-accent)] px-5 py-2.5 text-xs font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] disabled:opacity-60"
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[var(--sv-border)] bg-[var(--sv-surface)] px-4 py-2 text-xs font-semibold whitespace-nowrap text-[var(--sv-text)]/90 transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)] active:scale-[0.97]"
+              aria-label="Open categories, platforms, languages and genres"
             >
-              Search
+              <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
+              <span>Filters</span>
             </button>
 
-            {!isRust && (
+            <span className="mx-0.5 h-5 w-px shrink-0 bg-[var(--sv-border)]" aria-hidden="true" />
+
+            {QUICK_PLATFORMS.map((plat) => {
+              const active = !activeQuery && isFilterEqual(activeFilter, plat.filter);
+              return (
+                <button
+                  key={plat.id}
+                  type="button"
+                  onClick={() => applyFilter(plat.filter)}
+                  title={plat.label}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold whitespace-nowrap transition ${
+                    active
+                      ? 'border-[var(--sv-accent)] bg-[var(--sv-accent-soft)] text-[var(--sv-text)]'
+                      : 'border-[var(--sv-border)] bg-[var(--sv-surface)] text-[var(--sv-muted)] hover:border-[var(--sv-accent)]/70 hover:text-[var(--sv-text)]'
+                  }`}
+                >
+                  <span className={active ? 'text-[var(--sv-accent)]' : plat.badgeColor}>
+                    {plat.shortCode}
+                  </span>
+                </button>
+              );
+            })}
+
+            {QUICK_CATEGORIES.slice(4).map((cat) => {
+              const active = !activeQuery && isFilterEqual(activeFilter, cat.filter);
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => applyFilter(cat.filter)}
+                  className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-medium whitespace-nowrap transition ${
+                    active
+                      ? 'border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]'
+                      : 'border-[var(--sv-border)] bg-[var(--sv-surface)] text-[var(--sv-muted)] hover:border-[var(--sv-accent)] hover:text-[var(--sv-text)]'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </HorizontalSlider>
+        </div>
+      ) : (
+        /* Dedicated Sports (Rust) Header + Search + League Filters */
+        <section className="relative overflow-hidden rounded-2xl border border-[#34245C] bg-gradient-to-br from-[#190D33]/92 via-[#2E1065]/78 to-[#140E24]/92 p-4 backdrop-blur-md sm:p-5">
+          <img
+            src={RUST_BG_IMAGE}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 h-full w-full object-cover object-[center_18%] opacity-40 mix-blend-multiply sm:w-3/4"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(20, 14, 36, 0.94) 0%, rgba(20, 14, 36, 0.68) 48%, rgba(46, 16, 101, 0.25) 100%)',
+            }}
+          />
+
+          <div className="relative z-10">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(true)}
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#4C3482] bg-[#0B0714]/80 text-white transition hover:border-[#A855F7]"
+                  aria-label="Open sports leagues and favorites menu"
+                >
+                  <Menu className="h-4.5 w-4.5" />
+                </button>
+                <div>
+                  <h1 className="font-display text-xl font-extrabold tracking-tight text-white">
+                    Live Sports
+                  </h1>
+                  <p className="text-[11px] text-purple-200/75">
+                    Matches, standings &amp; kickoff alerts
+                  </p>
+                </div>
+              </div>
               <button
                 type="button"
-                onClick={() => setSpinOpen(true)}
-                title="Mystery Spin — pick something for me"
-                aria-label="Open Mystery Spin picker"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--sv-border)] bg-[var(--sv-bg)]/90 text-[var(--sv-accent)] transition hover:border-[var(--sv-accent)] hover:bg-[var(--sv-accent-soft)] active:scale-95"
+                onClick={() => setPrefsOpen(true)}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#4C3482] bg-[#0B0714]/75 px-3.5 text-xs font-semibold text-purple-100 transition hover:border-[#A855F7]"
               >
-                <Dices className="h-4.5 w-4.5" />
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Preferences</span>
               </button>
-            )}
-          </form>
+            </div>
 
-          {/* Quick Category & Platform / League Row */}
-          {isRust ? (
-            <div className="mt-3.5 flex items-center gap-2 overflow-x-auto pb-1">
+            <form onSubmit={handleSearchSubmit} className="mt-4 flex gap-2">
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-purple-200/60" />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  placeholder="Search teams, leagues, or matches…"
+                  aria-label="Search sports"
+                  className="w-full rounded-full border border-[#34245C] bg-[#0B0714]/85 py-2.5 pr-10 pl-10 text-sm text-white placeholder:text-purple-200/50 focus:border-[#A855F7] focus:outline-none"
+                />
+                {(searchInput || activeQuery) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchInput('');
+                      setActiveQuery('');
+                      setPage(1);
+                    }}
+                    className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1 text-purple-200/70 hover:text-white"
+                    aria-label="Clear search"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+              <button
+                type="submit"
+                disabled={catalogLoading}
+                className="inline-flex shrink-0 items-center justify-center rounded-full bg-[#A855F7] px-5 py-2.5 text-xs font-semibold whitespace-nowrap text-white transition hover:bg-[#C084FC] disabled:opacity-60"
+              >
+                Search
+              </button>
+            </form>
+
+            <HorizontalSlider className="mt-3.5 flex items-center gap-2 pb-1" ariaLabel="Sports categories and leagues">
               {RUST_QUICK_CATEGORIES.map((cat) => {
                 const active = !activeQuery && isFilterEqual(activeFilter, cat.filter);
                 return (
@@ -2411,8 +3306,8 @@ export function BrowseSection({
                     onClick={() => applyFilter(cat.filter)}
                     className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
                       active
-                        ? 'border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]'
-                        : 'border-[var(--sv-border)] bg-[var(--sv-bg)]/85 text-[var(--sv-text)] hover:border-[var(--sv-accent)]'
+                        ? 'border-[#A855F7] bg-[#A855F7] text-white'
+                        : 'border-[#34245C] bg-[#0B0714]/80 text-purple-100 hover:border-[#A855F7]'
                     }`}
                   >
                     {cat.label}
@@ -2420,7 +3315,7 @@ export function BrowseSection({
                 );
               })}
 
-              <span className="h-4 w-px shrink-0 bg-[var(--sv-border)]" aria-hidden="true" />
+              <span className="h-4 w-px shrink-0 bg-[#34245C]" aria-hidden="true" />
 
               {RUST_LEAGUE_CHIPS.map((league) => {
                 const active = !activeQuery && isFilterEqual(activeFilter, league.filter);
@@ -2431,79 +3326,18 @@ export function BrowseSection({
                     onClick={() => applyFilter(league.filter)}
                     className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition ${
                       active
-                        ? 'border-[var(--sv-accent)] bg-[var(--sv-accent-soft)] text-white'
-                        : 'border-[var(--sv-border)] bg-[var(--sv-bg)]/80 text-[var(--sv-muted)] hover:border-[var(--sv-accent)] hover:text-white'
+                        ? 'border-[#A855F7] bg-[#A855F7]/20 text-white'
+                        : 'border-[#34245C] bg-[#0B0714]/75 text-purple-200/75 hover:border-[#A855F7] hover:text-white'
                     }`}
                   >
                     {league.label}
                   </button>
                 );
               })}
-            </div>
-          ) : (
-            <div className="mt-3.5 flex items-center gap-2 overflow-x-auto pb-1">
-              {QUICK_CATEGORIES.slice(0, 4).map((cat) => {
-                const active = !activeQuery && isFilterEqual(activeFilter, cat.filter);
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => applyFilter(cat.filter)}
-                    className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
-                      active
-                        ? 'border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]'
-                        : 'border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-text)] hover:border-[var(--sv-accent)]'
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                );
-              })}
-
-              <span className="h-4 w-px shrink-0 bg-[var(--sv-border)]" aria-hidden="true" />
-
-              {QUICK_PLATFORMS.map((plat) => {
-                const active = !activeQuery && isFilterEqual(activeFilter, plat.filter);
-                return (
-                  <button
-                    key={plat.id}
-                    type="button"
-                    onClick={() => applyFilter(plat.filter)}
-                    title={plat.label}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold whitespace-nowrap transition ${
-                      active
-                        ? 'border-[var(--sv-accent)] bg-[var(--sv-accent-soft)] text-[var(--sv-text)]'
-                        : 'border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-muted)] hover:border-[var(--sv-accent)] hover:text-[var(--sv-text)]'
-                    }`}
-                  >
-                    <span className={active ? 'text-[var(--sv-accent)]' : plat.badgeColor}>
-                      {plat.shortCode}
-                    </span>
-                  </button>
-                );
-              })}
-
-              {QUICK_CATEGORIES.slice(4).map((cat) => {
-                const active = !activeQuery && isFilterEqual(activeFilter, cat.filter);
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => applyFilter(cat.filter)}
-                    className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition ${
-                      active
-                        ? 'border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]'
-                        : 'border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-muted)] hover:border-[var(--sv-accent)] hover:text-[var(--sv-text)]'
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </section>
+            </HorizontalSlider>
+          </div>
+        </section>
+      )}
 
       {/* Matchday Hype Mode Live Goal Celebration Banner */}
       {isRust && hypeBanner && (
@@ -2539,85 +3373,104 @@ export function BrowseSection({
         </div>
       )}
 
-      {/* Resume Watching Horizontal Rail */}
+      {/* Continue Watching Landscape Rail (Netflix / Prime style) */}
       {!isRust && resumeItems.length > 0 && (
-        <section className="space-y-2.5">
+        <section className="space-y-3 pt-1">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 font-display text-sm font-bold tracking-tight text-[var(--sv-text)] sm:text-base">
-              <Clock className="h-4 w-4 text-[var(--sv-accent)]" />
-              <span>Resume Watching</span>
+            <h2 className="font-display text-lg font-bold tracking-tight text-[var(--sv-text)] sm:text-xl">
+              Continue Watching
             </h2>
-            <span className="font-mono text-[10px] text-[var(--sv-muted)] tabular-nums">
-              {resumeItems.length} in progress
-            </span>
+            {onOpenHistory && (
+              <button
+                type="button"
+                onClick={onOpenHistory}
+                className="inline-flex items-center gap-0.5 text-xs font-semibold text-[var(--sv-accent)] transition hover:text-[var(--sv-accent-hover)]"
+              >
+                <span>See All</span>
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
-          <div className="flex gap-3 overflow-x-auto pb-1.5">
+          <HorizontalSlider className="flex gap-2.5 pb-1 sm:gap-3.5" ariaLabel="Continue Watching">
             {resumeItems.map((item) => {
               const pct =
                 item.duration > 0
                   ? Math.min(98, Math.max(4, Math.round((item.currentTime / item.duration) * 100)))
                   : 18;
+              const remainingSec =
+                item.duration > item.currentTime ? item.duration - item.currentTime : 0;
+              const remainingLabel =
+                remainingSec >= 3600
+                  ? `${Math.floor(remainingSec / 3600)}h ${Math.floor((remainingSec % 3600) / 60)}m left`
+                  : remainingSec >= 60
+                    ? `${Math.floor(remainingSec / 60)}m left`
+                    : `${formatPartyTimestamp(item.currentTime)}${item.duration > 0 ? ` / ${formatPartyTimestamp(item.duration)}` : ''}`;
               return (
                 <div
                   key={item.key}
-                  className="sv-glass group relative flex w-56 shrink-0 flex-col overflow-hidden rounded-2xl border border-[var(--sv-border)] transition hover:border-[var(--sv-accent)]/60"
+                  className="group relative w-[164px] shrink-0 sm:w-56 md:w-64"
                 >
                   <button
                     type="button"
                     onClick={() => onResumeItem?.(item)}
-                    className="flex flex-1 items-center gap-3 p-2.5 text-left"
+                    className="block w-full text-left active:scale-[0.98]"
                   >
-                    <div className="relative h-14 w-11 shrink-0 overflow-hidden rounded-lg bg-[var(--sv-surface-2)]">
+                    <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-white/10 bg-[var(--sv-surface)]">
                       {item.posterUrl ? (
                         <img
                           src={item.posterUrl}
                           alt={item.title}
                           referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover"
+                          draggable={false}
+                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-[var(--sv-muted)]">
-                          <Clapperboard className="h-4 w-4" />
+                        <div className="flex h-full w-full items-center justify-center bg-[var(--sv-surface-2)] text-[var(--sv-muted)]">
+                          <Clapperboard className="h-6 w-6 opacity-60" />
                         </div>
                       )}
-                      <span className="absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition group-hover:opacity-100">
-                        <Play className="h-4 w-4 fill-white text-white" />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-black/20" />
+                      <span className="absolute top-2.5 left-2.5 inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/35 bg-black/55 text-white backdrop-blur-xs transition group-hover:scale-105 group-hover:border-[var(--sv-accent)] group-hover:bg-[var(--sv-accent)] group-hover:text-[var(--sv-accent-fg)]">
+                        <Play className="ml-0.5 h-3 w-3 fill-current" />
                       </span>
-                    </div>
-                    <div className="min-w-0 flex-1 pr-4">
-                      <div className="truncate text-xs font-semibold text-[var(--sv-text)]">
-                        {item.title}
-                      </div>
-                      <div className="mt-0.5 font-mono text-[10px] text-[var(--sv-muted)] tabular-nums">
-                        {formatPartyTimestamp(item.currentTime)}
-                        {item.duration > 0 ? ` / ${formatPartyTimestamp(item.duration)}` : ''}
+                      <div className="absolute inset-x-0 bottom-0 h-1 bg-white/20">
+                        <div
+                          className="h-full bg-[var(--sv-accent)]"
+                          style={{ width: `${pct}%` }}
+                        />
                       </div>
                     </div>
                   </button>
-                  {onDismissResume && (
+
+                  <div className="mt-2 flex items-start justify-between gap-2 px-0.5">
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDismissResume(item.key);
-                      }}
-                      title="Remove from Resume"
-                      aria-label={`Remove ${item.title} from Resume Watching`}
-                      className="absolute top-1.5 right-1.5 rounded-full p-1 text-[var(--sv-muted)] hover:bg-black/50 hover:text-white"
+                      onClick={() => onResumeItem?.(item)}
+                      className="min-w-0 flex-1 text-left"
                     >
-                      <X className="h-3 w-3" />
+                      <div className="truncate text-[13px] font-semibold text-[var(--sv-text)] group-hover:text-[var(--sv-accent)]">
+                        {item.title}
+                      </div>
+                      <div className="mt-0.5 truncate text-[11px] text-[var(--sv-muted)] tabular-nums">
+                        {remainingLabel}
+                      </div>
                     </button>
-                  )}
-                  <div className="h-1 w-full bg-[var(--sv-border)]/70">
-                    <div
-                      className="h-full bg-[var(--sv-accent)]"
-                      style={{ width: `${pct}%` }}
-                    />
+                    {onDismissResume && (
+                      <button
+                        type="button"
+                        onClick={() => onDismissResume(item.key)}
+                        title="Remove from Continue Watching"
+                        aria-label={`Remove ${item.title} from Continue Watching`}
+                        className="shrink-0 rounded-full p-1 text-[var(--sv-muted)] transition hover:bg-[var(--sv-surface-2)] hover:text-[var(--sv-text)]"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
               );
             })}
-          </div>
+          </HorizontalSlider>
         </section>
       )}
 
@@ -2649,13 +3502,19 @@ export function BrowseSection({
             predictions={predictions}
             friendPredictions={friendPredictions}
             onSavePrediction={onSavePrediction}
+            liveStreams={globalLiveStreams}
+            liveCheckLoading={rustLiveLoading}
+            liveCheckError={rustLiveError}
+            liveCheckedAt={rustLiveCheckedAt}
+            liveUpdatedAt={rustLiveUpdated}
+            onCheckLiveSite={() => void refreshRustLiveFeeds(null, true)}
+            onPlayLiveStream={handlePlayGlobalLiveStream}
           />
           <RustPreferencesDrawer
             open={prefsOpen}
             preferences={rustPreferences}
             browserPermission={browserPermission}
             onRequestBrowserPermission={onRequestBrowserPermission}
-            onSendTestNotification={onSendTestNotification}
             onUpdate={onUpdateRustPreferences}
             onClose={() => setPrefsOpen(false)}
           />
@@ -2699,16 +3558,26 @@ export function BrowseSection({
       {/* Catalog Content: Spotlight + Main Grid */}
       {!catalogLoading && !catalogError && catalog && (
         <div className="space-y-6">
-          {/* New Releases HDCam Spotlight Rail */}
+          {/* Top Rated & Trending Horizontal Poster Rail (right below Featured / Continue Watching) */}
           {showSpotlight && (
-            <section className="space-y-3">
+            <section className="space-y-3 pt-1">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-base font-bold tracking-tight text-[var(--sv-text)] sm:text-lg">
-                  New Releases HDCam
+                <h2 className="font-display text-lg font-bold tracking-tight text-[var(--sv-text)] sm:text-xl">
+                  Top Rated &amp; Trending
                 </h2>
+                <button
+                  type="button"
+                  onClick={() =>
+                    applyFilter({ category: 'movie', label: 'Top Movies' })
+                  }
+                  className="inline-flex items-center gap-0.5 text-xs font-semibold text-[var(--sv-accent)] transition hover:text-[var(--sv-accent-hover)]"
+                >
+                  <span>See All</span>
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <HorizontalSlider className="flex gap-2.5 pb-1 sm:gap-3.5" ariaLabel="Top Rated and Trending">
                 {spotlightItems.map((spot) => {
                   const showSpotImg = spot.posterUrl && !brokenPosters[spot.id];
                   return (
@@ -2716,48 +3585,43 @@ export function BrowseSection({
                       key={spot.pageUrl}
                       type="button"
                       onClick={() => handleSelectItem(spot)}
-                      className="group text-left active:scale-[0.98]"
+                      className="group w-[112px] shrink-0 text-left active:scale-[0.98] sm:w-36 md:w-40"
                     >
-                      <div className="sv-poster-card relative aspect-video w-full overflow-hidden rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]">
+                      <div className="sv-poster-card relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-white/10 bg-[var(--sv-surface)]">
                         {showSpotImg ? (
                           <img
                             src={spot.posterUrl}
                             alt={spot.title}
                             referrerPolicy="no-referrer"
+                            loading="lazy"
+                            draggable={false}
                             onError={() =>
                               setBrokenPosters((prev) => ({ ...prev, [spot.id]: true }))
                             }
                             className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                           />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center bg-[var(--sv-surface-2)] text-[var(--sv-muted)]">
-                            <Clapperboard className="h-8 w-8 opacity-60" />
+                          <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[var(--sv-surface-2)] p-3 text-center text-[var(--sv-muted)]">
+                            <Clapperboard className="h-6 w-6 opacity-60" />
+                            <span className="line-clamp-2 text-[11px] font-semibold">
+                              {spot.title}
+                            </span>
                           </div>
                         )}
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                        {spot.languages.length > 0 && (
-                          <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1.5">
-                            {spot.languages.slice(0, 3).map((lang) => (
-                              <span
-                                key={lang}
-                                className="rounded bg-black/75 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-white"
-                              >
-                                {lang}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                        <span className="absolute right-3 bottom-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-md transition group-hover:scale-105">
-                          <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+                        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+                        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition group-hover:bg-black/35 group-hover:opacity-100">
+                          <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-lg">
+                            <Play className="ml-0.5 h-4 w-4 fill-current" />
+                          </span>
+                        </div>
+                        <span className="absolute right-2 bottom-2 left-2 line-clamp-2 font-display text-xs font-bold leading-tight text-white drop-shadow-sm">
+                          {spot.title}
                         </span>
-                      </div>
-                      <div className="mt-2 truncate text-sm font-semibold text-[var(--sv-text)] group-hover:text-[var(--sv-accent)]">
-                        {spot.title}
                       </div>
                     </button>
                   );
                 })}
-              </div>
+              </HorizontalSlider>
             </section>
           )}
 
@@ -2803,6 +3667,12 @@ export function BrowseSection({
               <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3.5 md:grid-cols-5 lg:grid-cols-6">
                 {catalog.items.map((item) => {
                   const showImg = item.posterUrl && !brokenPosters[item.id];
+                  const metaText =
+                    item.subtitle ||
+                    [
+                      item.kind === 'series' ? 'Series' : 'Movie',
+                      ...item.languages.slice(0, 2).map((l) => l.toUpperCase()),
+                    ].join(' · ');
                   return (
                     <button
                       key={item.pageUrl}
@@ -2810,7 +3680,7 @@ export function BrowseSection({
                       onClick={() => handleSelectItem(item)}
                       className="group flex flex-col text-left active:scale-[0.97]"
                     >
-                      <div className="sv-poster-card relative aspect-[2/3] w-full overflow-hidden rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)]">
+                      <div className="sv-poster-card relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-white/10 bg-[var(--sv-surface)]">
                         {showImg ? (
                           <img
                             src={item.posterUrl}
@@ -2831,17 +3701,11 @@ export function BrowseSection({
                           </div>
                         )}
 
-                        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
+                        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
 
                         {item.qualityBadge && (
-                          <span className="absolute top-1.5 left-1.5 rounded bg-black/80 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider uppercase text-white">
+                          <span className="absolute top-2 left-2 rounded bg-black/75 px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-wider uppercase text-white/95">
                             {item.qualityBadge}
-                          </span>
-                        )}
-
-                        {item.ageRating && (
-                          <span className="absolute top-1.5 right-1.5 rounded bg-amber-400/95 px-1.5 py-0.5 font-mono text-[9px] font-bold text-slate-950">
-                            {item.ageRating}
                           </span>
                         )}
 
@@ -2864,48 +3728,36 @@ export function BrowseSection({
                               }}
                               title={saved ? 'Remove from Watch Later' : 'Save to Watch Later'}
                               aria-label={saved ? `Remove ${item.title} from Watch Later` : `Save ${item.title} to Watch Later`}
-                              className={`absolute ${item.ageRating ? 'top-7' : 'top-1.5'} right-1.5 z-10 inline-flex h-6 w-6 items-center justify-center rounded-full border backdrop-blur-sm transition ${
+                              className={`absolute top-2 right-2 z-10 inline-flex h-7 w-7 items-center justify-center rounded-full border backdrop-blur-sm transition ${
                                 saved
                                   ? 'border-[var(--sv-accent)] bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]'
-                                  : 'border-white/20 bg-black/65 text-white/85 opacity-80 hover:opacity-100 hover:border-[var(--sv-accent)]'
+                                  : 'border-white/20 bg-black/55 text-white/85 opacity-80 hover:opacity-100 hover:border-[var(--sv-accent)]'
                               }`}
                             >
-                              <Bookmark className={`h-3 w-3 ${saved ? 'fill-current' : ''}`} />
+                              <Bookmark className={`h-3.5 w-3.5 ${saved ? 'fill-current' : ''}`} />
                             </span>
                           );
                         })()}
 
-                        {(item.seasonBadge || item.languages.length > 0) && (
-                          <div className="absolute right-1.5 bottom-1.5 left-1.5 flex flex-wrap items-center gap-1">
-                            {item.seasonBadge && (
-                              <span className="rounded bg-[var(--sv-accent)] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[var(--sv-accent-fg)]">
-                                {item.seasonBadge}
-                              </span>
-                            )}
-                            {item.languages.slice(0, 4).map((lang) => (
-                              <span
-                                key={lang}
-                                className="rounded bg-black/75 px-1 py-0.5 font-mono text-[9px] font-semibold uppercase text-white/95"
-                              >
-                                {lang}
-                              </span>
-                            ))}
-                          </div>
+                        {item.seasonBadge && (
+                          <span className="absolute bottom-2 left-2 rounded bg-[var(--sv-accent)] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[var(--sv-accent-fg)]">
+                            {item.seasonBadge}
+                          </span>
                         )}
 
                         <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition group-hover:bg-black/40 group-hover:opacity-100">
-                          <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-lg">
-                            <Play className="ml-0.5 h-4.5 w-4.5 fill-current" />
+                          <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-lg">
+                            <Play className="ml-0.5 h-5 w-5 fill-current" />
                           </span>
                         </div>
                       </div>
 
-                      <div className="mt-1.5 space-y-0.5 px-0.5">
-                        <div className="line-clamp-1 text-xs font-semibold text-[var(--sv-text)] transition group-hover:text-[var(--sv-accent)] sm:text-[13px]">
+                      <div className="mt-2 space-y-0.5 px-0.5">
+                        <div className="line-clamp-1 text-[13px] font-semibold text-[var(--sv-text)] transition group-hover:text-[var(--sv-accent)] sm:text-sm">
                           {item.title}
                         </div>
-                        <div className="truncate font-mono text-[11px] text-[var(--sv-muted)] tabular-nums">
-                          {item.subtitle || (item.kind === 'series' ? 'Series' : 'Movie')}
+                        <div className="truncate text-[11px] text-[var(--sv-muted)] tabular-nums">
+                          {metaText}
                         </div>
                       </div>
                     </button>
@@ -2946,6 +3798,8 @@ export function BrowseSection({
         </div>
       )}
         </>
+      )}
+      </>
       )}
       </div>
       <MysterySpinModal

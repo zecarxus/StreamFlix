@@ -68,12 +68,15 @@ export function showBrowserNotification(
   if (typeof window === 'undefined' || !('Notification' in window)) return;
   if (window.Notification.permission !== 'granted') return;
 
+  const icon = options?.icon || '/pwa-192x192.png';
+  const badge = '/icon.svg';
+
   try {
-    const icon = options?.icon || '/pwa-192x192.png';
     const notif = new window.Notification(title, {
       body,
       tag: options?.tag,
       icon,
+      badge,
     });
     notif.onclick = () => {
       try {
@@ -92,7 +95,8 @@ export function showBrowserNotification(
           reg.showNotification(title, {
             body,
             tag: options?.tag,
-            icon: options?.icon || '/pwa-192x192.png',
+            icon,
+            badge,
           }),
         )
         .catch(() => {});
@@ -110,6 +114,51 @@ function formatNotifTime(ms: number): string {
   return new Date(ms).toLocaleDateString([], { month: 'short', day: 'numeric' });
 }
 
+function getNotifMeta(kind: NotificationItem['kind']): {
+  label: string;
+  badgeTone: string;
+  ringTone: string;
+  toastBorder: string;
+} {
+  switch (kind) {
+    case 'message':
+      return {
+        label: 'Message',
+        badgeTone: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+        ringTone: 'border-sky-500/35 bg-sky-500/15 text-sky-300',
+        toastBorder: 'border-sky-500/35 bg-[#0B121D]/95',
+      };
+    case 'party':
+      return {
+        label: 'Watch Party',
+        badgeTone: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30',
+        ringTone: 'border-fuchsia-500/40 bg-fuchsia-500/15 text-fuchsia-300',
+        toastBorder: 'border-fuchsia-500/40 bg-[#150C1F]/95',
+      };
+    case 'match-live':
+      return {
+        label: 'Live',
+        badgeTone: 'bg-rose-500/20 text-rose-300 border-rose-500/35',
+        ringTone: 'border-rose-500/45 bg-rose-500/15 text-rose-300',
+        toastBorder: 'border-rose-500/45 bg-[#190B10]/95',
+      };
+    case 'system':
+      return {
+        label: 'SFlix',
+        badgeTone: 'bg-white/10 text-zinc-200 border-white/15',
+        ringTone: 'border-white/20 bg-zinc-900 text-white',
+        toastBorder: 'border-white/20 bg-[#101114]/95',
+      };
+    default:
+      return {
+        label: 'Kickoff',
+        badgeTone: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        ringTone: 'border-amber-500/35 bg-amber-500/15 text-amber-300',
+        toastBorder: 'border-amber-500/35 bg-[#15120B]/95',
+      };
+  }
+}
+
 interface NotificationBellProps {
   notifications: NotificationItem[];
   unreadCount: number;
@@ -117,8 +166,8 @@ interface NotificationBellProps {
   favoriteTeamsCount: number;
   onRequestBrowserPermission: () => void;
   onSyncPermission?: () => void;
-  onSendTestNotification?: () => void;
   onSelectNotification: (item: NotificationItem) => void;
+  onDismissNotification?: (id: string) => void;
   onMarkAllRead: () => void;
   onClearAll: () => void;
 }
@@ -130,8 +179,8 @@ export function NotificationBell({
   favoriteTeamsCount,
   onRequestBrowserPermission,
   onSyncPermission,
-  onSendTestNotification,
   onSelectNotification,
+  onDismissNotification,
   onMarkAllRead,
   onClearAll,
 }: NotificationBellProps) {
@@ -167,40 +216,45 @@ export function NotificationBell({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={`relative inline-flex items-center justify-center rounded-xl border bg-[var(--sv-surface)]/80 p-2 text-xs font-medium transition active:scale-[0.97] ${
+        className={`relative inline-flex h-9 w-9 items-center justify-center rounded-full border bg-[var(--sv-surface)] text-xs font-medium transition active:scale-[0.95] sm:h-10 sm:w-10 ${
           unreadCount > 0
-            ? 'border-[var(--sv-accent)]/60 text-[var(--sv-accent)]'
+            ? 'border-[var(--sv-accent)]/65 text-[var(--sv-accent)]'
             : 'border-[var(--sv-border)] text-[var(--sv-text)] hover:border-[var(--sv-accent)]'
         }`}
-        aria-label={`Alerts${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
-        title="Match & chat alerts"
+        aria-label={`StreamFlix alerts${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
+        title="StreamFlix alerts"
       >
         {unreadCount > 0 ? (
-          <BellRing className="h-3.5 w-3.5" />
+          <BellRing className="h-4 w-4" />
         ) : (
-          <Bell className="h-3.5 w-3.5 text-[var(--sv-muted)]" />
+          <Bell className="h-4 w-4 text-[var(--sv-muted)]" />
         )}
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 inline-flex min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 font-mono text-[9px] font-bold leading-4 text-white shadow-sm tabular-nums">
+          <span className="absolute -top-0.5 -right-0.5 inline-flex min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 font-mono text-[9px] font-bold leading-4 text-white ring-2 ring-[var(--sv-bg)] tabular-nums">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="fixed top-16 right-3 z-50 w-[calc(100vw-24px)] max-w-sm overflow-hidden rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)] shadow-2xl sm:absolute sm:top-full sm:right-0 sm:mt-2 sm:w-80">
+        <div className="fixed top-16 right-3 z-50 w-[calc(100vw-24px)] max-w-sm overflow-hidden rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)] shadow-2xl sm:absolute sm:top-full sm:right-0 sm:mt-2 sm:w-88">
           <div className="flex items-center justify-between border-b border-[var(--sv-border)] px-4 py-3">
-            <div className="min-w-0">
-              <h3 className="font-display text-sm font-bold text-[var(--sv-text)]">
-                Alerts
-              </h3>
-              <p className="text-[11px] text-[var(--sv-muted)]">
-                {favoriteTeamsCount > 0
-                  ? `${favoriteTeamsCount} favorite ${favoriteTeamsCount === 1 ? 'team' : 'teams'} tracked · Chats & kickoffs`
-                  : 'Chats, watch parties & match kickoffs'}
-              </p>
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#0B0C0F]">
+                <BrandLogo size={18} />
+              </span>
+              <div className="min-w-0">
+                <h3 className="font-display text-sm font-bold text-[var(--sv-text)]">
+                  StreamFlix Alerts
+                </h3>
+                <p className="truncate text-[11px] text-[var(--sv-muted)]">
+                  {favoriteTeamsCount > 0
+                    ? `Following ${favoriteTeamsCount} ${favoriteTeamsCount === 1 ? 'team' : 'teams'} · Messages & kickoffs`
+                    : 'Messages, watch parties & match kickoffs'}
+                </p>
+              </div>
             </div>
-            <div className="flex items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1">
               {unreadCount > 0 && (
                 <button
                   type="button"
@@ -226,8 +280,8 @@ export function NotificationBell({
             </div>
           </div>
 
-          {browserPermission !== 'granted' && browserPermission !== 'unsupported' ? (
-            <div className="flex items-center justify-between gap-2 border-b border-[var(--sv-border)] bg-[var(--sv-bg)]/60 px-4 py-2.5">
+          {browserPermission !== 'granted' && browserPermission !== 'unsupported' && (
+            <div className="flex items-center justify-between gap-2 border-b border-[var(--sv-border)] bg-[var(--sv-bg)]/65 px-4 py-2.5">
               <div className="flex min-w-0 items-center gap-2 text-[11px] text-[var(--sv-muted)]">
                 {browserPermission === 'denied' ? (
                   <BellOff className="h-3.5 w-3.5 shrink-0 text-amber-400" />
@@ -236,81 +290,57 @@ export function NotificationBell({
                 )}
                 <span className="truncate">
                   {browserPermission === 'denied'
-                    ? 'Blocked in phone settings'
-                    : 'Allow match & chat alerts'}
+                    ? 'Notifications blocked in device settings'
+                    : 'Turn on alerts for kickoffs & chats'}
                 </span>
               </div>
               {browserPermission === 'default' && (
                 <button
                   type="button"
                   onClick={onRequestBrowserPermission}
-                  className="shrink-0 rounded-lg bg-[var(--sv-accent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--sv-accent-fg)] transition hover:opacity-90"
+                  className="shrink-0 rounded-full bg-[var(--sv-accent)] px-3 py-1 text-[11px] font-semibold text-[var(--sv-accent-fg)] transition hover:opacity-90"
                 >
-                  Allow
+                  Enable
                 </button>
               )}
             </div>
-          ) : (
-            onSendTestNotification && (
-              <div className="flex items-center justify-between gap-2 border-b border-[var(--sv-border)] bg-[var(--sv-bg)]/60 px-4 py-2">
-                <span className="truncate text-[11px] text-[var(--sv-muted)]">
-                  {browserPermission === 'granted'
-                    ? 'Device alerts are active'
-                    : 'In-app alerts are active'}
-                </span>
-                <button
-                  type="button"
-                  onClick={onSendTestNotification}
-                  className="shrink-0 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--sv-text)] transition hover:border-[var(--sv-accent)]"
-                >
-                  Test alert
-                </button>
-              </div>
-            )
           )}
 
-          <div className="max-h-80 overflow-y-auto">
+          <div className="max-h-80 overflow-y-auto overscroll-contain">
             {notifications.length === 0 ? (
-              <div className="px-4 py-8 text-center">
-                <Bell className="mx-auto h-6 w-6 text-[var(--sv-muted)]/60" />
-                <p className="mt-2 text-xs font-semibold text-[var(--sv-text)]">
-                  You&apos;re all caught up
+              <div className="px-5 py-9 text-center">
+                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-[#0B0C0F]">
+                  <BrandLogo size={22} />
+                </div>
+                <p className="mt-2.5 text-xs font-semibold text-[var(--sv-text)]">
+                  All caught up
                 </p>
-                <p className="mt-1 text-[11px] text-[var(--sv-muted)]">
-                  New chat messages, watch party invites, and favorite kickoffs will appear here.
+                <p className="mt-1 text-[11px] leading-relaxed text-[var(--sv-muted)]">
+                  Friend messages, watch party invites, and favorite match kickoffs show up here.
                 </p>
               </div>
             ) : (
               <ul className="divide-y divide-[var(--sv-border)]/70">
                 {notifications.map((item) => {
+                  const meta = getNotifMeta(item.kind);
                   const isMessage = item.kind === 'message';
                   const isParty = item.kind === 'party';
                   const isLive = item.kind === 'match-live';
                   const isSystem = item.kind === 'system';
                   return (
-                    <li key={item.id}>
+                    <li key={item.id} className="group relative flex items-stretch">
                       <button
                         type="button"
                         onClick={() => {
                           onSelectNotification(item);
                           setOpen(false);
                         }}
-                        className={`flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-[var(--sv-bg)]/80 ${
-                          item.read ? 'opacity-75' : 'bg-[var(--sv-accent-soft)]/25'
+                        className={`flex min-w-0 flex-1 items-start gap-3 px-4 py-3 text-left transition hover:bg-[var(--sv-bg)]/80 ${
+                          item.read ? 'opacity-70' : 'bg-[var(--sv-accent-soft)]/25'
                         }`}
                       >
                         <div
-                          className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border ${
-                            isMessage
-                              ? 'border-sky-500/40 bg-sky-500/15 text-sky-300'
-                              : isParty
-                                ? 'border-fuchsia-500/45 bg-fuchsia-500/15 text-fuchsia-300'
-                                : isLive
-                                  ? 'border-red-500/50 bg-red-500/15 text-red-300'
-                                  : isSystem
-                                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                                    : 'border-purple-500/40 bg-purple-500/15 text-purple-300'
-                          }`}
+                          className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${meta.ringTone}`}
                         >
                           {item.iconUrl ? (
                             <img
@@ -320,27 +350,32 @@ export function NotificationBell({
                               className="h-5 w-5 rounded-full object-contain"
                             />
                           ) : isMessage ? (
-                            <MessageSquare className="h-3.5 w-3.5" />
+                            <MessageSquare className="h-4 w-4" />
                           ) : isParty ? (
-                            <Users className="h-3.5 w-3.5" />
+                            <Users className="h-4 w-4" />
                           ) : isLive ? (
-                            <Radio className="h-3.5 w-3.5" />
+                            <Radio className="h-4 w-4" />
                           ) : isSystem ? (
-                            <BrandLogo size={18} />
+                            <BrandLogo size={20} />
                           ) : (
-                            <Trophy className="h-3.5 w-3.5" />
+                            <Trophy className="h-4 w-4" />
                           )}
                         </div>
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="truncate text-xs font-semibold text-[var(--sv-text)]">
-                              {item.title}
+                            <span
+                              className={`inline-flex items-center rounded-md border px-1.5 py-[1px] font-mono text-[9px] font-bold tracking-wide uppercase ${meta.badgeTone}`}
+                            >
+                              {meta.label}
                             </span>
                             <span className="shrink-0 font-mono text-[10px] text-[var(--sv-muted)]">
                               {formatNotifTime(item.createdAtMs)}
                             </span>
                           </div>
+                          <p className="mt-1 truncate text-xs font-semibold text-[var(--sv-text)]">
+                            {item.title}
+                          </p>
                           <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-[var(--sv-muted)]">
                             {item.body}
                           </p>
@@ -350,6 +385,17 @@ export function NotificationBell({
                           <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[var(--sv-accent)]" />
                         )}
                       </button>
+
+                      {onDismissNotification && (
+                        <button
+                          type="button"
+                          onClick={() => onDismissNotification(item.id)}
+                          aria-label="Remove notification"
+                          className="flex shrink-0 items-center px-2 text-[var(--sv-muted)] opacity-60 transition hover:text-[var(--sv-text)] hover:opacity-100"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      )}
                     </li>
                   );
                 })}
@@ -377,6 +423,7 @@ export function NotificationToasts({ toasts, onOpen, onDismiss }: NotificationTo
       aria-live="polite"
     >
       {toasts.slice(0, 3).map((item) => {
+        const meta = getNotifMeta(item.kind);
         const isMessage = item.kind === 'message';
         const isParty = item.kind === 'party';
         const isLive = item.kind === 'match-live';
@@ -384,17 +431,7 @@ export function NotificationToasts({ toasts, onOpen, onDismiss }: NotificationTo
         return (
           <div
             key={item.id}
-            className={`pointer-events-auto flex items-start gap-3 rounded-2xl border p-3.5 shadow-2xl backdrop-blur-md transition ${
-              isLive
-                ? 'border-red-500/50 bg-[#1B0E24]/95'
-                : isMessage
-                  ? 'border-sky-500/40 bg-[#0D1626]/95'
-                  : isParty
-                    ? 'border-fuchsia-500/45 bg-[#1B0E2A]/95'
-                    : isSystem
-                      ? 'border-emerald-500/40 bg-[#0B1C19]/95'
-                      : 'border-purple-500/45 bg-[#160F29]/95'
-            }`}
+            className={`pointer-events-auto flex items-start gap-3 rounded-2xl border p-3.5 shadow-2xl backdrop-blur-md transition ${meta.toastBorder}`}
           >
             <button
               type="button"
@@ -402,17 +439,7 @@ export function NotificationToasts({ toasts, onOpen, onDismiss }: NotificationTo
               className="flex min-w-0 flex-1 items-start gap-3 text-left"
             >
               <span
-                className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-                  isMessage
-                    ? 'bg-sky-500/20 text-sky-300'
-                    : isParty
-                      ? 'bg-fuchsia-500/20 text-fuchsia-300'
-                      : isLive
-                        ? 'bg-red-500/20 text-red-300'
-                        : isSystem
-                          ? 'bg-emerald-500/20 text-emerald-300'
-                          : 'bg-purple-500/20 text-purple-300'
-                }`}
+                className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${meta.ringTone}`}
               >
                 {item.iconUrl ? (
                   <img
@@ -435,18 +462,23 @@ export function NotificationToasts({ toasts, onOpen, onDismiss }: NotificationTo
               </span>
 
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-bold text-white">{item.title}</p>
+                <div className="flex items-center gap-1.5">
+                  <span className="font-mono text-[9.5px] font-bold tracking-wider text-zinc-400 uppercase">
+                    SFlix · {meta.label}
+                  </span>
+                </div>
+                <p className="mt-0.5 truncate text-xs font-bold text-white">{item.title}</p>
                 <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-zinc-300">
                   {item.body}
                 </p>
-                <span className="mt-1 inline-block text-[10px] font-semibold text-[var(--sv-accent)]">
+                <span className="mt-1.5 inline-block text-[10px] font-semibold text-[var(--sv-accent)]">
                   {isMessage
-                    ? 'Tap to chat →'
+                    ? 'Open chat →'
                     : isParty
-                      ? 'Tap to join party →'
+                      ? 'Join watch party →'
                       : isSystem
-                        ? 'Tap to dismiss'
-                        : 'Tap to watch live →'}
+                        ? 'Dismiss'
+                        : 'Watch live →'}
                 </span>
               </div>
             </button>
@@ -457,7 +489,7 @@ export function NotificationToasts({ toasts, onOpen, onDismiss }: NotificationTo
                 e.stopPropagation();
                 onDismiss(item.id);
               }}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-zinc-300 transition hover:bg-white/10 hover:text-white active:scale-95"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-zinc-400 transition hover:bg-white/10 hover:text-white active:scale-95"
               aria-label="Dismiss notification"
             >
               <X className="h-4 w-4" />

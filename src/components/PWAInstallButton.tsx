@@ -38,7 +38,7 @@ export function PWAInstallGuideModal({
           <div className="flex items-center gap-3">
             <img
               src="/pwa-192x192.png"
-              alt="StreamVault App Icon"
+              alt="SFlix App Icon"
               className="h-10 w-10 rounded-lg border border-[var(--sv-border)] object-cover"
             />
             <div>
@@ -46,7 +46,7 @@ export function PWAInstallGuideModal({
                 id="pwa-install-guide-title"
                 className="font-display text-base font-semibold text-[var(--sv-text)]"
               >
-                Install StreamVault on {isIOS ? 'iPhone / iPad' : 'Android'}
+                Install SFlix on {isIOS ? 'iPhone / iPad' : 'Android'}
               </h2>
               <p className="text-xs text-[var(--sv-muted)]">
                 Runs full-screen with custom app icon
@@ -66,7 +66,7 @@ export function PWAInstallGuideModal({
         {isIOS ? (
           <ol className="mt-4 list-decimal space-y-2 pl-4 text-xs leading-relaxed text-[var(--sv-muted)]">
             <li>
-              Open your published/shared StreamVault link in{' '}
+              Open your published/shared StreamFlix link in{' '}
               <strong className="text-[var(--sv-text)]">Safari</strong> (outside any embedded preview
               frame).
             </li>
@@ -129,7 +129,7 @@ export function PWAInstallButton({ onOpenGuide }: { onOpenGuide?: () => void }) 
         else onOpenGuide?.();
       }}
       className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2.5 py-2 text-xs font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] sm:px-3"
-      title="Install StreamVault as an Android or mobile app"
+      title="Install SFlix as an Android or mobile app"
     >
       {isInstallable ? (
         <Download className="h-3.5 w-3.5 text-[var(--sv-accent)]" />

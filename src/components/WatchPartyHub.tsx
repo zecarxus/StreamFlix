@@ -1,4 +1,4 @@
-import { Compass, KeyRound, Play, Radio, Timer, UserCircle2, Users } from 'lucide-react';
+import { ArrowLeft, Compass, KeyRound, Play, Radio, Timer, UserCircle2, Users } from 'lucide-react';
 import { useState } from 'react';
 import type { UserProfile, WatchRoom } from '../types';
 import {
@@ -16,6 +16,7 @@ interface WatchPartyHubProps {
   onJoinWatchParty: (roomId: string) => void;
   onOpenAuth: () => void;
   onGoToBrowse: () => void;
+  onBack?: () => void;
 }
 
 export function WatchPartyHub({
@@ -26,6 +27,7 @@ export function WatchPartyHub({
   onJoinWatchParty,
   onOpenAuth,
   onGoToBrowse,
+  onBack,
 }: WatchPartyHubProps) {
   const [partyCodeInput, setPartyCodeInput] = useState('');
   const [partyJoinError, setPartyJoinError] = useState<string | null>(null);
@@ -45,7 +47,17 @@ export function WatchPartyHub({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
+      {/* Back navigation */}
+      <button
+        type="button"
+        onClick={onBack || onGoToBrowse}
+        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--sv-border)] bg-[var(--sv-surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)] active:scale-[0.97]"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        <span>Back</span>
+      </button>
+
       {/* Header Banner */}
       <section className="sv-glass relative overflow-hidden rounded-2xl border border-[var(--sv-border)] p-5 sm:p-6">
         <div

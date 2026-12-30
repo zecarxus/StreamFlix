@@ -27,6 +27,7 @@ export interface AppSettings {
   themeId: string;
   bannerId: string;
   useRelay: boolean;
+  movieSource: 'horizon' | 'sodium';
   showSampleLinks: boolean;
   showDisclaimer: boolean;
   theaterGlow: boolean;
@@ -36,19 +37,36 @@ export interface AppSettings {
 
 export const APP_THEMES: AppTheme[] = [
   {
+    id: 'monochrome',
+    label: 'Monochrome',
+    subtitle: 'Neutral black, charcoal and silver',
+    vars: {
+      bg: '#090909',
+      surface: '#141414',
+      surface2: '#202020',
+      border: '#383838',
+      text: '#F5F5F5',
+      muted: '#A3A3A3',
+      accent: '#D4D4D4',
+      accentHover: '#FFFFFF',
+      accentFg: '#111111',
+      accentSoft: 'rgba(212, 212, 212, 0.12)',
+    },
+  },
+  {
     id: 'obsidian-amber',
     label: 'Cinema Amber',
     subtitle: 'Deep obsidian with warm gold accents',
     vars: {
-      bg: '#090C12',
-      surface: '#111622',
-      surface2: '#171E2E',
-      border: '#252F42',
+      bg: '#08090C',
+      surface: '#12141A',
+      surface2: '#191C24',
+      border: '#242834',
       text: '#F8FAFC',
-      muted: '#94A3B8',
+      muted: '#9CA3AF',
       accent: '#F59E0B',
       accentHover: '#FBBF24',
-      accentFg: '#090C12',
+      accentFg: '#08090C',
       accentSoft: 'rgba(245, 158, 11, 0.14)',
     },
   },
@@ -127,10 +145,6 @@ export const APP_THEMES: AppTheme[] = [
     vars: { bg: '#130D12', surface: '#20151D', surface2: '#2C1D29', border: '#493044', text: '#FFF1F7', muted: '#BCA5B2', accent: '#F0A6C2', accentHover: '#F8C4D7', accentFg: '#24111B', accentSoft: 'rgba(240, 166, 194, 0.14)' },
   },
   {
-    id: 'monochrome', label: 'Monochrome', subtitle: 'Neutral black, charcoal and silver',
-    vars: { bg: '#090909', surface: '#141414', surface2: '#202020', border: '#383838', text: '#F5F5F5', muted: '#A3A3A3', accent: '#D4D4D4', accentHover: '#FFFFFF', accentFg: '#111111', accentSoft: 'rgba(212, 212, 212, 0.12)' },
-  },
-  {
     id: 'oceanic-teal', label: 'Oceanic Teal', subtitle: 'Abyssal blue with turquoise accents',
     vars: { bg: '#061214', surface: '#0D1D20', surface2: '#14292D', border: '#254449', text: '#E8FFFC', muted: '#91B8B6', accent: '#2DD4BF', accentHover: '#5EEAD4', accentFg: '#06201D', accentSoft: 'rgba(45, 212, 191, 0.14)' },
   },
@@ -168,6 +182,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   themeId: APP_THEMES[0].id,
   bannerId: 'none',
   useRelay: false,
+  movieSource: 'horizon',
   showSampleLinks: true,
   showDisclaimer: true,
   theaterGlow: true,
@@ -178,6 +193,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
 const SETTINGS_STORAGE_KEY = 'streamvault_settings_v3';
 const LEGACY_SETTINGS_KEY = 'streamvault_settings_v2';
 const DIRECT_DEFAULT_MIGRATION_KEY = 'streamvault_direct_default_v4';
+const MONOCHROME_DEFAULT_MIGRATION_KEY = 'streamflix_monochrome_default_v1';
 
 export function loadSavedSettings(): AppSettings {
   const baseDefaults: AppSettings = { ...DEFAULT_SETTINGS, useRelay: false };
@@ -225,10 +241,23 @@ export function loadSavedSettings(): AppSettings {
       window.localStorage.setItem(DIRECT_DEFAULT_MIGRATION_KEY, '1');
     }
 
+    const movieSource: 'horizon' | 'sodium' =
+      parsed.movieSource === 'sodium' ? 'sodium' : 'horizon';
+
+    // One-time migration: switch default theme to Monochrome for StreamFlix rebrand.
+    let nextThemeId = themeValid && parsed.themeId ? parsed.themeId : baseDefaults.themeId;
+    let themeMigrated = false;
+    if (!window.localStorage.getItem(MONOCHROME_DEFAULT_MIGRATION_KEY)) {
+      nextThemeId = 'monochrome';
+      themeMigrated = true;
+      window.localStorage.setItem(MONOCHROME_DEFAULT_MIGRATION_KEY, '1');
+    }
+
     const result: AppSettings = {
-      themeId: themeValid && parsed.themeId ? parsed.themeId : baseDefaults.themeId,
+      themeId: nextThemeId,
       bannerId: bannerValid && parsed.bannerId ? parsed.bannerId : baseDefaults.bannerId,
       useRelay,
+      movieSource,
       showSampleLinks:
         typeof parsed.showSampleLinks === 'boolean'
           ? parsed.showSampleLinks
@@ -246,7 +275,7 @@ export function loadSavedSettings(): AppSettings {
           ? parsed.showUpdates
           : baseDefaults.showUpdates,
     };
-    if (parsed.useRelay !== useRelay) {
+    if (parsed.useRelay !== useRelay || themeMigrated) {
       saveSettings(result);
     }
     return result;

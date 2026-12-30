@@ -28,12 +28,12 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'StreamVault — Ad-Free Media & TV Cast',
-          short_name: 'StreamVault',
+          name: 'StreamFlix — Ad-Free Media & TV Cast',
+          short_name: 'SFlix',
           description:
             'Paste any link to extract videos and related images cleanly without ads, and cast straight to your TV or phone.',
-          theme_color: '#0B0E14',
-          background_color: '#0B0E14',
+          theme_color: '#090909',
+          background_color: '#090909',
           display: 'standalone',
           start_url: '/',
           scope: '/',

@@ -1,41 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
   <defs>
-    <linearGradient id="bg" x1="48" y1="24" x2="464" y2="488" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#202329"/>
-      <stop offset=".52" stop-color="#0C0D10"/>
-      <stop offset="1" stop-color="#050608"/>
-    </linearGradient>
-    <linearGradient id="gold" x1="115" y1="112" x2="398" y2="394" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#FFF0C2"/>
-      <stop offset=".25" stop-color="#D9AE62"/>
-      <stop offset=".56" stop-color="#A8752D"/>
-      <stop offset=".8" stop-color="#F4D58E"/>
-      <stop offset="1" stop-color="#8C5C25"/>
-    </linearGradient>
-    <linearGradient id="screen" x1="154" y1="164" x2="352" y2="330" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#25282D"/>
-      <stop offset="1" stop-color="#08090B"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(0 150 -150 0 256 250)" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#C28D42" stop-opacity=".2"/>
-      <stop offset="1" stop-color="#C28D42" stop-opacity="0"/>
+    <radialGradient id="svIconGlow" cx="0.5" cy="0.45" r="0.55">
+      <stop offset="0%" stop-color="#27272A" />
+      <stop offset="62%" stop-color="#111114" />
+      <stop offset="100%" stop-color="#070709" />
     </radialGradient>
-    <filter id="shadow" x="55" y="70" width="402" height="380" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
-      <feGaussianBlur stdDeviation="12"/>
-    </filter>
+    <linearGradient id="svIconRim" x1="48" y1="24" x2="464" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28" />
+      <stop offset="50%" stop-color="#A1A1AA" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.2" />
+    </linearGradient>
+    <linearGradient id="svRibbonBase" x1="150" y1="108" x2="368" y2="404" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="46%" stop-color="#E4E4E7" />
+      <stop offset="100%" stop-color="#71717A" />
+    </linearGradient>
+    <linearGradient id="svRibbonTopFold" x1="168" y1="126" x2="292" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="svRibbonBottomFold" x1="220" y1="264" x2="344" y2="388" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#18181B" stop-opacity="0" />
+      <stop offset="55%" stop-color="#18181B" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.35" />
+    </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
-  <rect x="9" y="9" width="494" height="494" rx="104" stroke="url(#gold)" stroke-opacity=".38" stroke-width="2"/>
-  <path d="M210 112 176 75M302 112l34-37" stroke="url(#gold)" stroke-width="10" stroke-linecap="round"/>
-  <circle cx="171" cy="69" r="8" fill="url(#gold)"/>
-  <circle cx="341" cy="69" r="8" fill="url(#gold)"/>
-  <rect x="77" y="119" width="358" height="265" rx="54" fill="#000" opacity=".72" filter="url(#shadow)"/>
-  <rect x="91" y="132" width="330" height="244" rx="48" fill="#101216" stroke="url(#gold)" stroke-width="9"/>
-  <rect x="108" y="149" width="296" height="210" rx="34" fill="url(#screen)" stroke="#F3D28C" stroke-opacity=".32" stroke-width="2"/>
-  <path d="M235 206c-9-5-20 1-20 12v72c0 11 11 17 20 12l64-36c10-6 10-18 0-24l-64-36Z" fill="url(#gold)"/>
-  <path d="M78 310c64 78 291 94 359 9" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linecap="round" opacity=".9"/>
-  <path d="M91 286c-12 16-20 30-25 43M421 284c9-12 15-25 19-38" stroke="url(#gold)" stroke-width="3" stroke-linecap="round" opacity=".65"/>
-  <circle cx="256" cy="421" r="4" fill="#E9C17A"/>
-  <path d="M232 421h-28m76 0h-28" stroke="url(#gold)" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+
+  <rect width="512" height="512" rx="112" fill="url(#svIconGlow)" />
+  <rect x="7" y="7" width="498" height="498" rx="106" stroke="url(#svIconRim)" stroke-width="2.5" />
+
+  <g transform="translate(80 62) scale(3.02)">
+    <path
+      d="M90 31C84 18 67 14 49 17C31 20 22 33 25 46C28 60 45 63 62 67C80 71 95 79 92 96C89 112 72 119 50 116C34 114 24 106 19 95"
+      transform="translate(3 4.5)"
+      stroke="#000000"
+      stroke-opacity="0.72"
+      stroke-width="24.5"
+      stroke-linecap="butt"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M90 31C84 18 67 14 49 17C31 20 22 33 25 46C28 60 45 63 62 67C80 71 95 79 92 96C89 112 72 119 50 116C34 114 24 106 19 95"
+      stroke="url(#svRibbonBase)"
+      stroke-width="22.5"
+      stroke-linecap="butt"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M84 27C77 18 63 16 49 19C35 21 28 31 30 41C33 52 47 55 62 59"
+      stroke="url(#svRibbonTopFold)"
+      stroke-width="3.6"
+      stroke-linecap="round"
+    />
+    <path
+      d="M52 65C74 70 92 78 90 95C88 108 73 115 53 114"
+      stroke="url(#svRibbonBottomFold)"
+      stroke-width="4"
+      stroke-linecap="round"
+    />
+  </g>
 </svg>

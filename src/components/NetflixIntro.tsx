@@ -302,7 +302,7 @@ export function NetflixIntro({ onComplete }: NetflixIntroProps) {
                 times: [0, 0.32, 1],
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="pointer-events-none absolute h-[2px] w-[78vw] max-w-2xl rounded-full bg-gradient-to-r from-transparent via-[#ff4b56] to-transparent will-change-transform"
+              className="pointer-events-none absolute h-[2px] w-[78vw] max-w-2xl rounded-full bg-gradient-to-r from-transparent via-white/75 to-transparent will-change-transform"
             />
           )}
 
@@ -334,9 +334,9 @@ export function NetflixIntro({ onComplete }: NetflixIntroProps) {
                   y2="116"
                   gradientUnits="userSpaceOnUse"
                 >
-                  <stop offset="0%" stopColor="#ff3b46" />
-                  <stop offset="48%" stopColor="#e50914" />
-                  <stop offset="100%" stopColor="#8b040c" />
+                  <stop offset="0%" stopColor="#ffffff" />
+                  <stop offset="48%" stopColor="#d4d4d4" />
+                  <stop offset="100%" stopColor="#525252" />
                 </linearGradient>
                 <linearGradient
                   id="svIntroSHighlight"
@@ -346,16 +346,16 @@ export function NetflixIntro({ onComplete }: NetflixIntroProps) {
                   y2="118"
                   gradientUnits="userSpaceOnUse"
                 >
-                  <stop offset="0%" stopColor="#ffb3b8" stopOpacity="0.72" />
-                  <stop offset="45%" stopColor="#ff2b37" stopOpacity="0.16" />
-                  <stop offset="100%" stopColor="#ffffff" stopOpacity="0.28" />
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.85" />
+                  <stop offset="45%" stopColor="#d4d4d4" stopOpacity="0.22" />
+                  <stop offset="100%" stopColor="#ffffff" stopOpacity="0.32" />
                 </linearGradient>
               </defs>
 
               <path
                 d={S_RIBBON_PATH}
                 transform="translate(2.5 3.5)"
-                stroke="#460106"
+                stroke="#262626"
                 strokeWidth="24"
                 strokeLinecap="butt"
                 strokeLinejoin="round"
@@ -375,9 +375,9 @@ export function NetflixIntro({ onComplete }: NetflixIntroProps) {
               />
             </svg>
 
-            <div className="mt-[14px] font-display text-[42px] leading-[1.05] font-bold tracking-[0.055em] text-white">
-              <span className="text-[#e50914]">Stream</span>
-              <span>Vault</span>
+            <div className="mt-[14px] font-display text-[42px] leading-[1.05] font-bold tracking-[0.055em] text-[#d4d4d4]">
+              <span className="text-white">Stream</span>
+              <span>Flix</span>
             </div>
 
             <motion.div
@@ -393,7 +393,7 @@ export function NetflixIntro({ onComplete }: NetflixIntroProps) {
                 times: prefersReduced ? undefined : [0, 0.45, 1],
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="mt-[14px] h-[2px] w-[180px] origin-center rounded-full bg-gradient-to-r from-transparent via-[#e50914]/70 to-transparent will-change-transform"
+              className="mt-[14px] h-[2px] w-[180px] origin-center rounded-full bg-gradient-to-r from-transparent via-white/60 to-transparent will-change-transform"
             />
           </motion.div>
         </motion.div>

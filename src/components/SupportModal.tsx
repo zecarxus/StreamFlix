@@ -43,7 +43,7 @@ export function SupportModal({ isOpen, onClose }: SupportModalProps) {
                 No Coin Asked, Gentle Friend
               </h2>
               <p className="text-xs text-[var(--sv-muted)]">
-                StreamVault is wholly free, now and evermore
+                StreamFlix is wholly free, now and evermore
               </p>
             </div>
           </div>

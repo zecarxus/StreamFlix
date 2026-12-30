@@ -500,6 +500,39 @@ export function SettingsModal({
               </p>
             </div>
 
+            <div className="rounded-xl border border-[var(--sv-border)] bg-[var(--sv-bg)] p-3">
+              <div className="mb-2 px-1">
+                <div className="text-xs font-semibold text-[var(--sv-text)]">Movies Source</div>
+                <div className="text-[11px] text-[var(--sv-muted)]">
+                  Choose which catalog powers your Movies tab.
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-1 rounded-lg bg-[var(--sv-surface)] p-1">
+                <button
+                  type="button"
+                  onClick={() => onUpdateSettings({ ...settings, movieSource: 'horizon' })}
+                  className={`rounded-md py-2 text-xs font-semibold transition active:scale-[0.98] ${
+                    (settings.movieSource || 'horizon') === 'horizon'
+                      ? 'bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm'
+                      : 'text-[var(--sv-muted)] hover:text-[var(--sv-text)]'
+                  }`}
+                >
+                  Horizon
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onUpdateSettings({ ...settings, movieSource: 'sodium' })}
+                  className={`rounded-md py-2 text-xs font-semibold transition active:scale-[0.98] ${
+                    settings.movieSource === 'sodium'
+                      ? 'bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm'
+                      : 'text-[var(--sv-muted)] hover:text-[var(--sv-text)]'
+                  }`}
+                >
+                  Sodium
+                </button>
+              </div>
+            </div>
+
             <ToggleRow
               label="Quick Try Links"
               description="Show example links under the box."
@@ -714,7 +747,7 @@ export function SettingsModal({
                   }`}
                 >
                   <Heart className="h-3.5 w-3.5 text-rose-400" />
-                  <span>Support StreamVault (QR)</span>
+                  <span>Support StreamFlix (QR)</span>
                 </button>
               )}
             </div>
@@ -722,7 +755,7 @@ export function SettingsModal({
             <div className="space-y-2.5 pt-1">
               <ToggleRow
                 label="Show updates"
-                description="Automatically notify when a newer StreamVault release is available on GitHub."
+                description="Automatically notify when a newer StreamFlix release is available on GitHub."
                 checked={settings.showUpdates}
                 onChange={(showUpdates) => onUpdateSettings({ ...settings, showUpdates })}
               />

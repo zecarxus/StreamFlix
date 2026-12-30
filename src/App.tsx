@@ -14,15 +14,19 @@ import {
 } from 'firebase/firestore';
 import {
   ArrowRight,
+  ChevronLeft,
   CircleHelp,
   ClipboardPaste,
-  Compass,
+  Clock,
   Heart,
   History,
+  Home,
   Link2,
   Loader2,
   MessageSquare,
+  Search,
   Settings,
+  Trophy,
   Tv,
   UserCircle2,
   Users,
@@ -54,6 +58,7 @@ import {
   PWAInstallButton,
   PWAInstallGuideModal,
 } from './components/PWAInstallButton';
+import { ProfileSection } from './components/ProfileSection';
 import { RelayCodeModal } from './components/RelayCodeModal';
 import { ReviewPrankModal } from './components/ReviewPrankModal';
 import { SettingsModal } from './components/SettingsModal';
@@ -86,6 +91,7 @@ import type {
   MatchPredictionEntry,
   MediaFilter,
   NotificationItem,
+  PlayerPredictionEntry,
   PredictedGoalEvent,
   ResumeWatchItem,
   ReviewPrankItem,
@@ -131,6 +137,7 @@ import {
   makeSafeDocId,
   removeResumeItem,
   sanitizeGoalScorers,
+  sanitizeSquadPredictions,
   saveLocalPredictions,
   saveLocalWatchLater,
   savePredictionCloud,
@@ -488,6 +495,7 @@ export function App() {
   const [relayCodeModalOpen, setRelayCodeModalOpen] = useState(false);
   const [watchPartySeed, setWatchPartySeed] = useState<WatchPartySeed | null>(null);
   const [activeWatchPartyRoomId, setActiveWatchPartyRoomId] = useState<string | null>(null);
+  const [initialWatchPartyRoom, setInitialWatchPartyRoom] = useState<WatchRoom | null>(null);
   const [invitedWatchRooms, setInvitedWatchRooms] = useState<WatchRoom[]>([]);
   const [inviteNowMs, setInviteNowMs] = useState(() => Date.now());
   const [relayPass, setRelayPass] = useState<{ active: boolean; boundUrl: string | null }>({
@@ -550,6 +558,9 @@ export function App() {
     match: SportsMatchItem;
     nonce: number;
   } | null>(null);
+  const [searchOpenNonce, setSearchOpenNonce] = useState(0);
+  const [browseHomeNonce, setBrowseHomeNonce] = useState(0);
+  const [sportsHomeNonce, setSportsHomeNonce] = useState(0);
   const [pendingFriendshipId, setPendingFriendshipId] = useState<string | null>(null);
   const activeChatFriendshipIdRef = useRef<string | null>(null);
   const sectionRef = useRef<AppSection>(section);
@@ -610,25 +621,6 @@ export function App() {
     }, 7500);
   }, []);
 
-  const handleSendTestNotification = useCallback(() => {
-    const title = 'StreamVault Alerts Active';
-    const body = hasNativeStreamRelay()
-      ? 'Native phone notifications are working for live matches, kickoffs, and messages.'
-      : 'Notifications are working for favorite team kickoffs, live matches, and messages.';
-    const key = `test_${Date.now()}`;
-    pushNotification({
-      id: key,
-      kind: 'system',
-      title,
-      body,
-      createdAtMs: Date.now(),
-    });
-    showBrowserNotification(title, body, {
-      tag: 'sv_test_alert',
-      channel: 'streamvault_alerts',
-    });
-  }, [pushNotification]);
-
   const handleSyncPermission = useCallback(() => {
     void syncAppNotificationPermission()
       .then((perm) => setBrowserPermission(perm))
@@ -640,10 +632,10 @@ export function App() {
       .then((perm) => {
         setBrowserPermission(perm);
         if (perm === 'granted') {
-          const title = 'Notifications Enabled';
+          const title = 'Alerts Active on StreamFlix';
           const body = hasNativeStreamRelay()
-            ? 'You will now receive phone alerts for favorite team kickoffs and messages.'
-            : 'You will now receive alerts for favorite team kickoffs and messages.';
+            ? 'Phone notifications are active for match kickoffs, watch parties, and friend messages.'
+            : 'Notifications are active for match kickoffs, watch parties, and friend messages.';
           pushNotification({
             id: `enabled_${Date.now()}`,
             kind: 'system',
@@ -678,7 +670,7 @@ export function App() {
       } else if (payload.kind === 'party' && payload.watchRoomId) {
         setActiveWatchPartyRoomId(payload.watchRoomId);
       } else if (payload.matchId && payload.homeTeam && payload.awayTeam) {
-        setSection('browse');
+        setSection('sports');
         setExternalRustMatchRequest({
           match: {
             id: payload.matchId,
@@ -757,7 +749,7 @@ export function App() {
     } else if (item.kind === 'party' && item.watchRoomId) {
       setActiveWatchPartyRoomId(item.watchRoomId);
     } else if (item.match) {
-      setSection('browse');
+      setSection('sports');
       setExternalRustMatchRequest({ match: item.match, nonce: Date.now() });
     }
   }, []);
@@ -849,7 +841,7 @@ export function App() {
               id: String(data.id || d.id),
               url: String(data.url || ''),
               pageTitle: String(data.title || 'Untitled'),
-              siteName: String(data.siteName || 'StreamVault'),
+              siteName: String(data.siteName || 'StreamFlix'),
               source:
                 data.source === 'horizon' || data.source === 'sodium' || data.source === 'rust'
                   ? data.source
@@ -980,6 +972,7 @@ export function App() {
               const homeScore = Number(data.homeScore || 0);
               const awayScore = Number(data.awayScore || 0);
               const goalScorers = sanitizeGoalScorers(data.goalScorers);
+              const squadPredictions = sanitizeSquadPredictions(data.squadPredictions);
               const resolvedHit =
                 typeof data.isHit === 'boolean'
                   ? data.isHit
@@ -997,6 +990,11 @@ export function App() {
                 homeScore,
                 awayScore,
                 goalScorers: goalScorers.length > 0 ? goalScorers : undefined,
+                squadPredictions: squadPredictions.length > 0 ? squadPredictions : undefined,
+                homeFormation:
+                  typeof data.homeFormation === 'string' ? data.homeFormation : undefined,
+                awayFormation:
+                  typeof data.awayFormation === 'string' ? data.awayFormation : undefined,
                 actualHomeScore: actualHome,
                 actualAwayScore: actualAway,
                 isHit: resolvedHit,
@@ -1178,8 +1176,8 @@ export function App() {
           if (activeWatchPartyRoomIdRef.current === room.id) continue;
 
           const hostLabel = room.hostDisplayName || `@${room.hostUsername}`;
-          const title = `Watch Party Invite (30s)`;
-          const body = `${hostLabel} invited you to watch ${room.title}`;
+          const title = `Watch Party · ${room.title}`;
+          const body = `${hostLabel} invited you to watch together — tap to join (30s).`;
           pushNotification({
             id: `party_${room.id}_${expiryMs}`,
             kind: 'party',
@@ -1249,7 +1247,7 @@ export function App() {
           senderUsername: String(data.senderUsername || ''),
           recipientUid: String(data.recipientUid || firebaseUser.uid),
           recipientUsername: String(data.recipientUsername || ''),
-          prompt: String(data.prompt || "How's StreamVault looking?"),
+          prompt: String(data.prompt || "How's StreamFlix looking?"),
           status: 'pending',
           createdAtMs: ts?.toMillis ? ts.toMillis() : Date.now(),
         });
@@ -1309,8 +1307,10 @@ export function App() {
             const text = String(data.text || '').trim();
             const sharedTitle =
               typeof data.sharedMovieTitle === 'string' ? data.sharedMovieTitle.trim() : '';
-            const body = sharedTitle ? `Shared "${sharedTitle}"${text ? ` · ${text}` : ''}` : text || 'Sent a message';
-            const title = `Message from ${friendName || `@${String(data.senderUsername || 'friend')}`}`;
+            const body = sharedTitle
+              ? `Shared "${sharedTitle}"${text ? ` — ${text}` : ''}`
+              : text || 'Sent you a message';
+            const title = friendName || `@${String(data.senderUsername || 'friend')}`;
 
             pushNotification({
               id: `msg_${docId}`,
@@ -1382,6 +1382,7 @@ export function App() {
             const actualAway =
               typeof data.actualAwayScore === 'number' ? data.actualAwayScore : undefined;
             const scorers = sanitizeGoalScorers(data.goalScorers);
+            const squadPreds = sanitizeSquadPredictions(data.squadPredictions);
             const resolvedHit =
               typeof data.isHit === 'boolean'
                 ? data.isHit
@@ -1399,6 +1400,11 @@ export function App() {
               homeScore,
               awayScore,
               goalScorers: scorers.length > 0 ? scorers : undefined,
+              squadPredictions: squadPreds.length > 0 ? squadPreds : undefined,
+              homeFormation:
+                typeof data.homeFormation === 'string' ? data.homeFormation : undefined,
+              awayFormation:
+                typeof data.awayFormation === 'string' ? data.awayFormation : undefined,
               actualHomeScore: actualHome,
               actualAwayScore: actualAway,
               isHit: resolvedHit,
@@ -1488,8 +1494,8 @@ export function App() {
           setPredictions(nextMap);
           saveLocalPredictions(nextMap);
           if (newlyHitPred && !hadPsychicBefore) {
-            const title = 'The Psychic Unlocked! 🔮';
-            const body = `You nailed ${newlyHitPred.homeTeam} ${newlyHitPred.actualHomeScore}–${newlyHitPred.actualAwayScore} ${newlyHitPred.awayTeam}!`;
+            const title = 'Psychic Badge Unlocked';
+            const body = `Exact call! ${newlyHitPred.homeTeam} ${newlyHitPred.actualHomeScore}–${newlyHitPred.actualAwayScore} ${newlyHitPred.awayTeam} finished spot on.`;
             pushNotification({
               id: `psychic_${newlyHitPred.matchId}`,
               kind: 'system',
@@ -1565,10 +1571,10 @@ export function App() {
             if (!notifiedMatchKeysRef.current.has(key)) {
               notifiedMatchKeysRef.current.add(key);
               keysChanged = true;
-              const title = `LIVE NOW: ${match.homeTeam} vs ${match.awayTeam}`;
+              const title = `Live Now · ${match.homeTeam} vs ${match.awayTeam}`;
               const body = canWatch
-                ? `${match.competition} · Tap to watch live channels`
-                : `${match.competition} · Live score update`;
+                ? `${match.competition} is underway — stream is live now.`
+                : `${match.competition} has kicked off — follow live updates.`;
               pushNotification({
                 id: key,
                 kind: 'match-live',
@@ -1591,7 +1597,7 @@ export function App() {
                   startTime: match.startTime,
                 },
                 onClick: () => {
-                  setSection('browse');
+                  setSection('sports');
                   setExternalRustMatchRequest({ match, nonce: Date.now() });
                 },
               });
@@ -1605,10 +1611,10 @@ export function App() {
                 notifiedMatchKeysRef.current.add(key);
                 keysChanged = true;
                 const minsLabel = Math.max(1, Math.round(minsUntil));
-                const title = `Starting in ${minsLabel}m: ${match.homeTeam} vs ${match.awayTeam}`;
+                const title = `Starting in ${minsLabel}m · ${match.homeTeam} vs ${match.awayTeam}`;
                 const body = canWatch
-                  ? `${match.competition} · Featured live stream ready soon`
-                  : `${match.competition} · Get ready for kickoff`;
+                  ? `${match.competition} — live stream opens shortly.`
+                  : `${match.competition} kicks off soon.`;
                 pushNotification({
                   id: key,
                   kind: 'match-soon',
@@ -1631,7 +1637,7 @@ export function App() {
                     startTime: match.startTime,
                   },
                   onClick: () => {
-                    setSection('browse');
+                    setSection('sports');
                     setExternalRustMatchRequest({ match, nonce: Date.now() });
                   },
                 });
@@ -1653,11 +1659,11 @@ export function App() {
                   key: schedKey,
                   title:
                     leadMins > 0
-                      ? `Starting in ${leadMins}m: ${match.homeTeam} vs ${match.awayTeam}`
-                      : `Kickoff now: ${match.homeTeam} vs ${match.awayTeam}`,
+                      ? `Starting in ${leadMins}m · ${match.homeTeam} vs ${match.awayTeam}`
+                      : `Kickoff Now · ${match.homeTeam} vs ${match.awayTeam}`,
                   body: canWatch
-                    ? `${match.competition} · Featured live stream ready`
-                    : `${match.competition} · Match is starting now`,
+                    ? `${match.competition} — tap to open the live stream.`
+                    : `${match.competition} is kicking off now.`,
                   triggerAtMs,
                   channel: 'streamvault_matches',
                   payload: {
@@ -1818,7 +1824,7 @@ export function App() {
       const targetUrl = (payload.finalUrl || payload.sourceUrl).slice(0, BLUEPRINT_LIMITS.urlMax);
       const itemId = urlToItemId(targetUrl);
       const title = (payload.pageTitle?.trim() || 'Untitled').slice(0, BLUEPRINT_LIMITS.titleMax);
-      const siteName = (payload.siteName?.trim() || 'StreamVault').slice(
+      const siteName = (payload.siteName?.trim() || 'StreamFlix').slice(
         0,
         BLUEPRINT_LIMITS.siteNameMax,
       );
@@ -2032,7 +2038,7 @@ export function App() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ url: target }),
           },
-          'StreamVault could not inspect that link.',
+          'StreamFlix could not inspect that link.',
         );
 
         setLiveResult(payload);
@@ -2125,7 +2131,7 @@ export function App() {
     const cleanResume = resumeTime > 1 ? resumeTime : 0;
     setInitialResumeTime(cleanResume);
     if (source === 'horizon' || source === 'sodium' || source === 'rust') {
-      setSection('browse');
+      setSection(source === 'rust' ? 'sports' : 'browse');
       setBrowsePlayRequest({
         url,
         title,
@@ -2334,9 +2340,13 @@ export function App() {
       homeScore: number,
       awayScore: number,
       goalScorers?: PredictedGoalEvent[],
+      squadPredictions?: PlayerPredictionEntry[],
+      homeFormation?: string,
+      awayFormation?: string,
     ): Promise<{ ok: boolean; error?: string }> => {
       const matchDocId = makeSafeDocId('m', match.id);
       const cleanScorers = sanitizeGoalScorers(goalScorers);
+      const cleanSquad = sanitizeSquadPredictions(squadPredictions);
       const localEntry: MatchPredictionEntry = {
         matchId: matchDocId,
         rawMatchId: match.id.slice(0, 64),
@@ -2348,6 +2358,9 @@ export function App() {
         homeScore: Math.max(0, Math.min(30, Math.round(homeScore))),
         awayScore: Math.max(0, Math.min(30, Math.round(awayScore))),
         goalScorers: cleanScorers.length > 0 ? cleanScorers : undefined,
+        squadPredictions: cleanSquad.length > 0 ? cleanSquad : undefined,
+        homeFormation: homeFormation?.trim().slice(0, 20) || undefined,
+        awayFormation: awayFormation?.trim().slice(0, 20) || undefined,
         startTime: match.startTime,
         updatedAtMs: Date.now(),
       };
@@ -2358,7 +2371,16 @@ export function App() {
       });
       if (firebaseUser && profile) {
         try {
-          await savePredictionCloud(profile, match, homeScore, awayScore, cleanScorers);
+          await savePredictionCloud(
+            profile,
+            match,
+            homeScore,
+            awayScore,
+            cleanScorers,
+            cleanSquad,
+            homeFormation,
+            awayFormation,
+          );
           return { ok: true };
         } catch (err) {
           const msg = err instanceof Error ? err.message : '';
@@ -2413,69 +2435,121 @@ export function App() {
     );
   }
 
-  const navItems: Array<{ id: AppSection; label: string; shortLabel?: string; icon: typeof Compass; badge?: number }> = [
-    { id: 'browse', label: 'Browse', icon: Compass },
-    { id: 'extractor', label: 'Extractor', shortLabel: 'Extract', icon: Link2 },
-    { id: 'party', label: 'Party', icon: Users, badge: activeInvitedWatchRooms.length },
-    { id: 'friends', label: 'Friends', icon: MessageSquare, badge: unreadChatCount },
-    { id: 'history', label: 'History', icon: History, badge: history.length },
+  const desktopNavItems: Array<{ id: AppSection; label: string; badge?: number }> = [
+    { id: 'browse', label: 'Browse' },
+    { id: 'sports', label: 'Sports' },
+    { id: 'party', label: 'Party', badge: activeInvitedWatchRooms.length },
+    { id: 'friends', label: 'Friends', badge: unreadChatCount },
+    { id: 'history', label: 'History' },
   ];
+
+  const mobileNavItems: Array<{ id: AppSection; label: string; icon: typeof Home; badge?: number }> = [
+    { id: 'browse', label: 'Browse', icon: Home },
+    { id: 'sports', label: 'Sports', icon: Trophy },
+    { id: 'friends', label: 'Friends', icon: Users, badge: unreadChatCount },
+    { id: 'history', label: 'History', icon: Clock },
+    { id: 'profile', label: 'Profile', icon: UserCircle2, badge: activeInvitedWatchRooms.length },
+  ];
+
+  const handleHeaderSearchClick = () => {
+    if (activeWatchPartyRoomId) {
+      setActiveWatchPartyRoomId(null);
+    }
+    if (section !== 'browse' && section !== 'sports') {
+      setSection('browse');
+    }
+    setSearchOpenNonce((n) => n + 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleTabNavigate = (targetTab: AppSection) => {
+    if (activeWatchPartyRoomId) {
+      setActiveWatchPartyRoomId(null);
+      setInitialWatchPartyRoom(null);
+    }
+    if (targetTab === 'browse') {
+      if (section === 'browse') {
+        setBrowseHomeNonce((n) => n + 1);
+      } else {
+        setSection('browse');
+      }
+      return;
+    }
+    if (targetTab === 'sports') {
+      if (section === 'sports') {
+        setSportsHomeNonce((n) => n + 1);
+      } else {
+        setSection('sports');
+      }
+      return;
+    }
+    setSection(targetTab);
+  };
 
   return (
     <div className="min-h-screen text-[var(--sv-text)] transition-colors duration-200">
-      {/* Slim Single-Row Frosted Glass Top Bar */}
-      <header className="sv-glass sticky top-0 z-30 border-b border-[var(--sv-border)]/70 px-4 py-2.5 sm:px-6">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <BrandLogo size={30} className="shrink-0" />
-            <span className="font-display text-lg font-bold tracking-tight whitespace-nowrap text-[var(--sv-text)]">
-              StreamVault
-            </span>
-          </div>
-
-          {/* Desktop Section Tabs */}
-          <nav
-            aria-label="Primary sections"
-            className="hidden items-center gap-1 rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-bg)]/60 p-1 backdrop-blur-md md:flex"
+      {/* Clean StreamFlix Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-[var(--sv-border)]/50 bg-[var(--sv-bg)]/90 px-4 py-3 backdrop-blur-md sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 sm:gap-8">
+          <button
+            type="button"
+            onClick={() => handleTabNavigate('browse')}
+            className="flex shrink-0 items-center gap-2 whitespace-nowrap text-left transition active:scale-[0.98]"
           >
-            {navItems.map((tab) => {
-              const Icon = tab.icon;
+            <BrandLogo size={28} className="shrink-0" />
+            <span className="font-display text-lg font-extrabold tracking-tight whitespace-nowrap sm:text-xl">
+              <span className="text-[var(--sv-text)]">Stream</span>
+              <span className="text-[var(--sv-accent)]">Flix</span>
+            </span>
+          </button>
+
+          {/* Desktop Clean Text Navigation */}
+          <nav aria-label="Primary sections" className="hidden items-center gap-7 md:flex">
+            {desktopNavItems.map((tab) => {
               const active = section === tab.id;
               return (
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setSection(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition active:scale-[0.97] ${
+                  onClick={() => handleTabNavigate(tab.id)}
+                  className={`relative inline-flex items-center gap-1.5 py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition ${
                     active
-                      ? 'bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm'
-                      : 'text-[var(--sv-muted)] hover:bg-[var(--sv-surface)]/70 hover:text-[var(--sv-text)]'
+                      ? 'text-[var(--sv-text)]'
+                      : 'text-[var(--sv-muted)] hover:text-[var(--sv-text)]'
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
                   <span>{tab.label}</span>
                   {typeof tab.badge === 'number' && tab.badge > 0 && (
-                    <span
-                      className={`inline-flex min-w-[16px] items-center justify-center rounded-full px-1 font-mono text-[10px] leading-4 font-semibold tabular-nums ${
-                        tab.id === 'friends' || tab.id === 'party'
-                          ? active
-                            ? 'bg-black/25 text-current'
-                            : 'bg-rose-500 text-white'
-                          : active
-                            ? 'bg-black/20 text-current'
-                            : 'bg-[var(--sv-surface)] text-[var(--sv-muted)]'
-                      }`}
-                    >
+                    <span className="inline-flex min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 font-mono text-[10px] leading-4 font-bold text-white tabular-nums">
                       {tab.badge > 99 ? '99+' : tab.badge}
                     </span>
+                  )}
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute right-0 -bottom-[13px] left-0 h-0.5 rounded-full bg-[var(--sv-accent)]"
+                    />
                   )}
                 </button>
               );
             })}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <PWAInstallButton onOpenGuide={() => setInstallGuideOpen(true)} />
+          {/* Right Action Cluster: Search + Alerts + Settings + Profile Avatar */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+            <div className="hidden lg:flex">
+              <PWAInstallButton onOpenGuide={() => setInstallGuideOpen(true)} />
+            </div>
+
+            <button
+              type="button"
+              onClick={handleHeaderSearchClick}
+              aria-label="Search movies or sports"
+              title="Search"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--sv-border)] bg-[var(--sv-surface)] text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)] active:scale-[0.95] sm:h-10 sm:w-10"
+            >
+              <Search className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
+            </button>
 
             <NotificationBell
               notifications={notifications}
@@ -2484,8 +2558,10 @@ export function App() {
               favoriteTeamsCount={favoriteTeams.length}
               onRequestBrowserPermission={handleRequestBrowserPermission}
               onSyncPermission={handleSyncPermission}
-              onSendTestNotification={handleSendTestNotification}
               onSelectNotification={handleOpenNotification}
+              onDismissNotification={(id) =>
+                setNotifications((prev) => prev.filter((n) => n.id !== id))
+              }
               onMarkAllRead={() =>
                 setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
               }
@@ -2494,53 +2570,51 @@ export function App() {
 
             <button
               type="button"
+              onClick={() => setSettingsOpen(true)}
+              aria-label="Open settings"
+              title="Settings"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--sv-border)] bg-[var(--sv-surface)] text-[var(--sv-muted)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-text)] active:scale-[0.95] sm:h-10 sm:w-10"
+            >
+              <Settings className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
               onClick={() => {
-                if (profile && !needsUsernameSetup) {
-                  setSection('friends');
-                } else {
-                  setAuthModalOpen(true);
+                if (activeWatchPartyRoomId) {
+                  setActiveWatchPartyRoomId(null);
+                  setInitialWatchPartyRoom(null);
                 }
+                setSection('profile');
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/80 px-2.5 py-2 text-xs font-medium whitespace-nowrap text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97] sm:px-3"
-              title={profile ? `Signed in as @${profile.username}` : 'Sign in with username & password'}
+              aria-label={profile ? `Open profile (@${profile.username})` : 'Open profile'}
+              title={profile ? `@${profile.username}` : 'Account & Menu'}
+              className={`relative inline-flex aspect-square h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 bg-[var(--sv-surface)] p-0 transition active:scale-[0.95] sm:h-10 sm:w-10 ${
+                section === 'profile'
+                  ? 'border-[var(--sv-accent)]'
+                  : 'border-[var(--sv-accent)]/75 hover:border-[var(--sv-accent)]'
+              }`}
             >
               {profile ? (
-                <UserAvatar src={profile.avatarData} name={profile.displayName} size="xs" />
+                <UserAvatar
+                  src={profile.avatarData}
+                  name={profile.displayName}
+                  size="sm"
+                  className="!h-full !w-full border-0"
+                />
               ) : (
-                <UserCircle2 className="h-3.5 w-3.5 text-[var(--sv-muted)]" />
+                <UserCircle2 className="h-5 w-5 text-[var(--sv-text)]" />
               )}
-              <span className="hidden sm:inline">
-                {profile ? `@${profile.username}` : 'Sign In'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setSupportOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/80 px-2.5 py-2 text-xs font-medium whitespace-nowrap text-[var(--sv-text)] transition hover:border-rose-500/50 active:scale-[0.97] sm:px-3"
-              title="Support StreamVault"
-              aria-label="Open support message"
-            >
-              <Heart className="h-3.5 w-3.5 text-rose-400" />
-              <span className="hidden lg:inline">Support</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setSettingsOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]/80 px-2.5 py-2 text-xs font-medium whitespace-nowrap text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] active:scale-[0.97] sm:px-3"
-              title="Themes, banner art & interface settings"
-              aria-label="Open settings"
-            >
-              <Settings className="h-3.5 w-3.5 text-[var(--sv-muted)]" />
-              <span className="hidden lg:inline">Settings</span>
+              {activeInvitedWatchRooms.length > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-rose-500 ring-2 ring-[var(--sv-bg)]" />
+              )}
             </button>
 
             {section === 'extractor' && activeVideo && (
               <button
                 type="button"
                 onClick={() => openCastForVideo(activeVideo, videoElement)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--sv-accent)] px-3 py-2 text-xs font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97] sm:px-3.5"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--sv-accent)] px-3.5 text-xs font-semibold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]"
               >
                 <Tv className="h-3.5 w-3.5" />
                 <span>Cast</span>
@@ -2550,11 +2624,12 @@ export function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-5 px-4 pt-5 pb-24 sm:px-6 sm:pt-7 md:pb-10">
+      <main className="mx-auto max-w-7xl space-y-5 px-4 pt-4 pb-24 sm:px-6 sm:pt-6 md:pb-12">
         {/* Active Watch Party Full Theater View */}
         {activeWatchPartyRoomId && profile && !needsUsernameSetup ? (
           <WatchPartyView
             roomId={activeWatchPartyRoomId}
+            initialRoom={initialWatchPartyRoom}
             profile={profile}
             acceptedFriendships={acceptedFriendships}
             useRelay={effectiveUseRelay}
@@ -2566,14 +2641,23 @@ export function App() {
             onOpenCast={openCastForVideo}
             onVideoElementReady={setVideoElement}
             onNowWatchingChange={handleNowWatchingChange}
-            onLeave={() => setActiveWatchPartyRoomId(null)}
+            onLeave={() => {
+              setActiveWatchPartyRoomId(null);
+              setInitialWatchPartyRoom(null);
+            }}
           />
         ) : (
           <>
-        <div key={section} className="sv-fade-up space-y-5">
-        {/* SECTION 1 (MAIN): Horizon & Sodium Catalog Browser */}
-        {section === 'browse' && (
+        {/* SECTION 1 (MAIN): Movies (Horizon/Sodium via Settings) & Sports (Rust) — kept mounted so active movies stay saved across tab switches */}
+        <div className={section === 'browse' || section === 'sports' ? 'sv-fade-up space-y-5' : 'hidden'}>
           <BrowseSection
+            mode={section === 'sports' ? 'sports' : 'movies'}
+            isVisible={section === 'browse' || section === 'sports'}
+            movieSource={settings.movieSource || 'horizon'}
+            searchOpenNonce={searchOpenNonce}
+            browseHomeNonce={browseHomeNonce}
+            sportsHomeNonce={sportsHomeNonce}
+            onOpenSettings={() => setSettingsOpen(true)}
             useRelay={effectiveUseRelay}
             theaterGlow={settings.theaterGlow}
             defaultPlaybackRate={settings.defaultPlaybackRate}
@@ -2606,7 +2690,6 @@ export function App() {
             onUpdateRustPreferences={handleUpdateRustPreferences}
             browserPermission={browserPermission}
             onRequestBrowserPermission={handleRequestBrowserPermission}
-            onSendTestNotification={handleSendTestNotification}
             externalPlayRequest={browsePlayRequest}
             onConsumeExternalPlayRequest={() => setBrowsePlayRequest(null)}
             externalRustMatchRequest={externalRustMatchRequest}
@@ -2636,11 +2719,21 @@ export function App() {
             history={history}
             watchLaterTitles={watchLaterTitles}
           />
-        )}
+        </div>
 
+        {section !== 'browse' && section !== 'sports' && (
+        <div key={section} className="sv-fade-up space-y-5">
         {/* SECTION 2: Link Extractor & Live Links — 2-Column Bento Command Deck */}
         {section === 'extractor' && (
           <>
+            <button
+              type="button"
+              onClick={() => setSection('browse')}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--sv-border)] bg-[var(--sv-surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)] active:scale-[0.97]"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+              <span>Back</span>
+            </button>
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch">
               {/* Primary Link Extractor */}
               <section className="sv-glass relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--sv-border)] p-5 sm:p-6 lg:col-span-7">
@@ -2679,7 +2772,7 @@ export function App() {
                       aria-expanded={helpOpen}
                       aria-label={helpOpen ? 'Hide help' : 'Show help'}
                       className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--sv-border)] bg-[var(--sv-bg)]/80 text-[var(--sv-muted)] transition hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)] active:scale-[0.97]"
-                      title="How StreamVault works"
+                      title="How StreamFlix works"
                     >
                       <CircleHelp className="h-4 w-4" />
                     </button>
@@ -3115,10 +3208,12 @@ export function App() {
                 setAuthModalOpen(true);
                 return;
               }
+              setInitialWatchPartyRoom(null);
               setActiveWatchPartyRoomId(roomId);
             }}
             onOpenAuth={() => setAuthModalOpen(true)}
             onGoToBrowse={() => setSection('browse')}
+            onBack={() => setSection('browse')}
           />
         )}
 
@@ -3179,7 +3274,7 @@ export function App() {
                 senderUsername: profile.username,
                 recipientUid: profile.uid,
                 recipientUsername: profile.username,
-                prompt: "Preview: How's StreamVault looking?",
+                prompt: "Preview: How's StreamFlix looking?",
                 status: 'pending',
                 createdAtMs: Date.now(),
               });
@@ -3191,6 +3286,7 @@ export function App() {
         {section === 'history' && (
           <HistorySection
             history={history}
+            resumeItems={visibleResumeItems}
             isSignedIn={Boolean(firebaseUser && profile)}
             onPlayEntry={(entry) =>
               handlePlayFromHistoryOrFriend(
@@ -3200,6 +3296,8 @@ export function App() {
                 entry.thumbnailUrl,
               )
             }
+            onResumeItem={handleResumeItem}
+            onDismissResume={handleDismissResume}
             onDeleteOne={(entry) => void handleDeleteOneHistory(entry)}
             onClearAll={() => void handleClearAllHistory()}
             onShareMovie={(title, url) => {
@@ -3207,40 +3305,84 @@ export function App() {
               setSection('friends');
             }}
             onGoToBrowse={() => setSection('browse')}
+            onBack={() => setSection('browse')}
+          />
+        )}
+        {/* SECTION 5: Profile Hub (Account, Editing, Privacy, Badges, Tools) */}
+        {section === 'profile' && (
+          <ProfileSection
+            profile={profile}
+            needsUsernameSetup={needsUsernameSetup}
+            activePartyInvites={activeInvitedWatchRooms.length}
+            unreadFriendsCount={unreadChatCount}
+            history={history}
+            favoriteTeamsCount={favoriteTeams.length}
+            myPredictions={predictions}
+            onProfileChange={(next) => {
+              setProfile((prev) =>
+                next
+                  ? {
+                      ...next,
+                      avatarData:
+                        'avatarData' in next
+                          ? next.avatarData
+                          : prev?.uid === next.uid
+                            ? prev.avatarData
+                            : undefined,
+                    }
+                  : null,
+              );
+              setNeedsUsernameSetup(false);
+            }}
+            onOpenAuth={() => setAuthModalOpen(true)}
+            onOpenParty={() => setSection('party')}
+            onOpenExtractor={() => setSection('extractor')}
+            onOpenFriends={() => setSection('friends')}
+            onOpenHistory={() => setSection('history')}
+            onOpenSupport={() => setSupportOpen(true)}
+            onOpenInstallGuide={() => setInstallGuideOpen(true)}
+            onBack={() => setSection('browse')}
           />
         )}
         </div>
+        )}
           </>
         )}
       </main>
 
-      {/* Floating Frosted-Glass Mobile Bottom Thumb Dock */}
+      {/* Docked Bottom Navigation Bar (matches Netflix / Prime mockup; auto-hides in fullscreen) */}
       {!activeWatchPartyRoomId && (
         <nav
           aria-label="Mobile sections"
-          className="sv-mobile-dock sv-glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 grid grid-cols-5 gap-1 rounded-2xl border border-[var(--sv-border)] p-1.5 shadow-2xl shadow-black/40 md:hidden"
+          className="sv-mobile-dock fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[var(--sv-border)]/80 bg-[var(--sv-bg)]/95 px-1 pt-1 pb-[max(0.45rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden"
         >
-          {navItems.map((tab) => {
+          {mobileNavItems.map((tab) => {
             const Icon = tab.icon;
             const active = section === tab.id;
-            const showDot = (tab.id === 'friends' || tab.id === 'party') && typeof tab.badge === 'number' && tab.badge > 0;
+            const showDot = typeof tab.badge === 'number' && tab.badge > 0;
             return (
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setSection(tab.id)}
-                className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-2 text-[10px] font-semibold tracking-wide whitespace-nowrap transition active:scale-[0.95] ${
+                onClick={() => handleTabNavigate(tab.id)}
+                className={`relative flex min-h-[48px] flex-col items-center justify-center gap-1 px-1 py-1 text-[10px] font-semibold tracking-wide whitespace-nowrap transition active:scale-[0.95] ${
                   active
-                    ? 'bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm'
+                    ? 'text-[var(--sv-accent)]'
                     : 'text-[var(--sv-muted)] hover:text-[var(--sv-text)]'
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{tab.shortLabel || tab.label}</span>
+                <Icon className="h-5 w-5 shrink-0" />
+                <span>{tab.label}</span>
                 {showDot && (
-                  <span className="absolute top-1 right-1.5 inline-flex min-w-[15px] items-center justify-center rounded-full bg-rose-500 px-1 font-mono text-[9px] font-bold leading-4 text-white tabular-nums">
+                  <span className="absolute top-1 right-3 inline-flex min-w-[15px] items-center justify-center rounded-full bg-rose-500 px-1 font-mono text-[9px] font-bold leading-4 text-white tabular-nums">
                     {tab.badge && tab.badge > 9 ? '9+' : tab.badge}
                   </span>
+                )}
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-4 bottom-0 left-4 h-0.5 rounded-full bg-[var(--sv-accent)]"
+                  />
                 )}
               </button>
             );
@@ -3369,6 +3511,7 @@ export function App() {
           acceptedFriendships={acceptedFriendships}
           onRoomCreated={(room) => {
             setWatchPartySeed(null);
+            setInitialWatchPartyRoom(room);
             setActiveWatchPartyRoomId(room.id);
           }}
         />

@@ -10,6 +10,7 @@ import type {
   GoalEventTag,
   HistoryEntry,
   MatchPredictionEntry,
+  PlayerPredictionEntry,
   PredictedGoalEvent,
   ResumeWatchItem,
   SportsMatchItem,
@@ -221,17 +222,85 @@ export function saveLocalPredictions(map: Record<string, MatchPredictionEntry>):
   }
 }
 
+export function sanitizeSquadPredictions(raw: unknown): PlayerPredictionEntry[] {
+  if (!Array.isArray(raw)) return [];
+  const cleaned: PlayerPredictionEntry[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Record<string, unknown>;
+    const id = String(obj.id || '').trim().slice(0, 48);
+    const name = String(obj.name || '').trim().slice(0, 48);
+    if (!id || !name) continue;
+    const team: 'home' | 'away' = obj.team === 'away' ? 'away' : 'home';
+    const rawRating = Number(obj.rating);
+    const rating = Number.isFinite(rawRating)
+      ? Math.round(Math.max(1, Math.min(10, rawRating)) * 10) / 10
+      : 7.5;
+    const entry: PlayerPredictionEntry = { id, name, team, rating };
+    const num = typeof obj.number === 'string' ? obj.number.trim().slice(0, 6) : '';
+    const pos = typeof obj.position === 'string' ? obj.position.trim().slice(0, 12) : '';
+    const rawPhoto = typeof obj.photo === 'string' ? obj.photo.trim() : '';
+    if (num) entry.number = num;
+    if (pos) entry.position = pos;
+    if (rawPhoto && /^https:\/\//i.test(rawPhoto) && rawPhoto.length <= 300) {
+      entry.photo = rawPhoto;
+    }
+    const rawLine = Number(obj.line);
+    if (Number.isFinite(rawLine) && rawLine >= 1 && rawLine <= 6) {
+      entry.line = Math.round(rawLine);
+    }
+    const rawLinePos = Number(obj.linePos);
+    if (Number.isFinite(rawLinePos) && rawLinePos >= 0 && rawLinePos <= 20) {
+      entry.linePos = Math.round(rawLinePos);
+    }
+    const rawFieldSide = Number(obj.fieldSide);
+    if (Number.isFinite(rawFieldSide) && rawFieldSide >= 0 && rawFieldSide <= 100) {
+      entry.fieldSide = Math.round(rawFieldSide * 10) / 10;
+    }
+    const goals = Math.max(0, Math.min(10, Math.round(Number(obj.goals) || 0)));
+    const ownGoals = Math.max(0, Math.min(10, Math.round(Number(obj.ownGoals) || 0)));
+    const penalties = Math.max(0, Math.min(10, Math.round(Number(obj.penalties) || 0)));
+    const freekicks = Math.max(0, Math.min(10, Math.round(Number(obj.freekicks) || 0)));
+    const penMissed = Math.max(0, Math.min(10, Math.round(Number(obj.penMissed) || 0)));
+    const varDisallowed = Math.max(0, Math.min(10, Math.round(Number(obj.varDisallowed) || 0)));
+    const assists = Math.max(0, Math.min(10, Math.round(Number(obj.assists) || 0)));
+    const saves = Math.max(0, Math.min(25, Math.round(Number(obj.saves) || 0)));
+    if (goals > 0) entry.goals = goals;
+    if (ownGoals > 0) entry.ownGoals = ownGoals;
+    if (penalties > 0) entry.penalties = penalties;
+    if (freekicks > 0) entry.freekicks = freekicks;
+    if (penMissed > 0) entry.penMissed = penMissed;
+    if (varDisallowed > 0) entry.varDisallowed = varDisallowed;
+    if (assists > 0) entry.assists = assists;
+    if (saves > 0) entry.saves = saves;
+    if (obj.yellow === true) entry.yellow = true;
+    if (obj.secondYellow === true) entry.secondYellow = true;
+    if (obj.red === true) entry.red = true;
+    if (obj.subbedOff === true) entry.subbedOff = true;
+    if (obj.motm === true) entry.motm = true;
+    cleaned.push(entry);
+    if (cleaned.length >= 32) break;
+  }
+  return cleaned;
+}
+
 export async function savePredictionCloud(
   profile: UserProfile,
   match: SportsMatchItem,
   homeScore: number,
   awayScore: number,
   goalScorers?: PredictedGoalEvent[],
+  squadPredictions?: PlayerPredictionEntry[],
+  homeFormation?: string,
+  awayFormation?: string,
 ): Promise<MatchPredictionEntry> {
   const matchDocId = makeSafeDocId('m', match.id);
   const safeHome = Math.max(0, Math.min(30, Math.round(homeScore)));
   const safeAway = Math.max(0, Math.min(30, Math.round(awayScore)));
   const cleanScorers = sanitizeGoalScorers(goalScorers);
+  const cleanSquad = sanitizeSquadPredictions(squadPredictions);
+  const safeHomeForm = homeFormation?.trim().slice(0, 20) || undefined;
+  const safeAwayForm = awayFormation?.trim().slice(0, 20) || undefined;
   const rawMatchId = match.id.slice(0, 64);
   const entry: MatchPredictionEntry = {
     matchId: matchDocId,
@@ -244,6 +313,9 @@ export async function savePredictionCloud(
     homeScore: safeHome,
     awayScore: safeAway,
     goalScorers: cleanScorers,
+    squadPredictions: cleanSquad.length > 0 ? cleanSquad : undefined,
+    homeFormation: safeHomeForm,
+    awayFormation: safeAwayForm,
     startTime: match.startTime?.slice(0, 64),
     updatedAtMs: Date.now(),
   };
@@ -259,6 +331,9 @@ export async function savePredictionCloud(
     goalScorers: cleanScorers,
     updatedAt: serverTimestamp(),
   };
+  if (cleanSquad.length > 0) payload.squadPredictions = cleanSquad;
+  if (safeHomeForm) payload.homeFormation = safeHomeForm;
+  if (safeAwayForm) payload.awayFormation = safeAwayForm;
   if (entry.competition) payload.competition = entry.competition;
   if (entry.startTime) payload.startTime = entry.startTime;
   await setDoc(doc(db, 'users', profile.uid, 'predictions', matchDocId), payload);

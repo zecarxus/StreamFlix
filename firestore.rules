@@ -469,6 +469,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'matchId', 'rawMatchId', 'ownerId', 'ownerUsername', 'homeTeam', 'awayTeam',
           'competition', 'homeScore', 'awayScore', 'goalScorers',
+          'squadPredictions', 'homeFormation', 'awayFormation',
           'actualHomeScore', 'actualAwayScore', 'isHit', 'startTime', 'updatedAt'
         ])
         && isValidId(data.matchId)
@@ -487,6 +488,13 @@ service cloud.firestore {
           && data.goalScorers.size() <= 10
           && (data.goalScorers.size() == 0 || data.goalScorers[0] is map)
         ))
+        && (!('squadPredictions' in data) || (
+          data.squadPredictions is list
+          && data.squadPredictions.size() <= 32
+          && (data.squadPredictions.size() == 0 || data.squadPredictions[0] is map)
+        ))
+        && (!('homeFormation' in data) || (data.homeFormation is string && data.homeFormation.size() <= 20))
+        && (!('awayFormation' in data) || (data.awayFormation is string && data.awayFormation.size() <= 20))
         && (!('actualHomeScore' in data) || (data.actualHomeScore is number && data.actualHomeScore >= 0 && data.actualHomeScore <= 30))
         && (!('actualAwayScore' in data) || (data.actualAwayScore is number && data.actualAwayScore >= 0 && data.actualAwayScore <= 30))
         && (!('isHit' in data) || data.isHit is bool)
@@ -519,8 +527,10 @@ service cloud.firestore {
           && incoming().ownerUsername == existing().ownerUsername
           && incoming().updatedAt == request.time
           && incoming().diff(existing()).affectedKeys().hasOnly([
-            'homeScore', 'awayScore', 'goalScorers', 'rawMatchId',
-            'competition', 'startTime', 'actualHomeScore', 'actualAwayScore', 'isHit', 'updatedAt'
+            'homeScore', 'awayScore', 'goalScorers',
+            'squadPredictions', 'homeFormation', 'awayFormation',
+            'rawMatchId', 'competition', 'startTime',
+            'actualHomeScore', 'actualAwayScore', 'isHit', 'updatedAt'
           ]);
         allow delete: if isSignedIn() && isValidId(userId) && isValidId(matchId) && request.auth.uid == userId;
       }
@@ -760,7 +770,7 @@ service cloud.firestore {
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'isPlaying', 'playbackTime', 'playbackRate', 'syncVersion',
               'title', 'streamUrl', 'pageUrl', 'posterUrl', 'source', 'playbackKind', 'format',
-              'queue', 'invitedUids', 'readyCheckActive', 'countdownAt', 'updatedAt'
+              'queue', 'invitedUids', 'inviteExpiresAt', 'inviteExpiresMap', 'readyCheckActive', 'countdownAt', 'updatedAt'
             ])
           )
           || (

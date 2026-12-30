@@ -31,7 +31,7 @@ const SIZE_CLASSES: Record<NonNullable<UserAvatarProps['size']>, string> = {
 
 function getInitials(name: string): string {
   const cleaned = name.trim();
-  if (!cleaned) return 'SV';
+  if (!cleaned) return 'SF';
   const parts = cleaned.split(/\s+/).filter(Boolean);
   if (parts.length >= 2) {
     return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
@@ -51,15 +51,16 @@ export function UserAvatar({ src, name, size = 'md', className = '' }: UserAvata
 
   return (
     <span
-      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--sv-border)] bg-[var(--sv-accent-soft)] font-display font-bold text-[var(--sv-accent)] select-none ${sizeCls} ${className}`}
+      className={`relative box-border inline-flex aspect-square shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--sv-border)] bg-[var(--sv-accent-soft)] font-display font-bold text-[var(--sv-accent)] select-none ${sizeCls} ${className}`}
     >
       {showImage ? (
         <img
           src={src!}
           alt={`${name} profile picture`}
           referrerPolicy="no-referrer"
+          decoding="async"
           onError={() => setFailed(true)}
-          className="block h-full w-full object-cover"
+          className="absolute inset-0 block h-full min-h-full w-full min-w-full rounded-full object-cover object-[50%_18%]"
         />
       ) : (
         <span>{getInitials(name)}</span>
@@ -207,7 +208,7 @@ export function AvatarUploader({
               disabled={busy}
               onClick={() => void saveAvatarValue(preset.url)}
               title={`Use ${preset.label} avatar`}
-              className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border p-0.5 transition ${
+              className={`relative inline-flex aspect-square h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border p-0 transition ${
                 active
                   ? 'border-[var(--sv-accent)] ring-1 ring-[var(--sv-accent)]'
                   : 'border-[var(--sv-border)] opacity-80 hover:opacity-100'
@@ -216,7 +217,8 @@ export function AvatarUploader({
               <img
                 src={preset.url}
                 alt={preset.label}
-                className="block h-7 w-7 rounded-full object-cover"
+                decoding="async"
+                className="absolute inset-0 block h-full min-h-full w-full min-w-full rounded-full object-cover object-[50%_18%]"
               />
             </button>
           );

@@ -90,6 +90,7 @@ interface FloatingReaction {
 
 interface WatchPartyViewProps {
   roomId: string;
+  initialRoom?: WatchRoom | null;
   profile: UserProfile;
   acceptedFriendships: FriendshipItem[];
   useRelay: boolean;
@@ -121,6 +122,7 @@ function formatMsgTime(ms: number): string {
 
 export function WatchPartyView({
   roomId,
+  initialRoom,
   profile,
   acceptedFriendships,
   useRelay,
@@ -134,7 +136,9 @@ export function WatchPartyView({
   onNowWatchingChange,
   onLeave,
 }: WatchPartyViewProps) {
-  const [room, setRoom] = useState<WatchRoom | null>(null);
+  const [room, setRoom] = useState<WatchRoom | null>(
+    initialRoom && initialRoom.id === roomId ? initialRoom : null,
+  );
   const [roomError, setRoomError] = useState<string | null>(null);
   const [members, setMembers] = useState<WatchRoomMember[]>([]);
   const [messages, setMessages] = useState<WatchRoomMessage[]>([]);
@@ -201,7 +205,11 @@ export function WatchPartyView({
   const lastCountdownAtRef = useRef<number>(0);
   const countdownTimersRef = useRef<number[]>([]);
   const localTimeRef = useRef(0);
-  const joinedRef = useRef<string | null>(null);
+  const joinedRef = useRef<string | null>(
+    initialRoom && initialRoom.id === roomId && initialRoom.hostId === profile.uid
+      ? roomId
+      : null,
+  );
   const roomRef = useRef<WatchRoom | null>(null);
   const isHostRef = useRef(false);
   const defaultRateRef = useRef(defaultPlaybackRate);
@@ -314,11 +322,22 @@ export function WatchPartyView({
     };
   }, []);
 
-  // Subscribe to room document
+  // Subscribe to room document with a timeout guard so joining never spins forever
   useEffect(() => {
+    let settled = Boolean(initialRoom && initialRoom.id === roomId);
+    const timeoutId = settled
+      ? null
+      : window.setTimeout(() => {
+          if (!settled) {
+            setRoomError('Taking too long to connect to this Watch Party. Check your connection and try again.');
+          }
+        }, 12_000);
+
     const unsub = onSnapshot(
       doc(db, 'watchRooms', roomId),
       (snap) => {
+        settled = true;
+        if (timeoutId !== null) window.clearTimeout(timeoutId);
         if (!snap.exists()) {
           setRoomError('This Watch Party no longer exists or has been closed.');
           setRoom(null);
@@ -329,11 +348,16 @@ export function WatchPartyView({
         setRoomError(null);
       },
       () => {
+        settled = true;
+        if (timeoutId !== null) window.clearTimeout(timeoutId);
         setRoomError('You do not have access to this room, or it has been closed.');
       },
     );
-    return unsub;
-  }, [roomId]);
+    return () => {
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+      unsub();
+    };
+  }, [roomId, initialRoom]);
 
   const activeRoomId = room?.id ?? null;
 
@@ -955,7 +979,7 @@ export function WatchPartyView({
           className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[var(--sv-accent)] px-4 py-2 text-xs font-semibold text-[var(--sv-accent-fg)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Back to StreamVault</span>
+          <span>Back to StreamFlix</span>
         </button>
       </div>
     );

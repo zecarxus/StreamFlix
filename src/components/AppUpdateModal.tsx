@@ -113,7 +113,7 @@ export function AppUpdateModal({ update, onClose }: AppUpdateModalProps) {
             {/* Body */}
             <div className="space-y-4 px-5 py-4">
               <p className="text-sm leading-relaxed text-[var(--sv-muted)]">
-                A newer release of <span className="font-medium text-[var(--sv-text)]">StreamVault</span> is ready on GitHub. Download the latest APK to get the newest improvements and fixes.
+                A newer release of <span className="font-medium text-[var(--sv-text)]">StreamFlix</span> is ready on GitHub. Download the latest APK to get the newest improvements and fixes.
               </p>
 
               {cleanNotes && (

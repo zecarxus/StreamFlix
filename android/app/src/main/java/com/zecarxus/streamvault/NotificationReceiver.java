@@ -38,16 +38,16 @@ public class NotificationReceiver extends BroadcastReceiver {
                 "Match Kickoffs & Live Alerts",
                 NotificationManager.IMPORTANCE_HIGH
         );
-        matchChannel.setDescription("Alerts when your favorite teams are starting or live.");
+        matchChannel.setDescription("Live kickoff and pre-match alerts for your followed teams.");
         matchChannel.enableVibration(true);
         manager.createNotificationChannel(matchChannel);
 
         NotificationChannel alertChannel = new NotificationChannel(
                 CHANNEL_ALERTS,
-                "Messages & App Alerts",
+                "Messages, Parties & Updates",
                 NotificationManager.IMPORTANCE_DEFAULT
         );
-        alertChannel.setDescription("New friend messages and StreamVault updates.");
+        alertChannel.setDescription("Friend messages, watch party invites, and StreamFlix alerts.");
         manager.createNotificationChannel(alertChannel);
     }
 
@@ -88,10 +88,12 @@ public class NotificationReceiver extends BroadcastReceiver {
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, resolvedChannel)
                 .setSmallIcon(R.drawable.ic_stat_streamvault)
-                .setColor(0xFFD9AE62)
-                .setContentTitle(title != null ? title : "StreamVault")
+                .setColor(0xFF18181B)
+                .setSubText("SFlix")
+                .setContentTitle(title != null ? title : "StreamFlix")
                 .setContentText(body != null ? body : "")
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(body != null ? body : ""))
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setPriority(CHANNEL_MATCHES.equals(resolvedChannel)
                         ? NotificationCompat.PRIORITY_HIGH
                         : NotificationCompat.PRIORITY_DEFAULT)

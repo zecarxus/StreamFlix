@@ -54,7 +54,7 @@ function mapAuthError(err: unknown): string {
     return 'Sign-in was interrupted because another sign-in request started. Tap Continue with Google again.';
   }
   if (code === 'auth/operation-not-supported-in-this-environment') {
-    return 'Google popup sign-in is blocked in this embedded window. Open StreamVault in a regular browser tab to sign in with Google.';
+    return 'Google popup sign-in is blocked in this embedded window. Open StreamFlix in a regular browser tab to sign in with Google.';
   }
   if (code === 'auth/account-exists-with-different-credential') {
     return 'An account with this email already exists using a different sign-in method.';
@@ -306,8 +306,8 @@ export function AuthPanel({
             {showUsernameStep
               ? 'Choose Your Username'
               : mode === 'login'
-                ? 'Sign In to StreamVault'
-                : 'Create StreamVault Account'}
+                ? 'Sign In to StreamFlix'
+                : 'Create StreamFlix Account'}
           </h2>
           <p className="mt-1 text-xs text-[var(--sv-muted)]">
             {showUsernameStep

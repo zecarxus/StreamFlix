@@ -2,6 +2,7 @@ import {
   Bell,
   Lock,
   Play,
+  Radio,
   RefreshCw,
   Shield,
   SlidersHorizontal,
@@ -17,13 +18,15 @@ import type {
   FavoritePlayer,
   FavoriteTeam,
   MatchPredictionEntry,
+  PlayerPredictionEntry,
   PredictedGoalEvent,
   SportsArticleItem,
   SportsMatchItem,
   SportsStandingLeague,
+  SportsStreamOption,
 } from '../types';
 import { makeSafeDocId } from '../utils/watchExtras';
-import { MatchPredictionModal } from './MatchPredictionModal';
+import { computeMatchInsight, MatchPredictionModal } from './MatchPredictionModal';
 import {
   formatRustCountdown,
   formatRustKickoffClock,
@@ -63,7 +66,17 @@ interface RustSportsViewProps {
     homeScore: number,
     awayScore: number,
     goalScorers?: PredictedGoalEvent[],
+    squadPredictions?: PlayerPredictionEntry[],
+    homeFormation?: string,
+    awayFormation?: string,
   ) => void | Promise<{ ok: boolean; error?: string } | void>;
+  liveStreams?: SportsStreamOption[];
+  liveCheckLoading?: boolean;
+  liveCheckError?: string | null;
+  liveCheckedAt?: string | null;
+  liveUpdatedAt?: string | null;
+  onCheckLiveSite?: () => void;
+  onPlayLiveStream?: (stream: SportsStreamOption) => void;
 }
 
 function TeamCrest({
@@ -131,6 +144,13 @@ export function RustSportsView({
   predictions = {},
   friendPredictions = [],
   onSavePrediction,
+  liveStreams = [],
+  liveCheckLoading = false,
+  liveCheckError = null,
+  liveCheckedAt = null,
+  liveUpdatedAt = null,
+  onCheckLiveSite,
+  onPlayLiveStream,
 }: RustSportsViewProps) {
   const [brokenLogos, setBrokenLogos] = useState<Record<string, boolean>>({});
   const [selectedLeagueId, setSelectedLeagueId] = useState<string>('');
@@ -416,7 +436,9 @@ export function RustSportsView({
             for (const fp of friendsForMatch) uniqueOwners.add(fp.ownerId);
             const totalPredictions = uniqueOwners.size;
 
-            if (!isUpcoming && totalPredictions === 0) return null;
+            const matchInsight = computeMatchInsight(match, standings, friendsForMatch);
+
+            if (!isUpcoming && totalPredictions === 0 && !matchInsight) return null;
 
             const savedResolved =
               savedPred &&
@@ -430,10 +452,46 @@ export function RustSportsView({
 
             return (
               <div
-                className={`flex flex-wrap items-center justify-between gap-2 border-t border-[#34245C]/50 bg-black/30 ${
+                className={`space-y-2 border-t border-[#34245C]/50 bg-black/30 ${
                   isCompact ? 'px-3.5 py-2' : 'px-4 py-2.5'
                 }`}
               >
+                {matchInsight && isUpcoming && (
+                  <button
+                    type="button"
+                    onClick={() => setPredictModal({ match, tab: 'circle' })}
+                    className="block w-full text-left"
+                    title="View full win probability breakdown"
+                  >
+                    <div className="mb-1 flex items-center justify-between font-mono text-[10px] tabular-nums">
+                      <span className="text-amber-300">
+                        {matchInsight.homeWinPct}% {match.homeTeam.split(' ')[0]}
+                      </span>
+                      <span className="text-zinc-400">
+                        {matchInsight.drawPct}% Draw
+                      </span>
+                      <span className="text-sky-300">
+                        {matchInsight.awayWinPct}% {match.awayTeam.split(' ')[0]}
+                      </span>
+                    </div>
+                    <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                      <div
+                        className="h-full bg-amber-400"
+                        style={{ width: `${matchInsight.homeWinPct}%` }}
+                      />
+                      <div
+                        className="h-full bg-zinc-500"
+                        style={{ width: `${matchInsight.drawPct}%` }}
+                      />
+                      <div
+                        className="h-full bg-sky-400"
+                        style={{ width: `${matchInsight.awayWinPct}%` }}
+                      />
+                    </div>
+                  </button>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2 text-[11px]">
                   {isUpcoming ? (
                     <Target className="h-3.5 w-3.5 shrink-0 text-[#C084FC]" />
@@ -491,11 +549,12 @@ export function RustSportsView({
                     <button
                       type="button"
                       onClick={() => setPredictModal({ match, tab: 'edit' })}
-                      className="inline-flex min-h-[28px] items-center rounded-lg border border-[#A855F7]/50 bg-[#A855F7]/20 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-purple-100 transition hover:bg-[#A855F7] hover:text-white"
+                      className="inline-flex min-h-[28px] items-center rounded-lg border border-amber-400/50 bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold whitespace-nowrap text-amber-200 transition hover:bg-amber-500 hover:text-black"
                     >
                       {savedPred ? 'Edit' : 'Predict'}
                     </button>
                   )}
+                </div>
                 </div>
               </div>
             );
@@ -586,6 +645,18 @@ export function RustSportsView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {onCheckLiveSite && (
+            <button
+              type="button"
+              disabled={liveCheckLoading}
+              onClick={onCheckLiveSite}
+              className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/55 bg-amber-500/15 px-3.5 py-2 text-xs font-bold whitespace-nowrap text-amber-200 backdrop-blur-md transition hover:bg-amber-500 hover:text-black disabled:opacity-60"
+            >
+              <Radio className={`h-3.5 w-3.5 ${liveCheckLoading ? 'animate-pulse' : ''}`} />
+              <span>{liveCheckLoading ? 'Scanning Site…' : 'Check Live Now'}</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => onOpenFavorites('teams')}
@@ -620,6 +691,81 @@ export function RustSportsView({
           )}
         </div>
       </div>
+
+      {/* Live Website Scan Results Banner */}
+      {(liveCheckLoading || liveCheckedAt || liveCheckError) && (
+        <section className="rounded-2xl border border-white/12 bg-[#101218]/95 p-4 backdrop-blur-md">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span
+                className={`h-2.5 w-2.5 rounded-full ${
+                  liveCheckLoading
+                    ? 'animate-pulse bg-amber-400'
+                    : liveStreams.length > 0
+                      ? 'animate-pulse bg-red-400'
+                      : 'bg-white/30'
+                }`}
+              />
+              <h3 className="font-display text-sm font-bold text-white">
+                {liveCheckLoading
+                  ? 'Checking live streams on fetched site…'
+                  : liveCheckError
+                    ? 'Live site check failed'
+                    : liveStreams.length > 0
+                      ? `${liveStreams.length} live ${liveStreams.length === 1 ? 'stream' : 'streams'} found on site right now`
+                      : 'Nothing live on the fetched site right now'}
+              </h3>
+            </div>
+
+            <div className="flex items-center gap-2 text-[11px] text-white/50">
+              {liveCheckedAt && (
+                <span className="font-mono tabular-nums">
+                  Checked {new Date(liveCheckedAt).toLocaleTimeString()}
+                </span>
+              )}
+              {liveUpdatedAt && (
+                <span className="hidden font-mono tabular-nums sm:inline">
+                  · Feed {new Date(liveUpdatedAt).toLocaleTimeString()}
+                </span>
+              )}
+              {onCheckLiveSite && (
+                <button
+                  type="button"
+                  disabled={liveCheckLoading}
+                  onClick={onCheckLiveSite}
+                  className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:border-amber-400 disabled:opacity-50"
+                >
+                  <RefreshCw className={`h-3 w-3 ${liveCheckLoading ? 'animate-spin' : ''}`} />
+                  <span>Rescan</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {liveCheckError && (
+            <p className="mt-2 text-xs text-amber-300">{liveCheckError}</p>
+          )}
+
+          {!liveCheckLoading && liveStreams.length > 0 && onPlayLiveStream && (
+            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+              {liveStreams.slice(0, 16).map((stream) => (
+                <button
+                  key={stream.id}
+                  type="button"
+                  onClick={() => onPlayLiveStream(stream)}
+                  className="inline-flex shrink-0 items-center gap-2 rounded-full border border-red-400/40 bg-red-500/10 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:border-amber-400 hover:bg-amber-500 hover:text-black"
+                >
+                  <Play className="h-3 w-3 fill-current" />
+                  <span className="max-w-[180px] truncate">{stream.title}</span>
+                  <span className="rounded-full bg-black/40 px-2 py-0.5 font-mono text-[10px]">
+                    {stream.label}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Optional Standings Table Panel */}
       {showStandings && visibleStandings.length > 0 && activeLeague && (
@@ -861,6 +1007,7 @@ export function RustSportsView({
       <MatchPredictionModal
         match={predictModal?.match ?? null}
         initialTab={predictModal?.tab ?? 'circle'}
+        standings={standings}
         savedPrediction={
           predictModal ? predictions[makeSafeDocId('m', predictModal.match.id)] : undefined
         }

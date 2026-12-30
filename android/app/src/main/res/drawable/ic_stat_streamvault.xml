@@ -1,17 +1,13 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <!-- Left & Right TV Antennas -->
+    android:viewportWidth="136"
+    android:viewportHeight="136">
+    <!-- Crisp sculpted S ribbon notification status bar icon -->
     <path
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="1.8"
-        android:strokeLineCap="round"
-        android:pathData="M9,6.2L6.6,3.4M15,6.2L17.4,3.4" />
-    <!-- Rounded TV Chassis with Play Cutout -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M5.5,6.5H18.5A3,3 0 0 1 21.5,9.5V17A3,3 0 0 1 18.5,20H5.5A3,3 0 0 1 2.5,17V9.5A3,3 0 0 1 5.5,6.5ZM10.2,10.2V16.3L15.6,13.25Z" />
+        android:strokeWidth="23"
+        android:strokeLineCap="butt"
+        android:strokeLineJoin="round"
+        android:pathData="M101,33 C95,20 78,16 60,19 C42,22 33,35 36,48 C39,62 56,65 73,69 C91,73 106,81 103,98 C100,114 83,121 61,118 C45,116 35,108 30,97" />
 </vector>

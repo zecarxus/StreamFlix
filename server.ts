@@ -4444,6 +4444,257 @@ export function createApiApp(): express.Express {
     res.json({ results: settled });
   });
 
+  // On-demand, edge-cached match lineups from 365Scores (zero background polling / CPU load)
+  const rustLineupCache = new Map<string, { expiresAt: number; payload: Record<string, unknown> }>();
+  const rustLineupInflight = new Map<string, Promise<Record<string, unknown> | null>>();
+  const RUST_LINEUP_MAX_CACHE = 200;
+
+  const parse365TeamLineup = (
+    competitor: Record<string, unknown> | undefined,
+    membersById: Map<string, Record<string, unknown>>,
+  ) => {
+    const teamName = String(competitor?.name || '');
+    const lineupsObj =
+      competitor?.lineups && typeof competitor.lineups === 'object'
+        ? (competitor.lineups as Record<string, unknown>)
+        : null;
+    const rawFormation =
+      typeof lineupsObj?.formation === 'string' ? lineupsObj.formation.trim().slice(0, 20) : undefined;
+    const rawStatus =
+      typeof lineupsObj?.status === 'string' ? lineupsObj.status.trim() : '';
+    const rawMembers = Array.isArray(lineupsObj?.members) ? lineupsObj.members : [];
+    const starting: Array<{
+      id: string;
+      name: string;
+      number?: string;
+      position?: string;
+      photo?: string;
+      line?: number;
+      linePos?: number;
+      fieldSide?: number;
+      role: 'xi' | 'bench';
+    }> = [];
+    const bench: Array<{
+      id: string;
+      name: string;
+      number?: string;
+      position?: string;
+      photo?: string;
+      line?: number;
+      linePos?: number;
+      fieldSide?: number;
+      role: 'xi' | 'bench';
+    }> = [];
+
+    for (const m of rawMembers) {
+      if (!m || typeof m !== 'object') continue;
+      const mo = m as Record<string, unknown>;
+      const base =
+        mo.id !== undefined && mo.id !== null ? membersById.get(String(mo.id)) : undefined;
+      const athlete =
+        mo.athlete && typeof mo.athlete === 'object'
+          ? (mo.athlete as Record<string, unknown>)
+          : base?.athlete && typeof base.athlete === 'object'
+            ? (base.athlete as Record<string, unknown>)
+            : null;
+      const rawName = String(
+        base?.name ||
+          base?.shortName ||
+          mo.name ||
+          mo.shortName ||
+          athlete?.name ||
+          athlete?.shortName ||
+          '',
+      ).trim();
+      if (!rawName) continue;
+      const rawAthleteId = base?.athleteId ?? mo.athleteId ?? athlete?.id;
+      const id = String(rawAthleteId || mo.id || rawName)
+        .trim()
+        .slice(0, 48);
+      const numVal = base?.jerseyNumber ?? mo.jerseyNumber ?? athlete?.jerseyNumber;
+      const number =
+        typeof numVal === 'number' || (typeof numVal === 'string' && numVal.trim())
+          ? String(numVal).trim().slice(0, 6)
+          : undefined;
+      const posObj =
+        mo.position && typeof mo.position === 'object'
+          ? (mo.position as Record<string, unknown>)
+          : null;
+      const formObj =
+        mo.formation && typeof mo.formation === 'object'
+          ? (mo.formation as Record<string, unknown>)
+          : null;
+      const rawPos = String(
+        formObj?.shortName || posObj?.shortName || posObj?.name || formObj?.name || '',
+      )
+        .trim()
+        .slice(0, 12);
+      const imgVerRaw = base?.imageVersion ?? mo.imageVersion ?? athlete?.imageVersion ?? 1;
+      const imgVer = Number(imgVerRaw) > 0 ? Number(imgVerRaw) : 1;
+      const numericAthleteId = String(rawAthleteId ?? '').trim();
+      const photo = /^\d{1,12}$/.test(numericAthleteId)
+        ? `https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_fill,g_face,q_auto:eco,dpr_2,d_Athletes:default.png/v${imgVer}/Athletes/${encodeURIComponent(numericAthleteId)}`
+        : undefined;
+      const yf =
+        mo.yardFormation && typeof mo.yardFormation === 'object'
+          ? (mo.yardFormation as Record<string, unknown>)
+          : null;
+      const rawLine = Number(yf?.line ?? mo.yardFormationLine ?? mo.formationLine);
+      const line =
+        Number.isFinite(rawLine) && rawLine >= 1 && rawLine <= 6 ? Math.round(rawLine) : undefined;
+      const rawLinePos = Number(
+        yf?.fieldPosition ??
+          mo.yardFormationOrder ??
+          mo.yardFormationPosition ??
+          mo.formationOrder ??
+          mo.order,
+      );
+      const linePos =
+        Number.isFinite(rawLinePos) && rawLinePos >= 0 && rawLinePos <= 20
+          ? Math.round(rawLinePos)
+          : undefined;
+      const rawFieldSide = Number(yf?.fieldSide);
+      const fieldSide =
+        Number.isFinite(rawFieldSide) && rawFieldSide >= 0 && rawFieldSide <= 100
+          ? Math.round(rawFieldSide * 10) / 10
+          : undefined;
+      // 365Scores lineup member status: 1 = Starting XI, 2 = Substitute / Bench
+      const st = Number(mo.status);
+      const isStarter =
+        st === 1 || (st !== 2 && starting.length < 11 && line !== undefined);
+      const entry = {
+        id,
+        name: rawName.slice(0, 48),
+        ...(number ? { number } : {}),
+        ...(rawPos ? { position: rawPos } : {}),
+        ...(photo ? { photo } : {}),
+        ...(line !== undefined ? { line } : {}),
+        ...(linePos !== undefined ? { linePos } : {}),
+        ...(fieldSide !== undefined ? { fieldSide } : {}),
+        role: isStarter ? ('xi' as const) : ('bench' as const),
+      };
+      if (isStarter) starting.push(entry);
+      else bench.push(entry);
+    }
+
+    return {
+      name: teamName,
+      ...(rawFormation ? { formation: rawFormation } : {}),
+      ...(rawStatus ? { status: rawStatus } : {}),
+      starting: starting.slice(0, 11),
+      bench: bench.slice(0, 10),
+    };
+  };
+
+  app.get('/api/rust-lineup', async (req, res) => {
+    const rawId = String(req.query.gameId || '').trim();
+    const force = req.query.refresh === '1' || req.query.refresh === 'true';
+    if (!/^\d{4,12}$/.test(rawId)) {
+      res.status(400).json({ error: 'Valid numeric gameId required.' });
+      return;
+    }
+
+    const cacheKey = `v2:${rawId}`;
+    const now = Date.now();
+    if (!force) {
+      const cached = rustLineupCache.get(cacheKey);
+      if (cached && cached.expiresAt > now) {
+        setEdgeCache(res, 60, 180, 300);
+        res.json(cached.payload);
+        return;
+      }
+    }
+
+    let inflight = rustLineupInflight.get(cacheKey);
+    if (!inflight) {
+      inflight = (async () => {
+        try {
+          const url = `https://webws.365scores.com/web/game/?appTypeId=5&langId=1&gameId=${encodeURIComponent(rawId)}`;
+          const { response } = await fetchPublicWithSafeRedirects(url, {
+            Accept: 'application/json',
+          });
+          const text = await readTextUpTo(response, 1024 * 1024);
+          const json = JSON.parse(text) as { game?: Record<string, unknown> };
+          const g = json.game;
+          if (!g) return null;
+
+          const membersById = new Map<string, Record<string, unknown>>();
+          if (Array.isArray(g.members)) {
+            for (const item of g.members) {
+              if (!item || typeof item !== 'object') continue;
+              const rec = item as Record<string, unknown>;
+              if (rec.id !== undefined && rec.id !== null) {
+                membersById.set(String(rec.id), rec);
+              }
+            }
+          }
+
+          const homeComp =
+            g.homeCompetitor && typeof g.homeCompetitor === 'object'
+              ? (g.homeCompetitor as Record<string, unknown>)
+              : undefined;
+          const awayComp =
+            g.awayCompetitor && typeof g.awayCompetitor === 'object'
+              ? (g.awayCompetitor as Record<string, unknown>)
+              : undefined;
+
+          const home = parse365TeamLineup(homeComp, membersById);
+          const away = parse365TeamLineup(awayComp, membersById);
+          const announced = home.starting.length >= 7 && away.starting.length >= 7;
+          const rawStatus = `${home.status || ''} ${away.status || ''}`.toLowerCase();
+          const statusLabel = !announced
+            ? 'Not announced yet'
+            : rawStatus.includes('notconfirmed') ||
+                rawStatus.includes('not confirmed') ||
+                rawStatus.includes('prob')
+              ? 'Probable Lineups'
+              : rawStatus.includes('confirm') || rawStatus.includes('official')
+                ? 'Confirmed Lineups'
+                : 'Lineups Announced';
+
+          const payload = {
+            gameId: rawId,
+            announced,
+            statusLabel,
+            home,
+            away,
+          };
+
+          const sg = Number(g.statusGroup);
+          const ttlMs = sg === 4 ? 24 * 60 * 60 * 1000 : announced ? 5 * 60 * 1000 : 2 * 60 * 1000;
+          setBoundedCache(
+            rustLineupCache,
+            cacheKey,
+            { expiresAt: Date.now() + ttlMs, payload },
+            RUST_LINEUP_MAX_CACHE,
+          );
+          return payload;
+        } catch {
+          return null;
+        }
+      })().finally(() => {
+        rustLineupInflight.delete(cacheKey);
+      });
+      rustLineupInflight.set(cacheKey, inflight);
+    }
+
+    const result = await inflight;
+    if (!result) {
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({
+        gameId: rawId,
+        announced: false,
+        statusLabel: 'Lineups unavailable right now',
+        home: { name: '', starting: [], bench: [] },
+        away: { name: '', starting: [], bench: [] },
+      });
+      return;
+    }
+
+    setEdgeCache(res, 60, 180, 300);
+    res.json(result);
+  });
+
   // Ensure unmatched /api/* routes always respond with JSON (never SPA index.html)
   app.all('/api/*', (_req, res) => {
     res.status(404).json({ error: 'API endpoint not found.' });
