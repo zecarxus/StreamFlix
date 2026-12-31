@@ -37,6 +37,23 @@ export interface AppSettings {
 
 export const APP_THEMES: AppTheme[] = [
   {
+    id: 'streamflix-red',
+    label: 'StreamFlix Red',
+    subtitle: 'Deep obsidian with iconic cinema red accents',
+    vars: {
+      bg: '#090909',
+      surface: '#141414',
+      surface2: '#1E1E1E',
+      border: '#333333',
+      text: '#F5F5F5',
+      muted: '#A3A3A3',
+      accent: '#E50914',
+      accentHover: '#F6121D',
+      accentFg: '#FFFFFF',
+      accentSoft: 'rgba(229, 9, 20, 0.14)',
+    },
+  },
+  {
     id: 'monochrome',
     label: 'Monochrome',
     subtitle: 'Neutral black, charcoal and silver',
@@ -193,7 +210,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
 const SETTINGS_STORAGE_KEY = 'streamvault_settings_v3';
 const LEGACY_SETTINGS_KEY = 'streamvault_settings_v2';
 const DIRECT_DEFAULT_MIGRATION_KEY = 'streamvault_direct_default_v4';
-const MONOCHROME_DEFAULT_MIGRATION_KEY = 'streamflix_monochrome_default_v1';
+const RED_DEFAULT_MIGRATION_KEY = 'streamflix_red_default_v1';
 
 export function loadSavedSettings(): AppSettings {
   const baseDefaults: AppSettings = { ...DEFAULT_SETTINGS, useRelay: false };
@@ -244,13 +261,13 @@ export function loadSavedSettings(): AppSettings {
     const movieSource: 'horizon' | 'sodium' =
       parsed.movieSource === 'sodium' ? 'sodium' : 'horizon';
 
-    // One-time migration: switch default theme to Monochrome for StreamFlix rebrand.
+    // One-time migration: set default theme to StreamFlix Red.
     let nextThemeId = themeValid && parsed.themeId ? parsed.themeId : baseDefaults.themeId;
     let themeMigrated = false;
-    if (!window.localStorage.getItem(MONOCHROME_DEFAULT_MIGRATION_KEY)) {
-      nextThemeId = 'monochrome';
+    if (!window.localStorage.getItem(RED_DEFAULT_MIGRATION_KEY)) {
+      nextThemeId = 'streamflix-red';
       themeMigrated = true;
-      window.localStorage.setItem(MONOCHROME_DEFAULT_MIGRATION_KEY, '1');
+      window.localStorage.setItem(RED_DEFAULT_MIGRATION_KEY, '1');
     }
 
     const result: AppSettings = {

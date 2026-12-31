@@ -375,7 +375,7 @@ export function NetflixIntro({ onComplete }: NetflixIntroProps) {
               />
             </svg>
 
-            <div className="mt-[14px] font-display text-[42px] leading-[1.05] font-bold tracking-[0.055em] text-[#d4d4d4]">
+            <div className="mt-[14px] font-display text-[42px] leading-[1.05] font-bold tracking-[0.055em] text-[#e50914]">
               <span className="text-white">Stream</span>
               <span>Flix</span>
             </div>
@@ -393,7 +393,7 @@ export function NetflixIntro({ onComplete }: NetflixIntroProps) {
                 times: prefersReduced ? undefined : [0, 0.45, 1],
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="mt-[14px] h-[2px] w-[180px] origin-center rounded-full bg-gradient-to-r from-transparent via-white/60 to-transparent will-change-transform"
+              className="mt-[14px] h-[2px] w-[180px] origin-center rounded-full bg-gradient-to-r from-transparent via-[#e50914]/80 to-transparent will-change-transform"
             />
           </motion.div>
         </motion.div>
