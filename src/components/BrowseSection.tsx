@@ -1342,7 +1342,10 @@ export function BrowseSection({
 
   const heroItems = useMemo(() => {
     if (isRust) return [];
-    const pool = spotlightItems.length > 0 ? spotlightItems : catalog?.items || [];
+    if (spotlightItems.length > 0) {
+      return spotlightItems.slice(0, 5);
+    }
+    const pool = catalog?.items || [];
     const withPosters = pool.filter((item) => item.posterUrl && !brokenPosters[item.id]);
     return (withPosters.length > 0 ? withPosters : pool).slice(0, 5);
   }, [isRust, spotlightItems, catalog?.items, brokenPosters]);
