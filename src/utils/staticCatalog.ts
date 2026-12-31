@@ -9,8 +9,8 @@ import type {
 } from '../types';
 
 const STATIC_CDN_BASES = [
-  'https://cdn.jsdelivr.net/gh/zecarxus/StreamVault-App@static-data',
-  'https://raw.githubusercontent.com/zecarxus/StreamVault-App/static-data',
+  'https://raw.githubusercontent.com/zecarxus/StreamFlix/static-data',
+  'https://cdn.jsdelivr.net/gh/zecarxus/StreamFlix@static-data',
 ];
 
 const RUST_MAX_AGE_MS = 45 * 60_000;
