@@ -1,7 +1,9 @@
 import {
+  ArrowDownUp,
   Bell,
   BellOff,
   Bookmark,
+  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -71,6 +73,15 @@ import {
   type RustPreferences,
 } from '../utils/rustPreferences';
 import { safeFetchJson } from '../utils/safeFetchJson';
+import {
+  getEpisodeProgress,
+  getSeriesProgress,
+  isDirectEpisodeUrl,
+  parseSeasonNumber,
+  saveEpisodeProgress,
+  sortEpisodes,
+  sortSeasonsAsc,
+} from '../utils/seriesHelpers';
 import { tryFetchStaticCatalog, tryFetchStaticRustLive } from '../utils/staticCatalog';
 import { formatPartyTimestamp } from '../utils/watchParty';
 import { HorizontalSlider } from './HorizontalSlider';
@@ -503,6 +514,14 @@ export function BrowseSection({
   const [browsedEpisodes, setBrowsedEpisodes] = useState<SeriesEpisodeLink[] | null>(null);
   const [seasonLoading, setSeasonLoading] = useState(false);
   const [seasonError, setSeasonError] = useState<string | null>(null);
+  const [episodeSortOrder, setEpisodeSortOrder] = useState<'asc' | 'desc'>('asc');
+  const [seriesProgressTick, setSeriesProgressTick] = useState(0);
+  const [nextSeasonFirstEpisode, setNextSeasonFirstEpisode] = useState<{
+    seasonLabel: string;
+    episode: SeriesEpisodeLink;
+  } | null>(null);
+  const [inspectLoadingMessage, setInspectLoadingMessage] = useState<string | null>(null);
+  const lastProgressTickRef = useRef(0);
 
   const [brokenPosters, setBrokenPosters] = useState<Record<string, boolean>>({});
 
@@ -605,6 +624,7 @@ export function BrowseSection({
       seasonAbortRef.current = null;
     }
     setInspectLoading(false);
+    setInspectLoadingMessage(null);
     setInspectData(null);
     setActiveVideo(null);
     setInspectError(null);
@@ -612,6 +632,7 @@ export function BrowseSection({
     setBrowsedSeasonUrl(null);
     setBrowsedSeasonLabel(null);
     setBrowsedEpisodes(null);
+    setNextSeasonFirstEpisode(null);
     setSeasonLoading(false);
     setSeasonError(null);
     onVideoElementReady(null);
@@ -996,6 +1017,7 @@ export function BrowseSection({
       sourceOrigin?: CatalogSourceId,
       posterOverride?: string,
       resumeAt?: number,
+      opts?: { resolveSeriesStart?: boolean },
     ) => {
       const origin = sourceOrigin || sourceRef.current;
       const reqId = ++inspectSeqRef.current;
@@ -1007,6 +1029,8 @@ export function BrowseSection({
 
       if (typeof resumeAt === 'number') {
         setActiveResumeTime(resumeAt > 1 ? resumeAt : 0);
+      } else {
+        setActiveResumeTime(0);
       }
 
       // Reset season browse state when explicitly loading a playable movie/episode
@@ -1018,52 +1042,124 @@ export function BrowseSection({
       setBrowsedSeasonUrl(null);
       setBrowsedSeasonLabel(null);
       setBrowsedEpisodes(null);
+      setNextSeasonFirstEpisode(null);
       setSeasonLoading(false);
       setSeasonError(null);
 
       closeRustPlayer();
 
-      const cached = inspectCacheRef.current.get(targetUrl);
-      if (cached && Date.now() - cached.cachedAt < 30 * 60_000) {
-        setInspectError(null);
-        setInspectLoading(false);
-        setSelectedSource(origin);
-        setInspectData(cached.data);
-        setSelectedTitle(cached.data.pageTitle || displayTitle || 'Stream');
-        setActiveVideo(cached.data.videos[0] || null);
-        onRecordHistory(cached.data, origin, posterOverride);
-        return;
-      }
+      const fetchInspectCached = async (url: string): Promise<InspectResult> => {
+        const hit = inspectCacheRef.current.get(url);
+        if (hit && Date.now() - hit.cachedAt < 30 * 60_000) {
+          return hit.data;
+        }
+        const fetched = await safeFetchJson<InspectResult>(
+          '/api/inspect',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url }),
+            signal: controller.signal,
+          },
+          'Could not load video stream.',
+        );
+        inspectCacheRef.current.set(url, { data: fetched, cachedAt: Date.now() });
+        if (fetched.finalUrl) {
+          inspectCacheRef.current.set(fetched.finalUrl, { data: fetched, cachedAt: Date.now() });
+        }
+        return fetched;
+      };
+
+      const shouldResolveSeriesStart = Boolean(
+        opts?.resolveSeriesStart &&
+          !isDirectEpisodeUrl(targetUrl) &&
+          !(typeof resumeAt === 'number' && resumeAt > 1),
+      );
 
       setInspectData(null);
       setActiveVideo(null);
       setSelectedTitle(displayTitle || 'Loading stream…');
       setSelectedSource(origin);
       setInspectLoading(true);
+      setInspectLoadingMessage(null);
       setInspectError(null);
 
       try {
-        const payload = await safeFetchJson<InspectResult>(
-          '/api/inspect',
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ url: targetUrl }),
-            signal: controller.signal,
-          },
-          'Could not load video stream.',
-        );
-
-        // Ignore stale or cancelled responses so closed movies never reappear
+        let payload = await fetchInspectCached(targetUrl);
         if (controller.signal.aborted || inspectSeqRef.current !== reqId) return;
 
-        inspectCacheRef.current.set(targetUrl, { data: payload, cachedAt: Date.now() });
-        if (payload.finalUrl) {
-          inspectCacheRef.current.set(payload.finalUrl, { data: payload, cachedAt: Date.now() });
+        const isSeriesPayload =
+          (payload.seasons?.length || 0) > 0 || (payload.episodes?.length || 0) > 1;
+        let resolvedResumeTime = typeof resumeAt === 'number' && resumeAt > 1 ? resumeAt : 0;
+
+        if (shouldResolveSeriesStart && isSeriesPayload) {
+          const savedSeries = getSeriesProgress(payload.finalUrl || targetUrl);
+          let resolvedViaHistory = false;
+
+          if (savedSeries?.lastEpisodeUrl) {
+            const lastEpRec = savedSeries.episodes?.[savedSeries.lastEpisodeUrl];
+            const wantsNextEp = Boolean(lastEpRec?.watched && savedSeries.nextEpisodeUrl);
+            const targetEpUrl = wantsNextEp
+              ? savedSeries.nextEpisodeUrl!
+              : savedSeries.lastEpisodeUrl;
+            const targetEpResume = wantsNextEp ? 0 : savedSeries.lastCurrentTime || 0;
+
+            setInspectLoadingMessage(
+              wantsNextEp
+                ? `Loading up next (EP ${savedSeries.nextEpisodeNumber || ''})…`
+                : `Resuming ${savedSeries.lastSeasonLabel ? `${savedSeries.lastSeasonLabel} · ` : ''}EP ${savedSeries.lastEpisodeNumber}…`,
+            );
+
+            if (targetEpUrl === payload.finalUrl) {
+              resolvedResumeTime = targetEpResume > 12 ? targetEpResume : 0;
+              resolvedViaHistory = true;
+            } else {
+              try {
+                const resumedPayload = await fetchInspectCached(targetEpUrl);
+                if (controller.signal.aborted || inspectSeqRef.current !== reqId) return;
+                if (resumedPayload.videos.length > 0 || (resumedPayload.episodes?.length || 0) > 0) {
+                  payload = resumedPayload;
+                  resolvedResumeTime = targetEpResume > 12 ? targetEpResume : 0;
+                  resolvedViaHistory = true;
+                }
+              } catch {
+                // Fall back cleanly to Season 1, Episode 1 if old episode link changed
+              }
+            }
+          }
+
+          if (!resolvedViaHistory) {
+            const seasonsAsc = sortSeasonsAsc(payload.seasons || []);
+            const oldestSeason = seasonsAsc[0];
+            if (
+              seasonsAsc.length > 0 &&
+              oldestSeason &&
+              !oldestSeason.active &&
+              oldestSeason.url !== payload.finalUrl
+            ) {
+              setInspectLoadingMessage(`Opening ${oldestSeason.label}…`);
+              payload = await fetchInspectCached(oldestSeason.url);
+              if (controller.signal.aborted || inspectSeqRef.current !== reqId) return;
+            }
+
+            const epsAsc = sortEpisodes(payload.episodes || [], 'asc');
+            const firstEp = epsAsc[0];
+            if (firstEp && !firstEp.active && firstEp.url !== payload.finalUrl) {
+              setInspectLoadingMessage(`Opening Episode ${firstEp.number}…`);
+              payload = await fetchInspectCached(firstEp.url);
+              if (controller.signal.aborted || inspectSeqRef.current !== reqId) return;
+            }
+          }
+        } else if (typeof resumeAt !== 'number' && isSeriesPayload) {
+          const epProg = getEpisodeProgress(payload.finalUrl, payload.finalUrl);
+          if (epProg && !epProg.watched && epProg.currentTime >= 12) {
+            resolvedResumeTime = epProg.currentTime;
+          }
         }
 
+        setActiveResumeTime(resolvedResumeTime);
         setInspectData(payload);
-        setSelectedTitle(payload.pageTitle || displayTitle || 'Stream');
+        setSelectedTitle(displayTitle || payload.pageTitle || 'Stream');
         setActiveVideo(payload.videos[0] || null);
 
         if (!payload.videos.length) {
@@ -1080,6 +1176,7 @@ export function BrowseSection({
         if (inspectSeqRef.current === reqId) {
           inspectAbortRef.current = null;
           setInspectLoading(false);
+          setInspectLoadingMessage(null);
         }
       }
     },
@@ -1145,6 +1242,63 @@ export function BrowseSection({
     [browsedSeasonUrl],
   );
 
+  // Quietly resolve Episode 1 of the NEXT season when watching the finale of the current season
+  useEffect(() => {
+    setNextSeasonFirstEpisode(null);
+    if (!inspectData) return;
+    const seasonsAsc = sortSeasonsAsc(inspectData.seasons || []);
+    const epsAsc = sortEpisodes(inspectData.episodes || [], 'asc');
+    if (seasonsAsc.length < 2 || epsAsc.length === 0) return;
+    const activeEpIdx = epsAsc.findIndex(
+      (ep) => ep.url === inspectData.finalUrl || ep.active,
+    );
+    if (activeEpIdx !== epsAsc.length - 1) return;
+    const activeSeasonIdx = seasonsAsc.findIndex(
+      (s) =>
+        s.active ||
+        (inspectData.finalUrl &&
+          inspectData.finalUrl.toLowerCase().startsWith(s.url.replace(/\/+$/, '').toLowerCase())),
+    );
+    if (activeSeasonIdx < 0 || activeSeasonIdx + 1 >= seasonsAsc.length) return;
+
+    const nextSeason = seasonsAsc[activeSeasonIdx + 1];
+    const cached = inspectCacheRef.current.get(nextSeason.url);
+    if (cached && Date.now() - cached.cachedAt < 30 * 60_000) {
+      const nextEps = sortEpisodes(cached.data.episodes || [], 'asc');
+      if (nextEps[0]) {
+        setNextSeasonFirstEpisode({ seasonLabel: nextSeason.label, episode: nextEps[0] });
+      }
+      return;
+    }
+
+    const controller = new AbortController();
+    void safeFetchJson<InspectResult>(
+      '/api/inspect',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: nextSeason.url }),
+        signal: controller.signal,
+      },
+      'Could not load next season.',
+    )
+      .then((payload) => {
+        if (controller.signal.aborted) return;
+        inspectCacheRef.current.set(nextSeason.url, { data: payload, cachedAt: Date.now() });
+        const nextEps = sortEpisodes(payload.episodes || [], 'asc');
+        if (nextEps[0]) {
+          setNextSeasonFirstEpisode({ seasonLabel: nextSeason.label, episode: nextEps[0] });
+        }
+      })
+      .catch(() => {
+        // Ignore silent prefetch errors
+      });
+
+    return () => {
+      controller.abort();
+    };
+  }, [inspectData]);
+
   useEffect(() => {
     if (!externalPlayRequest) return;
     if (lastPlayNonceRef.current === externalPlayRequest.nonce) return;
@@ -1158,13 +1312,16 @@ export function BrowseSection({
       reqSource,
       externalPlayRequest.posterUrl,
       typeof externalPlayRequest.resumeTime === 'number' ? externalPlayRequest.resumeTime : undefined,
+      { resolveSeriesStart: typeof externalPlayRequest.resumeTime !== 'number' },
     );
     onConsumeExternalPlayRequest?.();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [externalPlayRequest, loadPlayablePage, onConsumeExternalPlayRequest]);
 
   const handleSelectItem = (item: CatalogItem) => {
-    void loadPlayablePage(item.pageUrl, item.title, item.source, item.posterUrl, 0);
+    void loadPlayablePage(item.pageUrl, item.title, item.source, item.posterUrl, undefined, {
+      resolveSeriesStart: item.kind === 'series' || !isDirectEpisodeUrl(item.pageUrl),
+    });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -2353,14 +2510,48 @@ export function BrowseSection({
       {/* Dedicated Netflix / Prime Video Movie & Web Series Watch Page */}
       {isWatchingMovie && (() => {
         const isSeries = Boolean(inspectData?.seasons?.length || inspectData?.episodes?.length);
-        const displayTitle = selectedTitle || inspectData?.pageTitle || activeVideo?.title || 'Now Playing';
+        const seriesBaseTitle = selectedTitle || inspectData?.pageTitle || activeVideo?.title || 'Now Playing';
         const posterUrl = activeVideo?.posterUrl || inspectData?.images?.[0]?.url;
-        const baseEpisodes = inspectData?.episodes || [];
-        const episodes = browsedEpisodes !== null ? browsedEpisodes : baseEpisodes;
-        const activeEpIdx = baseEpisodes.findIndex((ep) => ep.active);
-        const nextEpisode =
-          activeEpIdx >= 0 && activeEpIdx + 1 < baseEpisodes.length ? baseEpisodes[activeEpIdx + 1] : null;
+        const sortedSeasons = sortSeasonsAsc(inspectData?.seasons || []);
+        const activeSeason =
+          sortedSeasons.find(
+            (s) =>
+              s.active ||
+              (inspectData?.finalUrl &&
+                inspectData.finalUrl.toLowerCase().startsWith(s.url.replace(/\/+$/, '').toLowerCase())),
+          ) || sortedSeasons[0];
+        const baseEpisodes = sortEpisodes(inspectData?.episodes || [], 'asc');
+        const activeEpIdx = baseEpisodes.findIndex(
+          (ep) => ep.url === inspectData?.finalUrl || ep.active,
+        );
+        const activeEpisode =
+          activeEpIdx >= 0 ? baseEpisodes[activeEpIdx] : baseEpisodes[0] || null;
+        const sameSeasonNext =
+          activeEpIdx >= 0 && activeEpIdx + 1 < baseEpisodes.length
+            ? baseEpisodes[activeEpIdx + 1]
+            : null;
+        const nextEpisode = sameSeasonNext || nextSeasonFirstEpisode?.episode || null;
+        const nextEpisodeBadge = sameSeasonNext
+          ? `E${sameSeasonNext.number}`
+          : nextSeasonFirstEpisode
+            ? `${nextSeasonFirstEpisode.seasonLabel.replace(/^Season\s*/i, 'S')} · E${nextSeasonFirstEpisode.episode.number}`
+            : '';
+        const rawEpisodes = browsedEpisodes !== null ? browsedEpisodes : baseEpisodes;
+        const episodes = sortEpisodes(rawEpisodes, episodeSortOrder);
         const isBrowsingDifferentSeason = Boolean(browsedSeasonUrl);
+        void seriesProgressTick;
+        const seriesProgress =
+          isSeries && inspectData ? getSeriesProgress(inspectData.finalUrl) : null;
+        const currentSeasonEpLabel =
+          isSeries && (activeSeason || activeEpisode)
+            ? [
+                activeSeason?.label || null,
+                activeEpisode ? `EP ${activeEpisode.number}` : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')
+            : null;
+        const displayTitle = seriesBaseTitle;
         const matchingCatalogItem =
           catalog?.items.find((it) => it.pageUrl === inspectData?.finalUrl) ||
           catalog?.spotlight?.find((it) => it.pageUrl === inspectData?.finalUrl) ||
@@ -2389,7 +2580,13 @@ export function BrowseSection({
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.2em] text-[var(--sv-accent)] uppercase">
                     <Flame className="h-3 w-3" />
-                    <span>{isSeries ? 'Web Series' : 'Movie'}</span>
+                    <span>
+                      {isSeries
+                        ? currentSeasonEpLabel
+                          ? `Web Series · ${currentSeasonEpLabel}`
+                          : 'Web Series'
+                        : 'Movie'}
+                    </span>
                   </div>
                   <h2 className="truncate font-display text-base font-bold text-[var(--sv-text)] sm:text-lg">
                     {displayTitle}
@@ -2433,7 +2630,7 @@ export function BrowseSection({
             {inspectLoading ? (
               <div className="flex aspect-video flex-col items-center justify-center gap-3 rounded-2xl border border-white/10 bg-[var(--sv-surface)] text-sm text-[var(--sv-muted)]">
                 <Loader2 className="h-7 w-7 animate-spin text-[var(--sv-accent)]" />
-                <span>Preparing stream from {SOURCE_LABELS[selectedSource]}…</span>
+                <span>{inspectLoadingMessage || `Preparing stream from ${SOURCE_LABELS[selectedSource]}…`}</span>
               </div>
             ) : (
               <div className="space-y-5">
@@ -2465,18 +2662,57 @@ export function BrowseSection({
                         : undefined
                     }
                     onProgressUpdate={
-                      onProgressUpdate && inspectData
-                        ? (currentTime, duration) =>
-                            onProgressUpdate({
+                      inspectData
+                        ? (currentTime, duration) => {
+                            const progressTitle =
+                              isSeries && currentSeasonEpLabel
+                                ? `${seriesBaseTitle} · ${currentSeasonEpLabel}`
+                                : inspectData.pageTitle || selectedTitle || activeVideo.title;
+
+                            onProgressUpdate?.({
                               key: inspectData.finalUrl,
-                              title: inspectData.pageTitle || selectedTitle || activeVideo.title,
+                              title: progressTitle,
                               pageUrl: inspectData.finalUrl,
                               streamUrl: activeVideo.url,
                               posterUrl: activeVideo.posterUrl || inspectData.images?.[0]?.url,
                               source: selectedSource,
                               currentTime,
                               duration,
-                            })
+                            });
+
+                            if (isSeries) {
+                              const prevWatched = Boolean(
+                                seriesProgress?.episodes?.[inspectData.finalUrl]?.watched,
+                              );
+                              saveEpisodeProgress({
+                                seriesOrEpisodeUrl: inspectData.finalUrl,
+                                seriesTitle: seriesBaseTitle,
+                                episodeUrl: inspectData.finalUrl,
+                                episodeNumber: activeEpisode?.number || '01',
+                                episodeTitle: activeEpisode?.title || progressTitle,
+                                seasonNumber: activeSeason
+                                  ? parseSeasonNumber(activeSeason.label, activeSeason.url)
+                                  : undefined,
+                                seasonLabel: activeSeason?.label,
+                                currentTime,
+                                duration,
+                                nextEpisode: nextEpisode
+                                  ? {
+                                      url: nextEpisode.url,
+                                      number: nextEpisode.number,
+                                      title: nextEpisode.title,
+                                    }
+                                  : null,
+                              });
+                              const now = Date.now();
+                              const becameWatched =
+                                !prevWatched && duration > 0 && currentTime / duration >= 0.88;
+                              if (becameWatched || now - lastProgressTickRef.current >= 4000) {
+                                lastProgressTickRef.current = now;
+                                setSeriesProgressTick((t) => t + 1);
+                              }
+                            }
+                          }
                         : undefined
                     }
                     onOpenWatchParty={
@@ -2533,6 +2769,14 @@ export function BrowseSection({
                           <span className="font-semibold text-[var(--sv-accent)]">
                             {isSeries ? 'Web Series' : 'Movie'}
                           </span>
+                          {currentSeasonEpLabel && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-mono font-semibold text-white">
+                                {currentSeasonEpLabel}
+                              </span>
+                            </>
+                          )}
                           {activeVideo?.format && (
                             <>
                               <span aria-hidden="true">·</span>
@@ -2618,14 +2862,15 @@ export function BrowseSection({
                             onClick={() =>
                               void loadPlayablePage(
                                 nextEpisode.url,
-                                `${nextEpisode.number} · ${nextEpisode.title}`,
+                                seriesBaseTitle,
                                 selectedSource,
+                                posterUrl,
                               )
                             }
                             className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--sv-accent)]/60 bg-[var(--sv-accent-soft)] px-4 text-xs font-bold text-[var(--sv-accent)] transition hover:bg-[var(--sv-accent)] hover:text-[var(--sv-accent-fg)] active:scale-[0.97]"
                           >
                             <Play className="h-3.5 w-3.5 fill-current" />
-                            <span>Next: E{nextEpisode.number}</span>
+                            <span>Next: {nextEpisodeBadge}</span>
                           </button>
                         )}
                       </div>
@@ -2662,34 +2907,49 @@ export function BrowseSection({
                 </section>
 
                 {/* Netflix-Style Web Series Seasons & Episodes Browser */}
-                {inspectData && (inspectData.seasons?.length || episodes.length > 0) && (
+                {inspectData && (sortedSeasons.length > 0 || episodes.length > 0) && (
                   <section className="space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <h2 className="font-display text-xl font-extrabold tracking-tight text-[var(--sv-text)]">
-                        Episodes
-                      </h2>
+                      <div className="flex items-center gap-2.5">
+                        <h2 className="font-display text-xl font-extrabold tracking-tight text-[var(--sv-text)]">
+                          Episodes
+                        </h2>
+                        {episodes.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEpisodeSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'))
+                            }
+                            className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-[var(--sv-surface)] px-3 py-1 text-[11px] font-semibold text-[var(--sv-muted)] transition hover:border-[var(--sv-accent)]/60 hover:text-[var(--sv-text)]"
+                          >
+                            <ArrowDownUp className="h-3 w-3" />
+                            <span>{episodeSortOrder === 'asc' ? 'Oldest first' : 'Latest first'}</span>
+                          </button>
+                        )}
+                      </div>
                       {nextEpisode && (
                         <button
                           type="button"
                           onClick={() =>
                             void loadPlayablePage(
                               nextEpisode.url,
-                              `${nextEpisode.number} · ${nextEpisode.title}`,
+                              seriesBaseTitle,
                               selectedSource,
+                              posterUrl,
                             )
                           }
                           className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--sv-accent)] transition hover:text-[var(--sv-accent-hover)]"
                         >
-                          <span>Play Next (E{nextEpisode.number})</span>
+                          <span>Play Next ({nextEpisodeBadge})</span>
                           <ChevronRight className="h-3.5 w-3.5" />
                         </button>
                       )}
                     </div>
 
-                    {/* Season Tabs — selects season to browse episodes WITHOUT auto-playing E1 */}
-                    {inspectData.seasons && inspectData.seasons.length > 0 && (
+                    {/* Season Tabs — sorted Season 1 -> N, selects season WITHOUT auto-playing */}
+                    {sortedSeasons.length > 0 && (
                       <HorizontalSlider className="flex items-center gap-2 pb-1" ariaLabel="Seasons">
-                        {inspectData.seasons.map((s) => {
+                        {sortedSeasons.map((s) => {
                           const isSelectedSeason = browsedSeasonUrl
                             ? browsedSeasonUrl === s.url
                             : s.active;
@@ -2743,6 +3003,11 @@ export function BrowseSection({
                         {episodes.map((ep) => {
                           const isPlayingNow =
                             ep.url === inspectData.finalUrl || (!isBrowsingDifferentSeason && ep.active);
+                          const epProg = seriesProgress?.episodes?.[ep.url];
+                          const pct =
+                            epProg && epProg.duration > 0 && epProg.currentTime >= 12
+                              ? Math.min(100, Math.max(4, Math.round((epProg.currentTime / epProg.duration) * 100)))
+                              : 0;
                           return (
                             <button
                               key={ep.url}
@@ -2750,8 +3015,9 @@ export function BrowseSection({
                               onClick={() =>
                                 void loadPlayablePage(
                                   ep.url,
-                                  `${ep.number} · ${ep.title}`,
+                                  seriesBaseTitle,
                                   selectedSource,
+                                  posterUrl,
                                 )
                               }
                               className={`group flex items-center gap-3 overflow-hidden rounded-2xl border p-2.5 text-left transition active:scale-[0.98] ${
@@ -2784,6 +3050,22 @@ export function BrowseSection({
                                 <span className="absolute bottom-1 left-1.5 font-mono text-[9px] font-bold tracking-wider text-white/95 uppercase drop-shadow">
                                   {isPlayingNow ? 'Playing' : `EP ${ep.number}`}
                                 </span>
+                                {epProg?.watched && !isPlayingNow && (
+                                  <span
+                                    title="Watched"
+                                    className="absolute top-1 right-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-black shadow"
+                                  >
+                                    <Check className="h-2.5 w-2.5 stroke-[3]" />
+                                  </span>
+                                )}
+                                {pct > 0 && !epProg?.watched && (
+                                  <span className="absolute right-0 bottom-0 left-0 h-1 bg-white/20">
+                                    <span
+                                      className="block h-full bg-[var(--sv-accent)]"
+                                      style={{ width: `${pct}%` }}
+                                    />
+                                  </span>
+                                )}
                               </div>
 
                               {/* Episode Info */}
@@ -2805,6 +3087,11 @@ export function BrowseSection({
                                         {ep.duration}
                                       </span>
                                     </>
+                                  )}
+                                  {epProg?.watched && (
+                                    <span className="font-mono text-[9.5px] font-semibold text-emerald-400">
+                                      · Watched
+                                    </span>
                                   )}
                                 </div>
                                 <div

@@ -2162,7 +2162,7 @@ export function App() {
   );
 
   const handleToggleWatchLater = useCallback(
-    (item: CatalogItem) => {
+    (item: Omit<CatalogItem, 'source'> & { source: CatalogSourceId | 'extractor' }) => {
       const id = makeSafeDocId('wl', item.pageUrl);
       setWatchLaterItems((prev) => {
         const exists = prev.some((x) => x.pageUrl === item.pageUrl || x.id === id);
@@ -3261,10 +3261,13 @@ export function App() {
             history={history}
             favoriteTeamsCount={favoriteTeams.length}
             watchLaterItems={watchLaterItems}
+            watchLaterUrls={watchLaterUrls}
+            onToggleWatchLater={handleToggleWatchLater}
             onRemoveWatchLater={handleRemoveWatchLater}
             onShareWatchLater={(title, url) => {
               setPendingShareMovie({ title, url });
             }}
+            onOpenSports={() => setSection('sports')}
             myPredictions={predictions}
             onPreviewReviewPrank={() => {
               if (!profile) return;

@@ -1574,6 +1574,26 @@ function extractMediaFromHtml(
     });
   });
 
+  const parseSeasonOrd = (label: string, url: string) => {
+    const mUrl = url.match(/\/s-(\d+)\b/i);
+    if (mUrl) return Number.parseInt(mUrl[1], 10);
+    const mLbl = label.match(/\b(?:season|series|part|s)\s*[-:.#]?\s*0*(\d+)\b/i) || label.match(/\b0*(\d+)\b/);
+    return mLbl ? Number.parseInt(mLbl[1], 10) : 9999;
+  };
+  seasons.sort((a, b) => parseSeasonOrd(a.label, a.url) - parseSeasonOrd(b.label, b.url));
+
+  const parseEpisodeOrd = (numText: string, url: string, titleText: string) => {
+    const mUrl = url.match(/\/ep-(\d+)\b/i);
+    if (mUrl) return Number.parseInt(mUrl[1], 10);
+    const mNum = numText.trim().match(/^0*(\d+)$/) || numText.match(/\b0*(\d+)\b/);
+    if (mNum) return Number.parseInt(mNum[1], 10);
+    const mTitle = titleText.match(/\b(?:ep|episode|e)\s*[-:.#]?\s*0*(\d+)\b/i);
+    return mTitle ? Number.parseInt(mTitle[1], 10) : 9999;
+  };
+  episodes.sort(
+    (a, b) => parseEpisodeOrd(a.number, a.url, a.title) - parseEpisodeOrd(b.number, b.url, b.title),
+  );
+
   return {
     pageTitle,
     siteName,
@@ -1582,7 +1602,7 @@ function extractMediaFromHtml(
     images: images.slice(0, 80),
     embedCandidates: embedCandidates.slice(0, 6),
     seasons,
-    episodes: episodes.slice(0, 100),
+    episodes: episodes.slice(0, 150),
     blockedAdsCount,
   };
 }

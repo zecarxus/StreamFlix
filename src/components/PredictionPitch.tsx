@@ -22,11 +22,11 @@ export function formatFotMobRating(rating: number): string {
 }
 
 export function getRatingPillTone(rating: number): string {
-  if (rating >= 9.0) return 'bg-[#1f9cf0] text-white';
-  if (rating >= 8.0) return 'bg-[#00b894] text-white';
-  if (rating >= 7.0) return 'bg-[#2eb85c] text-white';
+  if (rating >= 9.0) return 'bg-[#3399ff] text-black';
+  if (rating >= 8.0) return 'bg-[#00c471] text-black';
+  if (rating >= 7.0) return 'bg-[#1bc47d] text-black';
   if (rating >= 6.0) return 'bg-[#f59e0b] text-black';
-  return 'bg-[#ef4444] text-white';
+  return 'bg-[#ea5455] text-white';
 }
 
 function getShortPlayerName(fullName: string, compact = false): string {
@@ -169,27 +169,35 @@ function PlayerJerseyIcon({
   );
 }
 
-function PitchEventBadge({
-  icon,
+function PitchStackedIcons({
   count,
-  showCountAlways = false,
+  maxVisible,
+  overlapClass,
+  renderIcon,
   title,
 }: {
-  icon: ReactNode;
-  count?: number;
-  showCountAlways?: boolean;
+  count: number;
+  maxVisible: number;
+  overlapClass: string;
+  renderIcon: () => ReactNode;
   title: string;
 }) {
-  const showNum = count !== undefined && (showCountAlways ? count > 0 : count > 1);
+  if (count <= 0) return null;
+  const visible = Math.min(count, maxVisible);
+  const overflow = count - visible;
   return (
-    <span
-      title={title}
-      className="relative inline-flex shrink-0 items-center justify-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]"
-    >
-      {icon}
-      {showNum && (
-        <span className="-mt-2.5 -ml-1.5 inline-flex min-w-[12px] items-center justify-center rounded-full bg-white px-[3px] py-[0.5px] font-mono text-[7.5px] leading-none font-black text-zinc-950 ring-1 ring-black/85">
-          {count}
+    <span title={title} className={`inline-flex shrink-0 items-center ${overlapClass}`}>
+      {Array.from({ length: visible }, (_, i) => (
+        <span
+          key={i}
+          className="relative inline-flex shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]"
+        >
+          {renderIcon()}
+        </span>
+      ))}
+      {overflow > 0 && (
+        <span className="relative z-10 -mt-2.5 -ml-1 inline-flex min-w-[13px] items-center justify-center rounded-full bg-white px-[3px] py-[0.5px] font-mono text-[7.5px] leading-none font-black text-zinc-950 ring-1 ring-black/85">
+          +{overflow}
         </span>
       )}
     </span>
@@ -217,29 +225,27 @@ const PitchPlayerNode = memo(function PitchPlayerNode({
   const goals = player.goals || 0;
   const freekicks = player.freekicks || 0;
   const pens = player.penalties || 0;
-  const assists = player.assists || 0;
   const ownGoals = player.ownGoals || 0;
+  const assists = player.assists || 0;
   const penMissed = player.penMissed || 0;
   const varDisallowed = player.varDisallowed || 0;
   const saves = player.saves || 0;
 
-  const hasBottomRightEvents = goals > 0 || freekicks > 0 || pens > 0 || assists > 0;
-  const hasBottomLeftEvents = Boolean(
-    player.subbedOff || varDisallowed > 0 || penMissed > 0 || ownGoals > 0 || saves > 0,
-  );
+  const hasMiddleRightEvents = penMissed > 0 || varDisallowed > 0;
+  const hasBottomLeftEvents = assists > 0 || saves > 0;
+  const hasBottomRightEvents = goals > 0 || freekicks > 0 || pens > 0 || ownGoals > 0;
   const hasCard = Boolean(player.yellow || player.secondYellow || player.red);
 
   const ringClass = selected
     ? 'ring-2 ring-amber-300 scale-105'
-    : player.motm
-      ? 'ring-2 ring-amber-400'
-      : 'ring-1 ring-white/30';
+    : 'ring-1 ring-white/15';
 
-  const circleBg = player.team === 'home' ? 'bg-[#2a3441]' : 'bg-[#1a222d]';
+  const circleBg = player.team === 'home' ? 'bg-[#353d47]' : 'bg-[#252c35]';
   const circleSize = isFull ? 'h-9 w-9 sm:h-10 sm:w-10' : 'h-11 w-11 sm:h-12 sm:w-12';
   const badgeSize = isFull ? 'h-3.5 w-3.5' : 'h-4 w-4';
+  const maxStack = isFull ? 5 : 6;
+  const stackOverlap = isFull ? '-space-x-2.5' : '-space-x-2';
   const ratingText = formatFotMobRating(player.rating);
-  const motmStarTone = player.rating >= 6 && player.rating < 7 ? 'text-black' : 'text-white';
 
   const inner = (
     <div
@@ -269,101 +275,124 @@ const PitchPlayerNode = memo(function PitchPlayerNode({
           )}
         </div>
 
-        {/* Top-Right: FotMob Rating Pill + MOTM White Star */}
+        {/* Top-Right (1-2 o'clock): FotMob Rating Pill + Star on Right */}
         <span
-          className={`absolute -top-1 -right-2.5 flex items-center gap-0.5 rounded-full px-1.5 py-[1.5px] font-mono leading-none font-extrabold tabular-nums ring-1 ring-black/45 ${
+          className={`absolute -top-1.5 -right-3 z-20 flex items-center gap-0.5 rounded-full px-1.5 py-[2px] font-mono leading-none font-extrabold tabular-nums shadow-[0_1px_3px_rgba(0,0,0,0.45)] ${
             isFull ? 'text-[8.5px] sm:text-[9px]' : 'text-[9.5px]'
           } ${getRatingPillTone(player.rating)}`}
         >
-          {player.motm && <MotmStarIcon className={`h-2.5 w-2.5 ${motmStarTone}`} />}
           {ratingText}
+          {(player.motm || player.rating >= 9.0) && <MotmStarIcon className="h-2.5 w-2.5" />}
         </span>
 
-        {/* Top-Left: Referee Card */}
+        {/* Top-Left (10-11 o'clock): Subbed Off Red Circle with Left Arrow ← */}
+        {player.subbedOff && (
+          <span
+            title="Subbed off"
+            className="pointer-events-none absolute -top-1.5 -left-2 z-20 inline-flex shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]"
+          >
+            <SubOffBadgeIcon className={badgeSize} />
+          </span>
+        )}
+
+        {/* Middle-Left (9 o'clock): Yellow / 2nd Yellow / Red Cards inside White Circles */}
         {hasCard && (
-          <span className="pointer-events-none absolute -top-1 -left-1.5 flex items-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">
-            {player.secondYellow ? (
-              <SecondYellowIcon className="h-3.5 w-4" />
+          <span
+            className={`pointer-events-none absolute top-1/2 z-15 flex -translate-y-1/2 items-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] ${
+              player.secondYellow || (player.yellow && player.red) ? '-left-3.5' : '-left-2.5'
+            }`}
+          >
+            {player.secondYellow || (player.yellow && player.red) ? (
+              <SecondYellowIcon className={isFull ? 'h-3.5 w-5' : 'h-4 w-6'} />
             ) : player.red ? (
-              <RedCardIcon className="h-3.5 w-2.5" />
+              <RedCardIcon className={badgeSize} />
             ) : (
-              <YellowCardIcon className="h-3.5 w-2.5" />
+              <YellowCardIcon className={badgeSize} />
             )}
           </span>
         )}
 
-        {/* Bottom-Left: Sub Off, VAR Denied, Pen Missed, Own Goal, GK Saves */}
+        {/* Middle-Right (3 o'clock): Stacked Penalty Missed & VAR Denied Goal White Circles */}
+        {hasMiddleRightEvents && (
+          <div
+            className={`pointer-events-none absolute top-1/2 -right-3 z-15 flex -translate-y-1/2 items-center whitespace-nowrap ${stackOverlap}`}
+          >
+            <PitchStackedIcons
+              count={penMissed}
+              maxVisible={maxStack}
+              overlapClass={stackOverlap}
+              title={`Penalty Missed${penMissed > 1 ? ` ×${penMissed}` : ''}`}
+              renderIcon={() => <MissedPenaltyIcon className={badgeSize} />}
+            />
+            <PitchStackedIcons
+              count={varDisallowed}
+              maxVisible={maxStack}
+              overlapClass={stackOverlap}
+              title={`VAR Goal Denied${varDisallowed > 1 ? ` ×${varDisallowed}` : ''}`}
+              renderIcon={() => <VarDisallowedIcon className={badgeSize} />}
+            />
+          </div>
+        )}
+
+        {/* Bottom-Left (7-8 o'clock): Stacked Assist Boots & GK Saves */}
         {hasBottomLeftEvents && (
-          <div className="pointer-events-none absolute -bottom-1 -left-2.5 flex items-center -space-x-0.5 whitespace-nowrap">
-            {player.subbedOff && (
-              <PitchEventBadge
-                title="Subbed off"
-                icon={<SubOffBadgeIcon className={badgeSize} />}
-              />
-            )}
-            {varDisallowed > 0 && (
-              <PitchEventBadge
-                title={`VAR Goal Denied${varDisallowed > 1 ? ` ×${varDisallowed}` : ''}`}
-                count={varDisallowed}
-                icon={<VarDisallowedIcon className={badgeSize} />}
-              />
-            )}
-            {penMissed > 0 && (
-              <PitchEventBadge
-                title={`Penalty Missed${penMissed > 1 ? ` ×${penMissed}` : ''}`}
-                count={penMissed}
-                icon={<MissedPenaltyIcon className={badgeSize} />}
-              />
-            )}
-            {ownGoals > 0 && (
-              <PitchEventBadge
-                title={`Own Goal${ownGoals > 1 ? ` ×${ownGoals}` : ''}`}
-                count={ownGoals}
-                icon={<OwnGoalIcon className={badgeSize} />}
-              />
-            )}
+          <div
+            className={`pointer-events-none absolute -bottom-1 -left-2.5 z-15 flex items-center whitespace-nowrap ${stackOverlap}`}
+          >
+            <PitchStackedIcons
+              count={assists}
+              maxVisible={maxStack}
+              overlapClass={stackOverlap}
+              title={`${assists} Assist${assists > 1 ? 's' : ''}`}
+              renderIcon={() => <AssistBootIcon className={badgeSize} />}
+            />
             {saves > 0 && (
-              <PitchEventBadge
+              <span
                 title={`${saves} GK Saves`}
-                count={saves}
-                showCountAlways
-                icon={<KeeperGloveIcon className={badgeSize} />}
-              />
+                className="relative inline-flex shrink-0 items-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]"
+              >
+                <KeeperGloveIcon className={badgeSize} />
+                <span className="-mt-2.5 -ml-1.5 inline-flex min-w-[12px] items-center justify-center rounded-full bg-white px-[3px] py-[0.5px] font-mono text-[7.5px] leading-none font-black text-zinc-950 ring-1 ring-black/85">
+                  {saves}
+                </span>
+              </span>
             )}
           </div>
         )}
 
-        {/* Bottom-Right: Goals, Freekicks, Penalties, Assists (Pure FotMob White Circles) */}
+        {/* Bottom-Right (4-5 o'clock): Stacked Goals, Freekicks, Penalties, Own Goals */}
         {hasBottomRightEvents && (
-          <div className="pointer-events-none absolute -right-2.5 -bottom-1 flex items-center -space-x-0.5 whitespace-nowrap">
-            {goals > 0 && (
-              <PitchEventBadge
-                title={`${goals} Goal${goals > 1 ? 's' : ''}`}
-                count={goals}
-                icon={<FootballGoalIcon className={badgeSize} />}
-              />
-            )}
-            {freekicks > 0 && (
-              <PitchEventBadge
-                title={`${freekicks} Freekick Goal${freekicks > 1 ? 's' : ''}`}
-                count={freekicks}
-                icon={<FreekickGoalIcon className={badgeSize} />}
-              />
-            )}
-            {pens > 0 && (
-              <PitchEventBadge
-                title={`${pens} Penalty Goal${pens > 1 ? 's' : ''}`}
-                count={pens}
-                icon={<PenaltyGoalIcon className={badgeSize} />}
-              />
-            )}
-            {assists > 0 && (
-              <PitchEventBadge
-                title={`${assists} Assist${assists > 1 ? 's' : ''}`}
-                count={assists}
-                icon={<AssistBootIcon className={badgeSize} />}
-              />
-            )}
+          <div
+            className={`pointer-events-none absolute -right-2.5 -bottom-1 z-15 flex items-center whitespace-nowrap ${stackOverlap}`}
+          >
+            <PitchStackedIcons
+              count={goals}
+              maxVisible={maxStack}
+              overlapClass={stackOverlap}
+              title={`${goals} Goal${goals > 1 ? 's' : ''}`}
+              renderIcon={() => <FootballGoalIcon className={badgeSize} />}
+            />
+            <PitchStackedIcons
+              count={freekicks}
+              maxVisible={maxStack}
+              overlapClass={stackOverlap}
+              title={`${freekicks} Freekick Goal${freekicks > 1 ? 's' : ''}`}
+              renderIcon={() => <FreekickGoalIcon className={badgeSize} />}
+            />
+            <PitchStackedIcons
+              count={pens}
+              maxVisible={maxStack}
+              overlapClass={stackOverlap}
+              title={`${pens} Penalty Goal${pens > 1 ? 's' : ''}`}
+              renderIcon={() => <PenaltyGoalIcon className={badgeSize} />}
+            />
+            <PitchStackedIcons
+              count={ownGoals}
+              maxVisible={maxStack}
+              overlapClass={stackOverlap}
+              title={`Own Goal${ownGoals > 1 ? ` ×${ownGoals}` : ''}`}
+              renderIcon={() => <OwnGoalIcon className={badgeSize} />}
+            />
           </div>
         )}
       </div>

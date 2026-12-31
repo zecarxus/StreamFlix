@@ -175,11 +175,11 @@ export function computeMatchInsight(
 }
 
 export function getRatingTone(rating: number): string {
-  if (rating >= 9.0) return 'bg-[#1f9cf0] text-white';
-  if (rating >= 8.0) return 'bg-[#00b894] text-white';
-  if (rating >= 7.0) return 'bg-[#2eb85c] text-white';
+  if (rating >= 9.0) return 'bg-[#3399ff] text-black';
+  if (rating >= 8.0) return 'bg-[#00c471] text-black';
+  if (rating >= 7.0) return 'bg-[#1bc47d] text-black';
   if (rating >= 6.0) return 'bg-[#f59e0b] text-black';
-  return 'bg-[#ef4444] text-white';
+  return 'bg-[#ea5455] text-white';
 }
 
 const SCORE_PRESETS: Array<[number, number, string]> = [
@@ -628,7 +628,7 @@ export function MatchPredictionModal({
         out.push({
           key: `${pKey}_y`,
           player: p,
-          icon: <YellowCardIcon className="h-3 w-2 shrink-0" />,
+          icon: <YellowCardIcon className="h-3.5 w-3.5 shrink-0" />,
           text: short,
           tone: 'border-yellow-400/40 bg-yellow-400/15 text-yellow-200',
         });
@@ -637,7 +637,7 @@ export function MatchPredictionModal({
         out.push({
           key: `${pKey}_yr`,
           player: p,
-          icon: <SecondYellowIcon className="h-3 w-3.5 shrink-0" />,
+          icon: <SecondYellowIcon className="h-3.5 w-5 shrink-0" />,
           text: short,
           tone: 'border-red-400/40 bg-red-500/15 text-red-200',
         });
@@ -646,7 +646,7 @@ export function MatchPredictionModal({
         out.push({
           key: `${pKey}_r`,
           player: p,
-          icon: <RedCardIcon className="h-3 w-2 shrink-0" />,
+          icon: <RedCardIcon className="h-3.5 w-3.5 shrink-0" />,
           text: short,
           tone: 'border-red-400/40 bg-red-500/15 text-red-200',
         });
@@ -902,23 +902,24 @@ export function MatchPredictionModal({
         </span>
       )}
       {p.yellow && !p.secondYellow && (
-        <YellowCardIcon className="h-3.5 w-2.5" />
+        <YellowCardIcon className="h-3.5 w-3.5" />
       )}
       {p.secondYellow && (
-        <SecondYellowIcon className="h-3.5 w-4" />
+        <SecondYellowIcon className="h-3.5 w-5" />
       )}
       {p.red && !p.secondYellow && (
-        <RedCardIcon className="h-3.5 w-2.5" />
+        <RedCardIcon className="h-3.5 w-3.5" />
       )}
       {p.subbedOff && (
         <SubOffBadgeIcon className="h-3.5 w-3.5" />
       )}
       <span
-        className={`min-w-[34px] rounded-lg px-1.5 py-0.5 text-center font-mono text-[11px] font-extrabold tabular-nums ${getRatingTone(
+        className={`inline-flex min-w-[38px] items-center justify-center gap-0.5 rounded-full px-1.5 py-0.5 text-center font-mono text-[11px] font-extrabold tabular-nums ${getRatingTone(
           p.rating,
         )}`}
       >
         {formatFotMobRating(p.rating)}
+        {(p.motm || p.rating >= 9.0) && <MotmStarIcon className="h-2.5 w-2.5" />}
       </span>
     </div>
   );
@@ -1004,11 +1005,12 @@ export function MatchPredictionModal({
               <Minus className="h-3.5 w-3.5" />
             </button>
             <span
-              className={`min-w-[46px] rounded-lg px-2 py-1 text-center font-mono text-sm font-extrabold tabular-nums ${getRatingTone(
+              className={`inline-flex min-w-[50px] items-center justify-center gap-0.5 rounded-full px-2.5 py-1 text-center font-mono text-sm font-extrabold tabular-nums ${getRatingTone(
                 p.rating,
               )}`}
             >
               {formatFotMobRating(p.rating)}
+              {(p.motm || p.rating >= 9.0) && <MotmStarIcon className="h-3 w-3" />}
             </span>
             <button
               type="button"
@@ -1161,7 +1163,7 @@ export function MatchPredictionModal({
               : 'border-white/15 bg-white/5 text-white/75'
           }`}
         >
-          <YellowCardIcon className="h-3.5 w-2.5" />
+          <YellowCardIcon className="h-3.5 w-3.5" />
           <span>Yellow</span>
         </button>
         <button
@@ -1179,7 +1181,7 @@ export function MatchPredictionModal({
               : 'border-white/15 bg-white/5 text-white/75'
           }`}
         >
-          <SecondYellowIcon className="h-3.5 w-4" />
+          <SecondYellowIcon className="h-3.5 w-5" />
           <span>2nd Yellow</span>
         </button>
         <button
@@ -1197,7 +1199,7 @@ export function MatchPredictionModal({
               : 'border-white/15 bg-white/5 text-white/75'
           }`}
         >
-          <RedCardIcon className="h-3.5 w-2.5" />
+          <RedCardIcon className="h-3.5 w-3.5" />
           <span>Red Card</span>
         </button>
         <button

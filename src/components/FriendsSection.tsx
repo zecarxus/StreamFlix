@@ -16,21 +16,19 @@ import {
 import {
   ArrowLeft,
   AtSign,
+  Bookmark,
+  BookmarkCheck,
   Check,
   Copy,
   Crosshair,
-  Crown,
-  Eye,
   EyeOff,
   Film,
-  Flame,
   LayoutGrid,
   Link2,
   List,
   Loader2,
   MessageCircle,
   Play,
-  Radio,
   RefreshCw,
   Search,
   Send,
@@ -57,6 +55,7 @@ import {
 } from '../firebase';
 import {
   isZecarxusOwnerUsername,
+  type CatalogItem,
   type CatalogSourceId,
   type ChatMessageItem,
   type FriendshipItem,
@@ -186,8 +185,13 @@ interface FriendsSectionProps {
   history?: HistoryEntry[];
   favoriteTeamsCount?: number;
   watchLaterItems?: WatchLaterEntry[];
+  watchLaterUrls?: Set<string>;
+  onToggleWatchLater?: (
+    item: Omit<CatalogItem, 'source'> & { source: CatalogSourceId | 'extractor' },
+  ) => void;
   onRemoveWatchLater?: (id: string) => void;
   onShareWatchLater?: (title: string, url: string) => void;
+  onOpenSports?: () => void;
   myPredictions?: Record<string, MatchPredictionEntry>;
   onPreviewReviewPrank?: () => void;
 }
@@ -206,6 +210,9 @@ export function FriendsSection({
   onActiveFriendshipChange,
   invitedRooms = [],
   onJoinWatchParty,
+  watchLaterUrls,
+  onToggleWatchLater,
+  onOpenSports,
   myPredictions = {},
   onPreviewReviewPrank,
 }: FriendsSectionProps) {
@@ -246,6 +253,21 @@ export function FriendsSection({
   // Feed / presence / predictions
   const [activityFeed, setActivityFeed] = useState<SharedWatchActivity[]>([]);
   const [activityLoading, setActivityLoading] = useState(false);
+  const [lastFeedSyncMs, setLastFeedSyncMs] = useState<number>(0);
+  const [feedFilter, setFeedFilter] = useState<'all' | 'live' | 'watches' | 'predictions'>('all');
+  const [feedFriendUid, setFeedFriendUid] = useState<string>('all');
+  const [replyTarget, setReplyTarget] = useState<{
+    key: string;
+    friendUid: string;
+    friendName: string;
+    friendUsername: string;
+    movieTitle?: string;
+    movieUrl?: string;
+    matchLabel?: string;
+  } | null>(null);
+  const [replyText, setReplyText] = useState('');
+  const [sendingReply, setSendingReply] = useState(false);
+  const [sentReplyKeys, setSentReplyKeys] = useState<Record<string, boolean>>({});
   const [friendPresence, setFriendPresence] = useState<Record<string, NowWatchingEntry>>({});
   const [presenceNowMs, setPresenceNowMs] = useState(() => Date.now());
   const [friendPredictions, setFriendPredictions] = useState<MatchPredictionEntry[]>([]);
@@ -760,6 +782,7 @@ export function FriendsSection({
         }),
       );
       setFriendPredictions(collectedPreds);
+      setLastFeedSyncMs(Date.now());
     } finally {
       setActivityLoading(false);
     }
@@ -768,6 +791,15 @@ export function FriendsSection({
   useEffect(() => {
     void refreshFriendActivity();
   }, [refreshFriendActivity]);
+
+  // Refresh feed silently if user switches to Feed tab after >= 25s
+  useEffect(() => {
+    if (activeTab !== 'feed') return;
+    if (activityLoading) return;
+    if (Date.now() - lastFeedSyncMs > 25_000) {
+      void refreshFriendActivity();
+    }
+  }, [activeTab, activityLoading, lastFeedSyncMs, refreshFriendActivity]);
 
   // Periodically tick local clock so stale "Watching" entries expire cleanly
   useEffect(() => {
@@ -1198,6 +1230,68 @@ export function FriendsSection({
     setTimeout(() => chatInputRef.current?.focus(), 80);
   };
 
+  const friendByUid = useMemo(() => {
+    const map = new Map<string, { uid: string; username: string; displayName: string; friendshipId: string }>();
+    for (const f of acceptedFriends) {
+      const meta = getFriendMeta(f);
+      map.set(meta.uid, { ...meta, friendshipId: f.id });
+    }
+    return map;
+  }, [acceptedFriends, getFriendMeta]);
+
+  const sendQuickFeedReply = async (e: FormEvent | null, customText?: string) => {
+    e?.preventDefault();
+    if (!profile || !replyTarget || sendingReply) return;
+    const friendRel = acceptedFriends.find(
+      (f) => f.userA === replyTarget.friendUid || f.userB === replyTarget.friendUid,
+    );
+    if (!friendRel) return;
+
+    const text = (customText ?? replyText).trim().slice(0, BLUEPRINT_LIMITS.messageMax);
+    if (!text) return;
+
+    setSendingReply(true);
+    setSectionError(null);
+    const fid = friendRel.id;
+    const msgId = `msg_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+    const msgPath = `friendships/${fid}/messages/${msgId}`;
+
+    try {
+      const payload: Record<string, unknown> = {
+        id: msgId,
+        friendshipId: fid,
+        senderId: profile.uid,
+        senderUsername: profile.username,
+        text,
+        createdAt: serverTimestamp(),
+      };
+      if (replyTarget.movieTitle && replyTarget.movieUrl) {
+        payload.sharedMovieTitle = replyTarget.movieTitle.slice(0, BLUEPRINT_LIMITS.titleMax);
+        payload.sharedMovieUrl = replyTarget.movieUrl.slice(0, BLUEPRINT_LIMITS.urlMax);
+      }
+      await setDoc(doc(db, 'friendships', fid, 'messages', msgId), payload);
+      const sentKey = replyTarget.key;
+      setSentReplyKeys((prev) => ({ ...prev, [sentKey]: true }));
+      setReplyText('');
+      setReplyTarget(null);
+      window.setTimeout(() => {
+        setSentReplyKeys((prev) => {
+          const next = { ...prev };
+          delete next[sentKey];
+          return next;
+        });
+      }, 3200);
+    } catch (err) {
+      try {
+        handleFirestoreError(err, OperationType.CREATE, msgPath);
+      } catch {
+        setSectionError('Could not send your reply right now.');
+      }
+    } finally {
+      setSendingReply(false);
+    }
+  };
+
   const lookupExistingFriendship =
     lookupUser && profile
       ? allFriendships.find((f) => f.id === canonicalFriendshipId(profile.uid, lookupUser.uid)) ||
@@ -1206,8 +1300,8 @@ export function FriendsSection({
 
   if (!authReady) {
     return (
-      <div className="flex items-center justify-center rounded-3xl border border-white/10 bg-[#101218] py-20 text-sm text-[var(--sv-muted)]">
-        <Loader2 className="mr-2.5 h-4 w-4 animate-spin text-amber-400" />
+      <div className="flex items-center justify-center rounded-2xl border border-[var(--sv-border)] bg-[var(--sv-surface)] py-20 text-sm text-[var(--sv-muted)]">
+        <Loader2 className="mr-2.5 h-4 w-4 animate-spin text-[var(--sv-accent)]" />
         <span>Loading friends…</span>
       </div>
     );
@@ -1640,44 +1734,541 @@ export function FriendsSection({
     </div>
   );
 
-  const renderFeedView = () => (
-    <div className="space-y-5">
-      {/* Live Watching Now */}
-      {liveFriends.length > 0 && (
-        <section className="space-y-2.5">
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 font-display text-base font-extrabold text-white">
-              <Radio className="h-4 w-4 animate-pulse text-emerald-400" />
-              <span>Watching Right Now</span>
-            </h2>
-            <span className="font-mono text-[11px] text-emerald-400 tabular-nums">
-              {liveFriends.length} live
-            </span>
+  const renderFeedView = () => {
+    const inferKind = (title: string): 'movie' | 'series' =>
+      /\b(season|episode|s\d{1,2}e\d{1,2}|series)\b/i.test(title) ? 'series' : 'movie';
+
+    const sourceLabel = (src: SharedWatchActivity['source']) => {
+      if (src === 'horizon') return 'SFlix';
+      if (src === 'sodium') return 'Vault';
+      if (src === 'rust') return 'Sports';
+      return 'Web';
+    };
+
+    const matchesFriend = (uid: string) => feedFriendUid === 'all' || uid === feedFriendUid;
+
+    const filteredLive = liveFriends.filter(({ meta }) => matchesFriend(meta.uid));
+
+    type TimelineItem =
+      | { kind: 'watch'; timestampMs: number; watch: SharedWatchActivity }
+      | { kind: 'prediction'; timestampMs: number; pred: MatchPredictionEntry };
+
+    const timelineItems: TimelineItem[] = [];
+
+    if (feedFilter === 'all' || feedFilter === 'watches') {
+      for (const watch of activityFeed) {
+        if (!matchesFriend(watch.ownerId)) continue;
+        timelineItems.push({
+          kind: 'watch',
+          timestampMs: watch.watchedAtMs || 0,
+          watch,
+        });
+      }
+    }
+
+    if (feedFilter === 'all' || feedFilter === 'predictions') {
+      const predSource =
+        feedFilter === 'predictions'
+          ? recentCirclePredictions
+          : friendPredictions;
+      const seenPreds = new Set<string>();
+      for (const pred of predSource) {
+        if (!matchesFriend(pred.ownerId)) continue;
+        const dedupeKey = `${pred.ownerId}_${pred.matchId}`;
+        if (seenPreds.has(dedupeKey)) continue;
+        seenPreds.add(dedupeKey);
+        timelineItems.push({
+          kind: 'prediction',
+          timestampMs: pred.updatedAtMs || 0,
+          pred,
+        });
+      }
+    }
+
+    timelineItems.sort((a, b) => b.timestampMs - a.timestampMs);
+
+    const activeFilterFriend =
+      feedFriendUid !== 'all' ? friendByUid.get(feedFriendUid) || null : null;
+
+    const renderWatchItem = (item: SharedWatchActivity) => {
+      const showImg = Boolean(item.posterUrl && !brokenPosters[item.id]);
+      const isSaved = Boolean(item.pageUrl && watchLaterUrls?.has(item.pageUrl));
+      const replyKey = `watch_${item.id}`;
+      const isReplying = replyTarget?.key === replyKey;
+      const wasSent = Boolean(sentReplyKeys[replyKey]);
+      const liveMatch = isLivePresence(item.ownerId);
+      const isSameLiveTitle =
+        Boolean(liveMatch) &&
+        liveMatch!.title.trim().toLowerCase() === item.title.trim().toLowerCase();
+
+      return (
+        <article key={item.id} className="py-5 first:pt-2 last:pb-2">
+          {/* Friend Attribution */}
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() =>
+                  setFeedFriendUid((prev) => (prev === item.ownerId ? 'all' : item.ownerId))
+                }
+                className="shrink-0 rounded-full focus:outline-none"
+                title={`Filter by ${item.ownerDisplayName}`}
+              >
+                <UserAvatar
+                  name={item.ownerDisplayName}
+                  src={friendAvatars[item.ownerId]}
+                  size="sm"
+                />
+              </button>
+              <div className="min-w-0 text-xs leading-tight">
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFeedFriendUid((prev) => (prev === item.ownerId ? 'all' : item.ownerId))
+                    }
+                    className="font-semibold text-[var(--sv-text)] hover:underline"
+                  >
+                    {item.ownerDisplayName}
+                  </button>
+                  <span className="text-[var(--sv-muted)]">watched</span>
+                  {isSameLiveTitle && (
+                    <span className="font-mono text-[10px] font-semibold tracking-wider text-emerald-400 uppercase">
+                      · Live now
+                    </span>
+                  )}
+                </div>
+                <div className="mt-0.5 font-mono text-[11px] text-[var(--sv-muted)]">
+                  @{item.ownerUsername} · {sourceLabel(item.source)} ·{' '}
+                  {formatRelativeActivityTime(item.watchedAtMs)}
+                </div>
+              </div>
+            </div>
           </div>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {liveFriends.map(({ friendship, meta, live }) => (
+
+          {/* Media Row */}
+          <div className="mt-3 flex gap-3.5 sm:gap-4">
+            <button
+              type="button"
+              onClick={() =>
+                item.pageUrl &&
+                onWatchSharedMovie(item.pageUrl, item.title, item.source, item.posterUrl)
+              }
+              className="group relative aspect-[2/3] w-20 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-[var(--sv-surface-2)] sm:w-24"
+            >
+              {showImg ? (
+                <img
+                  src={item.posterUrl}
+                  alt={item.title}
+                  referrerPolicy="no-referrer"
+                  loading="lazy"
+                  onError={() =>
+                    setBrokenPosters((prev) => ({ ...prev, [item.id]: true }))
+                  }
+                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-[var(--sv-muted)]">
+                  <Film className="h-5 w-5" />
+                </div>
+              )}
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 transition group-hover:bg-black/45">
+                <Play className="h-6 w-6 fill-white text-white opacity-0 transition group-hover:opacity-100" />
+              </div>
+            </button>
+
+            <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
+              <div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    item.pageUrl &&
+                    onWatchSharedMovie(item.pageUrl, item.title, item.source, item.posterUrl)
+                  }
+                  className="text-left"
+                >
+                  <h3 className="line-clamp-2 font-display text-base font-bold leading-snug text-[var(--sv-text)] transition hover:text-white sm:text-lg">
+                    {item.title}
+                  </h3>
+                </button>
+                <p className="mt-1 text-xs text-[var(--sv-muted)]">
+                  {inferKind(item.title) === 'series' ? 'Series' : 'Movie'} · {item.siteName || sourceLabel(item.source)}
+                </p>
+              </div>
+
+              {/* Actions (>=44px mobile touch friendly) */}
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                {item.pageUrl && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onWatchSharedMovie(item.pageUrl, item.title, item.source, item.posterUrl)
+                    }
+                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--sv-accent)] px-4 text-xs font-bold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.98]"
+                  >
+                    <Play className="h-3.5 w-3.5 fill-current" />
+                    <span>Watch</span>
+                  </button>
+                )}
+
+                {onToggleWatchLater && item.pageUrl && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onToggleWatchLater({
+                        id: item.id,
+                        title: item.title,
+                        subtitle: `${item.ownerDisplayName} watched`,
+                        languages: [],
+                        kind: inferKind(item.title),
+                        posterUrl: item.posterUrl,
+                        pageUrl: item.pageUrl,
+                        source: item.source,
+                      })
+                    }
+                    aria-pressed={isSaved}
+                    className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3.5 text-xs font-semibold whitespace-nowrap transition active:scale-[0.98] ${
+                      isSaved
+                        ? 'border-[var(--sv-accent)] bg-[var(--sv-accent-soft)] text-[var(--sv-text)]'
+                        : 'border-[var(--sv-border)] bg-[var(--sv-surface)] text-[var(--sv-muted)] hover:border-white/35 hover:text-[var(--sv-text)]'
+                    }`}
+                  >
+                    {isSaved ? (
+                      <BookmarkCheck className="h-3.5 w-3.5" />
+                    ) : (
+                      <Bookmark className="h-3.5 w-3.5" />
+                    )}
+                    <span>{isSaved ? 'Saved' : 'Watch Later'}</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isReplying) {
+                      setReplyTarget(null);
+                      setReplyText('');
+                    } else {
+                      setReplyTarget({
+                        key: replyKey,
+                        friendUid: item.ownerId,
+                        friendName: item.ownerDisplayName,
+                        friendUsername: item.ownerUsername,
+                        movieTitle: item.title,
+                        movieUrl: item.pageUrl,
+                      });
+                      setReplyText('');
+                    }
+                  }}
+                  className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3.5 text-xs font-semibold whitespace-nowrap transition ${
+                    isReplying || wasSent
+                      ? 'border-white/35 bg-[var(--sv-surface-2)] text-[var(--sv-text)]'
+                      : 'border-[var(--sv-border)] bg-transparent text-[var(--sv-muted)] hover:border-white/35 hover:text-[var(--sv-text)]'
+                  }`}
+                >
+                  {wasSent ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      <span className="text-emerald-300">Sent</span>
+                    </>
+                  ) : (
+                    <>
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      <span>Reply</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Inline Quick Reply Drawer */}
+          {isReplying && replyTarget && (
+            <div className="sv-fade-up mt-3.5 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] text-[var(--sv-muted)]">
+                  Send to <strong className="text-[var(--sv-text)]">@{replyTarget.friendUsername}</strong> with movie link
+                </span>
+                <button
+                  type="button"
+                  onClick={() => jumpToFriendChat(item.ownerId)}
+                  className="text-[11px] font-semibold text-[var(--sv-text)] underline-offset-2 hover:underline"
+                >
+                  Open full chat
+                </button>
+              </div>
+              <div className="sv-scroll-x mt-2.5 flex gap-1.5 pb-1">
+                {['Worth watching?', 'Adding to my list', 'Watch Party later?', 'Fire pick'].map(
+                  (preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      disabled={sendingReply}
+                      onClick={() => void sendQuickFeedReply(null, preset)}
+                      className="h-8 shrink-0 rounded-md border border-white/12 bg-[var(--sv-surface-2)] px-2.5 text-[11px] font-medium whitespace-nowrap text-[var(--sv-text)] transition hover:border-white/35 disabled:opacity-50"
+                    >
+                      {preset}
+                    </button>
+                  ),
+                )}
+              </div>
+              <form
+                onSubmit={(e) => void sendQuickFeedReply(e)}
+                className="mt-2 flex items-center gap-2"
+              >
+                <input
+                  type="text"
+                  value={replyText}
+                  onChange={(e) => setReplyText(e.target.value)}
+                  placeholder={`Ask @${replyTarget.friendUsername} about ${item.title}…`}
+                  maxLength={BLUEPRINT_LIMITS.messageMax}
+                  autoFocus
+                  className="h-10 min-w-0 flex-1 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3 text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)] focus:border-white/50 focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={sendingReply || !replyText.trim()}
+                  className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--sv-accent)] px-3.5 text-xs font-bold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] disabled:opacity-40"
+                >
+                  {sendingReply ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Send className="h-3.5 w-3.5" />
+                  )}
+                  <span>Send</span>
+                </button>
+              </form>
+            </div>
+          )}
+        </article>
+      );
+    };
+
+    const renderPredictionItem = (pred: MatchPredictionEntry) => {
+      const isMine = Boolean(profile && pred.ownerId === profile.uid);
+      const friendMeta = friendByUid.get(pred.ownerId);
+      const displayName = isMine
+        ? profile?.displayName || 'You'
+        : friendMeta?.displayName || `@${pred.ownerUsername}`;
+      const myCall = !isMine ? myPredictions[pred.matchId] : undefined;
+      const resolved =
+        typeof pred.actualHomeScore === 'number' && typeof pred.actualAwayScore === 'number';
+      const isExactHit =
+        pred.isHit === true ||
+        (resolved &&
+          pred.homeScore === pred.actualHomeScore &&
+          pred.awayScore === pred.actualAwayScore);
+      const replyKey = `pred_${pred.ownerId}_${pred.matchId}`;
+      const isReplying = replyTarget?.key === replyKey;
+      const wasSent = Boolean(sentReplyKeys[replyKey]);
+
+      return (
+        <article key={`${pred.ownerId}_${pred.matchId}`} className="py-5 first:pt-2 last:pb-2">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <UserAvatar
+                name={displayName}
+                src={isMine ? profile?.avatarData : friendAvatars[pred.ownerId]}
+                size="sm"
+              />
+              <div className="min-w-0 text-xs leading-tight">
+                <div className="flex flex-wrap items-center gap-x-1.5">
+                  <span className="font-semibold text-[var(--sv-text)]">
+                    {isMine ? 'You' : displayName}
+                  </span>
+                  <span className="text-[var(--sv-muted)]">predicted a match</span>
+                </div>
+                <div className="mt-0.5 font-mono text-[11px] text-[var(--sv-muted)]">
+                  @{pred.ownerUsername}
+                  {pred.competition ? ` · ${pred.competition}` : ''}
+                  {pred.updatedAtMs ? ` · ${formatRelativeActivityTime(pred.updatedAtMs)}` : ''}
+                </div>
+              </div>
+            </div>
+
+            {resolved && (
+              <span
+                className={`shrink-0 font-mono text-[11px] font-bold ${
+                  isExactHit ? 'text-emerald-400' : 'text-[var(--sv-muted)]'
+                }`}
+              >
+                {isExactHit
+                  ? 'Exact Hit'
+                  : `FT ${pred.actualHomeScore}–${pred.actualAwayScore}`}
+              </span>
+            )}
+          </div>
+
+          {/* Scoreboard row */}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[var(--sv-surface)] px-4 py-3">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2.5 font-display text-sm font-bold text-[var(--sv-text)] sm:text-base">
+                <span className="truncate">{pred.homeTeam}</span>
+                <span className="shrink-0 font-mono text-base font-extrabold tracking-tight text-white tabular-nums">
+                  {pred.homeScore} – {pred.awayScore}
+                </span>
+                <span className="truncate">{pred.awayTeam}</span>
+              </div>
+              {pred.goalScorers && pred.goalScorers.length > 0 && (
+                <p className="mt-1 truncate text-[11px] text-[var(--sv-muted)]">
+                  {pred.goalScorers.map((ev) => formatGoalEventBadge(ev)).join(' · ')}
+                </p>
+              )}
+              {myCall && (
+                <p className="mt-1 font-mono text-[11px] text-[var(--sv-muted)]">
+                  Your call: <strong className="text-[var(--sv-text)]">{myCall.homeScore}–{myCall.awayScore}</strong>
+                </p>
+              )}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              {pred.squadPredictions && pred.squadPredictions.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setViewingPred(pred);
+                    setViewingPredTeam('home');
+                  }}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface-2)] px-3 text-xs font-semibold whitespace-nowrap text-[var(--sv-text)] transition hover:border-white/40"
+                >
+                  <Shield className="h-3.5 w-3.5" />
+                  <span>Lineup ({pred.squadPredictions.length})</span>
+                </button>
+              )}
+              {!isMine && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isReplying) {
+                      setReplyTarget(null);
+                      setReplyText('');
+                    } else {
+                      setReplyTarget({
+                        key: replyKey,
+                        friendUid: pred.ownerId,
+                        friendName: displayName,
+                        friendUsername: pred.ownerUsername,
+                        matchLabel: `${pred.homeTeam} ${pred.homeScore}–${pred.awayScore} ${pred.awayTeam}`,
+                      });
+                      setReplyText('');
+                    }
+                  }}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--sv-border)] px-3 text-xs font-semibold whitespace-nowrap text-[var(--sv-muted)] transition hover:border-white/35 hover:text-[var(--sv-text)]"
+                >
+                  {wasSent ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      <span className="text-emerald-300">Sent</span>
+                    </>
+                  ) : (
+                    <>
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      <span>React</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {isReplying && replyTarget && (
+            <div className="sv-fade-up mt-3 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-3">
+              <div className="sv-scroll-x flex gap-1.5 pb-1">
+                {[
+                  `${pred.homeTeam} ${pred.homeScore}–${pred.awayScore} ${pred.awayTeam} is a bold call`,
+                  'Exact score incoming',
+                  'No chance that hits',
+                ].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    disabled={sendingReply}
+                    onClick={() => void sendQuickFeedReply(null, preset)}
+                    className="h-8 shrink-0 rounded-md border border-white/12 bg-[var(--sv-surface-2)] px-2.5 text-[11px] font-medium whitespace-nowrap text-[var(--sv-text)] transition hover:border-white/35 disabled:opacity-50"
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+              <form
+                onSubmit={(e) => void sendQuickFeedReply(e)}
+                className="mt-2 flex items-center gap-2"
+              >
+                <input
+                  type="text"
+                  value={replyText}
+                  onChange={(e) => setReplyText(e.target.value)}
+                  placeholder={`Reply to @${replyTarget.friendUsername}…`}
+                  maxLength={BLUEPRINT_LIMITS.messageMax}
+                  autoFocus
+                  className="h-10 min-w-0 flex-1 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-bg)] px-3 text-xs text-[var(--sv-text)] placeholder:text-[var(--sv-muted)] focus:border-white/50 focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={sendingReply || !replyText.trim()}
+                  className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--sv-accent)] px-3.5 text-xs font-bold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] disabled:opacity-40"
+                >
+                  {sendingReply ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Send className="h-3.5 w-3.5" />
+                  )}
+                  <span>Send</span>
+                </button>
+              </form>
+            </div>
+          )}
+        </article>
+      );
+    };
+
+    const renderLiveRail = () => (
+      <section className="space-y-3">
+        <div className="flex items-baseline justify-between border-b border-white/10 pb-2">
+          <h3 className="font-display text-sm font-bold tracking-tight text-[var(--sv-text)]">
+            Watching Now
+          </h3>
+          <span className="font-mono text-[11px] text-emerald-400 tabular-nums">
+            {filteredLive.length} active
+          </span>
+        </div>
+
+        {filteredLive.length === 0 ? (
+          <p className="py-2 text-xs text-[var(--sv-muted)]">
+            {activeFilterFriend
+              ? `${activeFilterFriend.displayName} isn’t streaming right now.`
+              : 'No friends streaming at this moment.'}
+          </p>
+        ) : (
+          <div className="divide-y divide-white/8">
+            {filteredLive.map(({ friendship, meta, live }) => (
               <div
                 key={friendship.id}
-                className="flex items-center gap-3 rounded-2xl border border-emerald-400/30 bg-emerald-500/8 p-3"
+                className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1"
               >
-                <div className="relative shrink-0">
-                  <UserAvatar
-                    name={meta.displayName}
-                    src={friendAvatars[meta.uid]}
-                    size="md"
-                  />
-                  <span className="absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-[#08090C] bg-emerald-400" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-xs font-bold text-white">{meta.displayName}</div>
-                  <div className="truncate text-xs text-emerald-300">{live.title}</div>
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="relative shrink-0">
+                    <UserAvatar
+                      name={meta.displayName}
+                      src={friendAvatars[meta.uid]}
+                      size="sm"
+                    />
+                    <span className="absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--sv-bg)] bg-emerald-400" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="truncate text-xs font-bold text-[var(--sv-text)]">
+                      {meta.displayName}
+                    </div>
+                    <div className="truncate text-xs text-emerald-300">{live.title}</div>
+                  </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => jumpToFriendChat(meta.uid)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white/80 hover:border-amber-400 hover:text-amber-300"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] text-[var(--sv-muted)] transition hover:border-white/35 hover:text-[var(--sv-text)]"
                     title={`Message ${meta.displayName}`}
+                    aria-label={`Message ${meta.displayName}`}
                   >
                     <MessageCircle className="h-3.5 w-3.5" />
                   </button>
@@ -1687,7 +2278,7 @@ export function FriendsSection({
                       onClick={() =>
                         onWatchSharedMovie(live.pageUrl, live.title, live.source, live.posterUrl)
                       }
-                      className="inline-flex h-8 items-center gap-1 rounded-full bg-emerald-400 px-3 text-[11px] font-bold text-black hover:bg-emerald-300"
+                      className="inline-flex h-9 items-center gap-1 rounded-lg bg-[var(--sv-accent)] px-3 text-xs font-bold whitespace-nowrap text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)]"
                     >
                       <Play className="h-3 w-3 fill-current" />
                       <span>Join</span>
@@ -1697,228 +2288,402 @@ export function FriendsSection({
               </div>
             ))}
           </div>
-        </section>
-      )}
+        )}
+      </section>
+    );
 
-      {/* Watched Activity Feed */}
+    const renderStandingsRail = () => (
       <section className="space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 font-display text-lg font-extrabold text-white">
-            <Flame className="h-4.5 w-4.5 text-amber-400" />
-            <span>Friends Feed</span>
-          </h2>
-          <button
-            type="button"
-            disabled={activityLoading}
-            onClick={() => void refreshFriendActivity()}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/12 bg-[#0E1015] px-3 text-[11px] font-semibold text-white/80 transition hover:border-amber-400 hover:text-white disabled:opacity-50"
-          >
-            <RefreshCw className={`h-3 w-3 ${activityLoading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
-          </button>
+        <div className="flex items-baseline justify-between border-b border-white/10 pb-2">
+          <h3 className="flex items-center gap-1.5 font-display text-sm font-bold tracking-tight text-[var(--sv-text)]">
+            <Trophy className="h-3.5 w-3.5 text-[var(--sv-muted)]" />
+            <span>Prediction Table</span>
+          </h3>
+          {onOpenSports && (
+            <button
+              type="button"
+              onClick={onOpenSports}
+              className="text-[11px] font-semibold text-[var(--sv-muted)] hover:text-[var(--sv-text)] hover:underline"
+            >
+              Sports Hub
+            </button>
+          )}
         </div>
 
-        {activityLoading && activityFeed.length === 0 ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {[0, 1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className="h-28 animate-pulse rounded-2xl border border-white/8 bg-[#0E1015]"
-              />
-            ))}
-          </div>
-        ) : activityFeed.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-white/12 bg-[#0E1015] px-6 py-12 text-center">
-            <Film className="mx-auto h-8 w-8 text-amber-400/55" />
-            <p className="mt-3 text-sm font-bold text-white">Your friends feed is quiet</p>
-            <p className="mx-auto mt-1 max-w-xs text-xs text-white/55">
-              When your friends watch movies or shows with activity sharing on, they&rsquo;ll appear right here.
-            </p>
-            {acceptedFriends.length === 0 && (
-              <button
-                type="button"
-                onClick={() => setActiveTab('add')}
-                className="mt-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-amber-500 px-5 text-xs font-bold text-black hover:bg-amber-400"
-              >
-                <UserPlus className="h-4 w-4" />
-                <span>Add Friends</span>
-              </button>
-            )}
+        {predictionsLeaderboard.length === 0 ? (
+          <div className="py-2 text-xs text-[var(--sv-muted)]">
+            No match calls yet. Predict scores in Sports to compete with friends.
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {activityFeed.map((item) => {
-              const showImg = item.posterUrl && !brokenPosters[item.id];
+          <div className="divide-y divide-white/8">
+            {predictionsLeaderboard.slice(0, 6).map((row, idx) => {
+              const isSelf = Boolean(profile && row.uid === profile.uid);
+              const isSelectedFriend = feedFriendUid === row.uid;
               return (
-                <article
-                  key={item.id}
-                  className="group flex gap-3 overflow-hidden rounded-2xl border border-white/10 bg-[#0E1015] p-3 transition hover:border-amber-400/40"
-                >
-                  <button
-                    type="button"
-                    onClick={() =>
-                      item.pageUrl &&
-                      onWatchSharedMovie(item.pageUrl, item.title, item.source, item.posterUrl)
+                <button
+                  key={row.uid}
+                  type="button"
+                  onClick={() => {
+                    if (isSelf) {
+                      setFeedFilter('predictions');
+                      setFeedFriendUid('all');
+                    } else {
+                      setFeedFriendUid((prev) => (prev === row.uid ? 'all' : row.uid));
                     }
-                    className="relative aspect-[2/3] w-20 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-black"
-                  >
-                    {showImg ? (
-                      <img
-                        src={item.posterUrl}
-                        alt={item.title}
-                        referrerPolicy="no-referrer"
-                        loading="lazy"
-                        onError={() =>
-                          setBrokenPosters((prev) => ({ ...prev, [item.id]: true }))
-                        }
-                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center text-white/30">
-                        <Film className="h-5 w-5" />
-                      </div>
-                    )}
-                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 transition group-hover:bg-black/40">
-                      <Play className="h-6 w-6 fill-white text-white opacity-0 transition group-hover:opacity-100" />
-                    </div>
-                  </button>
-
-                  <div className="flex min-w-0 flex-1 flex-col justify-between">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <UserAvatar
-                          name={item.ownerDisplayName}
-                          src={friendAvatars[item.ownerId]}
-                          size="sm"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate text-xs font-bold text-white">
-                            {item.ownerDisplayName}
-                          </div>
-                          <div className="text-[10px] text-white/45">
-                            {formatRelativeActivityTime(item.watchedAtMs)}
-                          </div>
-                        </div>
-                      </div>
-                      <h3 className="mt-2 line-clamp-2 font-display text-sm font-bold leading-snug text-white">
-                        {item.title}
-                      </h3>
-                    </div>
-
-                    <div className="mt-3 flex items-center gap-2">
-                      {item.pageUrl && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onWatchSharedMovie(
-                              item.pageUrl,
-                              item.title,
-                              item.source,
-                              item.posterUrl,
-                            )
-                          }
-                          className="inline-flex h-8 items-center gap-1 rounded-full bg-amber-500 px-3.5 text-[11px] font-bold text-black transition hover:bg-amber-400"
-                        >
-                          <Play className="h-3 w-3 fill-current" />
-                          <span>Watch</span>
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => jumpToFriendChat(item.ownerId)}
-                        className="inline-flex h-8 items-center gap-1 rounded-full border border-white/15 bg-white/5 px-3 text-[11px] font-semibold text-white/85 transition hover:border-amber-400 hover:text-white"
-                      >
-                        <MessageCircle className="h-3 w-3" />
-                        <span>Chat</span>
-                      </button>
-                    </div>
+                  }}
+                  className={`flex w-full items-center justify-between gap-2 py-2.5 text-left text-xs transition ${
+                    isSelectedFriend ? 'text-white' : 'hover:opacity-90'
+                  }`}
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="w-4 font-mono text-[11px] font-bold text-[var(--sv-muted)] tabular-nums">
+                      {idx + 1}
+                    </span>
+                    <span className="truncate font-semibold text-[var(--sv-text)]">
+                      @{row.username}
+                      {isSelf ? ' (you)' : ''}
+                    </span>
+                    <span className="font-mono text-[10px] text-[var(--sv-muted)] tabular-nums">
+                      {row.count}
+                    </span>
                   </div>
-                </article>
+                  <div className="shrink-0 font-mono text-[11px] tabular-nums">
+                    <span className="text-emerald-400">{row.hits} exact</span>
+                    <span className="mx-1.5 text-[var(--sv-muted)]">·</span>
+                    <span className="font-bold text-[var(--sv-text)]">{row.points} pts</span>
+                  </div>
+                </button>
               );
             })}
           </div>
         )}
       </section>
+    );
 
-      {/* Circle Match Predictions Leaderboard */}
-      {(predictionsLeaderboard.length > 0 || recentCirclePredictions.length > 0) && (
-        <section className="space-y-3 rounded-3xl border border-white/10 bg-[#0E1015] p-4 sm:p-5">
-          <div className="flex items-center gap-2">
-            <Trophy className="h-4 w-4 text-amber-400" />
-            <h3 className="font-display text-base font-bold text-white">
-              Match Prediction Table
-            </h3>
+    return (
+      <div className="space-y-5">
+        {/* Feed Filter Bar & Sync Control */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3.5">
+          <div className="sv-scroll-x flex items-center gap-1.5">
+            {(
+              [
+                { id: 'all', label: 'All' },
+                { id: 'live', label: `Live${liveFriends.length > 0 ? ` (${liveFriends.length})` : ''}` },
+                { id: 'watches', label: 'Watched' },
+                { id: 'predictions', label: 'Match Calls' },
+              ] as const
+            ).map((opt) => {
+              const active = feedFilter === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setFeedFilter(opt.id)}
+                  className={`inline-flex h-9 shrink-0 items-center rounded-lg px-3.5 text-xs font-semibold whitespace-nowrap transition ${
+                    active
+                      ? 'bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]'
+                      : 'bg-[var(--sv-surface)] text-[var(--sv-muted)] hover:bg-[var(--sv-surface-2)] hover:text-[var(--sv-text)]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
           </div>
 
-          {predictionsLeaderboard.length > 0 && (
-            <div className="divide-y divide-white/8">
-              {predictionsLeaderboard.slice(0, 6).map((row, idx) => (
-                <div
-                  key={row.uid}
-                  className="flex items-center justify-between gap-3 py-2.5 text-xs"
-                >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="w-5 font-mono text-[11px] font-bold text-amber-400">
-                      #{idx + 1}
-                    </span>
-                    <span className="truncate font-bold text-white">@{row.username}</span>
-                    <span className="text-[11px] text-white/45">{row.count} calls</span>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2 font-mono tabular-nums">
-                    <span className="text-emerald-300">{row.hits} exact</span>
-                    <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-300">
-                      {row.points} pts
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+          <div className="flex items-center gap-3">
+            {lastFeedSyncMs > 0 && (
+              <span className="hidden font-mono text-[11px] text-[var(--sv-muted)] sm:inline">
+                Synced {formatRelativeActivityTime(lastFeedSyncMs).toLowerCase()}
+              </span>
+            )}
+            <button
+              type="button"
+              disabled={activityLoading}
+              onClick={() => void refreshFriendActivity()}
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] px-3 text-xs font-semibold whitespace-nowrap text-[var(--sv-text)] transition hover:border-white/35 disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${activityLoading ? 'animate-spin' : ''}`} />
+              <span>Sync</span>
+            </button>
+          </div>
+        </div>
 
-          {recentCirclePredictions.length > 0 && (
-            <div className="grid grid-cols-1 gap-2 border-t border-white/10 pt-3 sm:grid-cols-2">
-              {recentCirclePredictions.slice(0, 4).map((pred) => (
-                <div
-                  key={`${pred.ownerId}_${pred.matchId}`}
-                  className="rounded-2xl border border-white/8 bg-black/40 p-3 text-xs"
+        {/* Friend Filter Strip */}
+        {acceptedFriends.length > 0 && (
+          <div className="sv-scroll-x flex items-center gap-2 pb-1">
+            <button
+              type="button"
+              onClick={() => setFeedFriendUid('all')}
+              className={`inline-flex h-9 shrink-0 items-center rounded-lg border px-3 text-xs font-semibold whitespace-nowrap transition ${
+                feedFriendUid === 'all'
+                  ? 'border-white/40 bg-[var(--sv-surface-2)] text-[var(--sv-text)]'
+                  : 'border-white/10 bg-transparent text-[var(--sv-muted)] hover:text-[var(--sv-text)]'
+              }`}
+            >
+              All Friends
+            </button>
+            {acceptedFriends.map((f) => {
+              const meta = getFriendMeta(f);
+              const live = isLivePresence(meta.uid);
+              const active = feedFriendUid === meta.uid;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() =>
+                    setFeedFriendUid((prev) => (prev === meta.uid ? 'all' : meta.uid))
+                  }
+                  className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border pr-3 pl-1.5 text-xs font-semibold whitespace-nowrap transition ${
+                    active
+                      ? 'border-white/45 bg-[var(--sv-surface-2)] text-[var(--sv-text)]'
+                      : 'border-white/10 bg-transparent text-[var(--sv-muted)] hover:border-white/25 hover:text-[var(--sv-text)]'
+                  }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] font-semibold text-amber-300">
-                      @{pred.ownerUsername}
-                    </span>
-                    <span className="font-mono font-extrabold text-white tabular-nums">
-                      {pred.homeScore} – {pred.awayScore}
-                    </span>
-                  </div>
-                  <div className="mt-1 truncate font-semibold text-white/90">
-                    {pred.homeTeam} vs {pred.awayTeam}
-                  </div>
-                  {pred.goalScorers && pred.goalScorers.length > 0 && (
-                    <div className="mt-1 truncate text-[10px] text-white/50">
-                      {pred.goalScorers.map((ev) => formatGoalEventBadge(ev)).join(' · ')}
-                    </div>
-                  )}
-                  {pred.squadPredictions && pred.squadPredictions.length > 0 && (
+                  <span className="relative shrink-0">
+                    <UserAvatar
+                      name={meta.displayName}
+                      src={friendAvatars[meta.uid]}
+                      size="sm"
+                      className="!h-6 !w-6 text-[10px]"
+                    />
+                    {live && (
+                      <span className="absolute -right-0.5 -bottom-0.5 h-2 w-2 rounded-full border border-[var(--sv-bg)] bg-emerald-400" />
+                    )}
+                  </span>
+                  <span>{meta.displayName.split(' ')[0]}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Active filter notice */}
+        {activeFilterFriend && (
+          <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2 text-xs text-[var(--sv-muted)]">
+            <span>
+              Showing activity from{' '}
+              <strong className="text-[var(--sv-text)]">{activeFilterFriend.displayName}</strong>
+            </span>
+            <button
+              type="button"
+              onClick={() => setFeedFriendUid('all')}
+              className="font-semibold text-[var(--sv-text)] hover:underline"
+            >
+              Show everyone
+            </button>
+          </div>
+        )}
+
+        {/* Desktop 2-column Editorial Layout / Mobile Stacked */}
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          {/* Main Timeline */}
+          <div className="min-w-0 lg:col-span-8">
+            {/* Mobile Watching Now spotlight when All or Live filter active */}
+            {feedFilter === 'live' ? (
+              <section className="space-y-2">
+                {filteredLive.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-white/12 py-12 text-center">
+                    <p className="text-sm font-semibold text-[var(--sv-text)]">
+                      No one is streaming right now
+                    </p>
+                    <p className="mx-auto mt-1 max-w-xs text-xs text-[var(--sv-muted)]">
+                      Live streams appear here automatically whenever a friend starts playing a movie or match.
+                    </p>
                     <button
                       type="button"
-                      onClick={() => {
-                        setViewingPred(pred);
-                        setViewingPredTeam('home');
-                      }}
-                      className="mt-2 inline-flex h-7 items-center gap-1 rounded-full border border-amber-400/45 bg-amber-500/12 px-2.5 text-[10px] font-bold text-amber-200 transition hover:bg-amber-500 hover:text-black"
+                      onClick={() => setFeedFilter('all')}
+                      className="mt-4 inline-flex h-9 items-center rounded-lg border border-[var(--sv-border)] px-4 text-xs font-semibold text-[var(--sv-text)] hover:border-white/35"
                     >
-                      <Shield className="h-3 w-3" />
-                      <span>View Squad ({pred.squadPredictions.length})</span>
+                      View all recent activity
                     </button>
-                  )}
-                </div>
-              ))}
+                  </div>
+                ) : (
+                  <div className="divide-y divide-white/10">
+                    {filteredLive.map(({ friendship, meta, live }) => {
+                      const isSaved = Boolean(live.pageUrl && watchLaterUrls?.has(live.pageUrl));
+                      return (
+                        <div
+                          key={friendship.id}
+                          className="flex flex-wrap items-center justify-between gap-3 py-4 first:pt-1"
+                        >
+                          <div className="flex min-w-0 items-center gap-3">
+                            <div className="relative shrink-0">
+                              <UserAvatar
+                                name={meta.displayName}
+                                src={friendAvatars[meta.uid]}
+                                size="md"
+                              />
+                              <span className="absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-[var(--sv-bg)] bg-emerald-400" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5 text-xs">
+                                <span className="font-bold text-[var(--sv-text)]">
+                                  {meta.displayName}
+                                </span>
+                                <span className="font-mono text-[11px] text-emerald-400">
+                                  · Live
+                                </span>
+                              </div>
+                              <div className="mt-0.5 truncate font-display text-base font-bold text-white">
+                                {live.title}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex shrink-0 items-center gap-2">
+                            {live.pageUrl && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onWatchSharedMovie(
+                                    live.pageUrl,
+                                    live.title,
+                                    live.source,
+                                    live.posterUrl,
+                                  )
+                                }
+                                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[var(--sv-accent)] px-4 text-xs font-bold text-[var(--sv-accent-fg)] hover:bg-[var(--sv-accent-hover)]"
+                              >
+                                <Play className="h-3.5 w-3.5 fill-current" />
+                                <span>Join Stream</span>
+                              </button>
+                            )}
+                            {onToggleWatchLater && live.pageUrl && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onToggleWatchLater({
+                                    id: `live_${meta.uid}`,
+                                    title: live.title,
+                                    subtitle: `${meta.displayName} watching live`,
+                                    languages: [],
+                                    kind: inferKind(live.title),
+                                    posterUrl: live.posterUrl,
+                                    pageUrl: live.pageUrl,
+                                    source: live.source,
+                                  })
+                                }
+                                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[var(--sv-border)] px-3 text-xs font-semibold text-[var(--sv-text)] hover:border-white/35"
+                              >
+                                {isSaved ? (
+                                  <BookmarkCheck className="h-3.5 w-3.5" />
+                                ) : (
+                                  <Bookmark className="h-3.5 w-3.5" />
+                                )}
+                                <span>{isSaved ? 'Saved' : 'Save'}</span>
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => jumpToFriendChat(meta.uid)}
+                              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--sv-border)] text-[var(--sv-muted)] hover:border-white/35 hover:text-[var(--sv-text)]"
+                              title={`Message ${meta.displayName}`}
+                            >
+                              <MessageCircle className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            ) : (
+              <>
+                {/* Mobile-only compact live strip when friends are live */}
+                {filteredLive.length > 0 && (
+                  <div className="mb-5 lg:hidden">{renderLiveRail()}</div>
+                )}
+
+                {activityLoading && timelineItems.length === 0 ? (
+                  <div className="divide-y divide-white/8">
+                    {[0, 1, 2].map((i) => (
+                      <div key={i} className="flex gap-4 py-5">
+                        <div className="aspect-[2/3] w-20 shrink-0 rounded-lg bg-[var(--sv-surface)]" />
+                        <div className="flex-1 space-y-2.5 py-1">
+                          <div className="h-3 w-36 rounded bg-[var(--sv-surface)]" />
+                          <div className="h-5 w-3/4 rounded bg-[var(--sv-surface-2)]" />
+                          <div className="h-9 w-40 rounded-lg bg-[var(--sv-surface)]" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : timelineItems.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-white/12 px-6 py-12 text-center">
+                    <Film className="mx-auto h-7 w-7 text-[var(--sv-muted)]" />
+                    <p className="mt-3 font-display text-base font-bold text-[var(--sv-text)]">
+                      {acceptedFriends.length === 0
+                        ? 'Your circle is empty'
+                        : activeFilterFriend
+                          ? `No recent posts from ${activeFilterFriend.displayName}`
+                          : 'Nothing in this feed yet'}
+                    </p>
+                    <p className="mx-auto mt-1 max-w-xs text-xs text-[var(--sv-muted)]">
+                      {acceptedFriends.length === 0
+                        ? 'Add friends by @username or share your link to see what they watch and predict.'
+                        : 'Watches and match score predictions from your friends appear here as they happen.'}
+                    </p>
+                    <div className="mt-4 flex flex-wrap justify-center gap-2">
+                      {acceptedFriends.length === 0 ? (
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab('add')}
+                          className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[var(--sv-accent)] px-4 text-xs font-bold text-[var(--sv-accent-fg)] hover:bg-[var(--sv-accent-hover)]"
+                        >
+                          <UserPlus className="h-4 w-4" />
+                          <span>Add Friends</span>
+                        </button>
+                      ) : activeFilterFriend || feedFilter !== 'all' ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFeedFilter('all');
+                            setFeedFriendUid('all');
+                          }}
+                          className="inline-flex h-10 items-center rounded-lg border border-[var(--sv-border)] px-4 text-xs font-semibold text-[var(--sv-text)] hover:border-white/35"
+                        >
+                          Reset filters
+                        </button>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-white/10">
+                    {timelineItems.map((entry) =>
+                      entry.kind === 'watch'
+                        ? renderWatchItem(entry.watch)
+                        : renderPredictionItem(entry.pred),
+                    )}
+                  </div>
+                )}
+
+                {/* Mobile-only standings section below timeline */}
+                {(predictionsLeaderboard.length > 0 || recentCirclePredictions.length > 0) && (
+                  <div className="mt-8 border-t border-white/10 pt-6 lg:hidden">
+                    {renderStandingsRail()}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+
+          {/* Desktop Right Context Rail */}
+          <aside className="hidden space-y-8 lg:col-span-4 lg:block">
+            <div className="space-y-8 lg:sticky lg:top-20">
+              {renderLiveRail()}
+              {renderStandingsRail()}
+              {!profile.shareWatchHistory && (
+                <p className="border-t border-white/10 pt-4 text-[11px] leading-relaxed text-[var(--sv-muted)]">
+                  Your own watch sharing is currently turned off in Profile. Friends won&rsquo;t see what you play until you enable it.
+                </p>
+              )}
             </div>
-          )}
-        </section>
-      )}
-    </div>
-  );
+          </aside>
+        </div>
+      </div>
+    );
+  };
 
   const renderAddFriendView = () => (
     <div className="space-y-5">
@@ -2295,14 +3060,14 @@ export function FriendsSection({
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Compact Social Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-[var(--sv-text)] sm:text-3xl">
             Friends
           </h1>
-          <p className="mt-0.5 text-xs text-white/55">
+          <p className="mt-0.5 text-xs text-[var(--sv-muted)]">
             {acceptedFriends.length} {acceptedFriends.length === 1 ? 'friend' : 'friends'}
             {liveFriends.length > 0 && (
               <span className="text-emerald-400"> · {liveFriends.length} watching live</span>
@@ -2319,7 +3084,7 @@ export function FriendsSection({
                 if (first) setPrankModalTarget(getFriendMeta(first));
                 else setPrankModalTarget({ uid: '', username: '', displayName: '' });
               }}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-rose-500/40 bg-rose-500/12 px-3 text-xs font-semibold text-rose-300 transition hover:bg-rose-500 hover:text-white"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-500/12 px-3 text-xs font-semibold text-rose-300 transition hover:bg-rose-500 hover:text-white"
             >
               <Crosshair className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Prank</span>
@@ -2331,12 +3096,12 @@ export function FriendsSection({
               setActiveTab('add');
               setTimeout(() => addInputRef.current?.focus(), 60);
             }}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-amber-500 px-4 text-xs font-bold text-black transition hover:bg-amber-400 active:scale-[0.97]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--sv-accent)] px-3.5 text-xs font-bold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]"
           >
             <UserPlus className="h-3.5 w-3.5" />
             <span>Add Friend</span>
             {incomingRequests.length > 0 && (
-              <span className="ml-0.5 rounded-full bg-black px-1.5 py-0.5 font-mono text-[10px] leading-none text-amber-400">
+              <span className="ml-0.5 rounded px-1.5 py-0.5 font-mono text-[10px] leading-none bg-black/20 text-[var(--sv-accent-fg)]">
                 {incomingRequests.length}
               </span>
             )}
@@ -2346,24 +3111,24 @@ export function FriendsSection({
 
       {/* Active Watch Party Invites Banner */}
       {invitedRooms.length > 0 && onJoinWatchParty && (
-        <div className="space-y-2">
+        <div className="divide-y divide-white/10 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)]">
           {invitedRooms.slice(0, 2).map((room) => (
             <div
               key={room.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/40 bg-amber-500/12 px-4 py-3"
+              className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
             >
               <div className="min-w-0">
-                <div className="text-[10px] font-bold tracking-wider text-amber-300 uppercase">
+                <div className="text-[11px] font-semibold text-[var(--sv-muted)]">
                   Watch Party Invite
                 </div>
-                <div className="truncate text-sm font-bold text-white">
+                <div className="truncate text-sm font-bold text-[var(--sv-text)]">
                   {room.hostDisplayName} invited you to {room.title}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => onJoinWatchParty(room.id)}
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-amber-500 px-4 text-xs font-bold text-black hover:bg-amber-400"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--sv-accent)] px-3.5 text-xs font-bold text-[var(--sv-accent-fg)] hover:bg-[var(--sv-accent-hover)]"
               >
                 <Play className="h-3.5 w-3.5 fill-current" />
                 <span>Join Room</span>
@@ -2374,7 +3139,7 @@ export function FriendsSection({
       )}
 
       {sectionError && (
-        <div className="flex items-center justify-between gap-2 rounded-2xl border border-rose-400/40 bg-rose-500/12 px-4 py-2.5 text-xs text-rose-200">
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-rose-400/40 bg-rose-500/12 px-4 py-2.5 text-xs text-rose-200">
           <span>{sectionError}</span>
           <button type="button" onClick={() => setSectionError(null)} className="text-white/60 hover:text-white">
             <X className="h-3.5 w-3.5" />
@@ -2383,14 +3148,14 @@ export function FriendsSection({
       )}
 
       {/* Clean 3-Tab Switcher: Chat · Feed · Add */}
-      <div className="grid grid-cols-3 gap-1 rounded-full border border-white/10 bg-[#0E1015] p-1">
+      <div className="grid grid-cols-3 gap-1 rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] p-1">
         <button
           type="button"
           onClick={() => setActiveTab('chat')}
-          className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-full text-xs font-bold transition ${
+          className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition ${
             activeTab === 'chat'
-              ? 'bg-amber-500 text-black shadow-sm'
-              : 'text-white/65 hover:text-white'
+              ? 'bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm'
+              : 'text-[var(--sv-muted)] hover:text-[var(--sv-text)]'
           }`}
         >
           <MessageCircle className="h-3.5 w-3.5" />
@@ -2400,18 +3165,18 @@ export function FriendsSection({
         <button
           type="button"
           onClick={() => setActiveTab('feed')}
-          className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-full text-xs font-bold transition ${
+          className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition ${
             activeTab === 'feed'
-              ? 'bg-amber-500 text-black shadow-sm'
-              : 'text-white/65 hover:text-white'
+              ? 'bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm'
+              : 'text-[var(--sv-muted)] hover:text-[var(--sv-text)]'
           }`}
         >
-          <Flame className="h-3.5 w-3.5" />
+          <Film className="h-3.5 w-3.5" />
           <span>Feed</span>
           {activityFeed.length > 0 && (
             <span
-              className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] leading-none ${
-                activeTab === 'feed' ? 'bg-black/20 text-black' : 'bg-white/10 text-white/75'
+              className={`font-mono text-[10px] tabular-nums ${
+                activeTab === 'feed' ? 'opacity-75' : 'text-[var(--sv-muted)]'
               }`}
             >
               {activityFeed.length}
@@ -2422,18 +3187,20 @@ export function FriendsSection({
         <button
           type="button"
           onClick={() => setActiveTab('add')}
-          className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-full text-xs font-bold transition ${
+          className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition ${
             activeTab === 'add'
-              ? 'bg-amber-500 text-black shadow-sm'
-              : 'text-white/65 hover:text-white'
+              ? 'bg-[var(--sv-accent)] text-[var(--sv-accent-fg)] shadow-sm'
+              : 'text-[var(--sv-muted)] hover:text-[var(--sv-text)]'
           }`}
         >
           <UserPlus className="h-3.5 w-3.5" />
           <span>Add</span>
           {incomingRequests.length > 0 && (
             <span
-              className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] leading-none ${
-                activeTab === 'add' ? 'bg-black text-amber-400' : 'bg-amber-500 text-black'
+              className={`rounded px-1.5 py-0.5 font-mono text-[10px] leading-none ${
+                activeTab === 'add'
+                  ? 'bg-black/20 text-[var(--sv-accent-fg)]'
+                  : 'bg-[var(--sv-accent)] text-[var(--sv-accent-fg)]'
               }`}
             >
               {incomingRequests.length}
@@ -2825,23 +3592,24 @@ export function FriendsSection({
                             </span>
                           )}
                           {p.yellow && !p.secondYellow && (
-                            <YellowCardIcon className="h-3.5 w-2.5" />
+                            <YellowCardIcon className="h-3.5 w-3.5" />
                           )}
                           {p.secondYellow && (
-                            <SecondYellowIcon className="h-3.5 w-4" />
+                            <SecondYellowIcon className="h-3.5 w-5" />
                           )}
                           {p.red && !p.secondYellow && (
-                            <RedCardIcon className="h-3.5 w-2.5" />
+                            <RedCardIcon className="h-3.5 w-3.5" />
                           )}
                           {p.subbedOff && (
                             <SubOffBadgeIcon className="h-3.5 w-3.5" />
                           )}
                           <span
-                            className={`min-w-[38px] rounded-xl px-2 py-0.5 text-center font-mono text-xs font-extrabold tabular-nums ${getRatingTone(
+                            className={`inline-flex min-w-[42px] items-center justify-center gap-0.5 rounded-full px-2 py-0.5 text-center font-mono text-xs font-extrabold tabular-nums ${getRatingTone(
                               p.rating,
                             )}`}
                           >
                             {formatFotMobRating(p.rating)}
+                            {(p.motm || p.rating >= 9.0) && <MotmStarIcon className="h-2.5 w-2.5" />}
                           </span>
                         </div>
                       </div>
