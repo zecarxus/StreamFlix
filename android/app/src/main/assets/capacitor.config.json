@@ -13,10 +13,10 @@
 		}
 	},
 	"server": {
-		"url": "https://streamvault-psi-two.vercel.app",
+		"url": "https://stream-flix-alpha-roan.vercel.app",
 		"cleartext": false,
 		"allowNavigation": [
-			"streamvault-psi-two.vercel.app"
+			"stream-flix-alpha-roan.vercel.app"
 		]
 	}
 }
