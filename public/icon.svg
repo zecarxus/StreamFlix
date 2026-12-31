@@ -1,28 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
   <defs>
     <radialGradient id="svIconGlow" cx="0.5" cy="0.45" r="0.55">
-      <stop offset="0%" stop-color="#27272A" />
-      <stop offset="62%" stop-color="#111114" />
-      <stop offset="100%" stop-color="#070709" />
+      <stop offset="0%" stop-color="#28070A" />
+      <stop offset="60%" stop-color="#0E0607" />
+      <stop offset="100%" stop-color="#050507" />
     </radialGradient>
     <linearGradient id="svIconRim" x1="48" y1="24" x2="464" y2="488" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28" />
-      <stop offset="50%" stop-color="#A1A1AA" stop-opacity="0.1" />
-      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.2" />
+      <stop offset="0%" stop-color="#E50914" stop-opacity="0.32" />
+      <stop offset="50%" stop-color="#9B060E" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#E50914" stop-opacity="0.24" />
     </linearGradient>
     <linearGradient id="svRibbonBase" x1="150" y1="108" x2="368" y2="404" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF" />
-      <stop offset="46%" stop-color="#E4E4E7" />
-      <stop offset="100%" stop-color="#71717A" />
+      <stop offset="0%" stop-color="#F01924" />
+      <stop offset="50%" stop-color="#D10812" />
+      <stop offset="100%" stop-color="#78040A" />
     </linearGradient>
     <linearGradient id="svRibbonTopFold" x1="168" y1="126" x2="292" y2="256" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
-      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+      <stop offset="0%" stop-color="#FF9CA2" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#E50914" stop-opacity="0" />
     </linearGradient>
     <linearGradient id="svRibbonBottomFold" x1="220" y1="264" x2="344" y2="388" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#18181B" stop-opacity="0" />
-      <stop offset="55%" stop-color="#18181B" stop-opacity="0.32" />
-      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.35" />
+      <stop offset="0%" stop-color="#2E0104" stop-opacity="0" />
+      <stop offset="55%" stop-color="#2E0104" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#FF4D58" stop-opacity="0.25" />
     </linearGradient>
   </defs>
 

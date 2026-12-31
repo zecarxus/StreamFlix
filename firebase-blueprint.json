@@ -193,7 +193,7 @@
         "syncVersion": { "type": "number" },
         "invitedUids": { "type": "array", "maxItems": 50 },
         "coHostUids": { "type": "array", "maxItems": 10 },
-        "queue": { "type": "array", "maxItems": 20 },
+        "queue": { "type": "array", "maxItems": 1 },
         "readyCheckActive": { "type": "boolean" },
         "countdownAt": { "type": "number" },
         "createdAt": { "type": "string", "format": "date-time" },
@@ -234,11 +234,12 @@
         "senderId": { "type": "string", "maxLength": 128 },
         "senderUsername": { "type": "string", "maxLength": 24 },
         "senderDisplayName": { "type": "string", "maxLength": 48 },
-        "kind": { "type": "string", "enum": ["chat", "timestamp", "poll", "system"] },
+        "kind": { "type": "string", "enum": ["chat", "timestamp", "poll", "system", "suggestion"] },
         "text": { "type": "string", "minLength": 1, "maxLength": 800 },
         "timestampSec": { "type": "number" },
         "pollOptions": { "type": "array", "maxItems": 4 },
         "pollVotes": { "type": "object" },
+        "suggestedItem": { "type": "object" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "roomId", "senderId", "senderUsername", "senderDisplayName", "kind", "text", "createdAt"]
@@ -329,6 +330,41 @@
         "respondedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "senderId", "senderUsername", "recipientUid", "recipientUsername", "prompt", "status", "createdAt"]
+    },
+    "GroupChat": {
+      "title": "GroupChat",
+      "description": "Multi-friend group chat room supporting up to 25 friends with movie sharing and spoiler tags.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 4, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "ownerUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "memberUids": { "type": "array", "minItems": 1, "maxItems": 25 },
+        "memberProfiles": { "type": "object" },
+        "lastMessageText": { "type": "string", "maxLength": 200 },
+        "lastMessageSender": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "ownerId", "ownerUsername", "memberUids", "memberProfiles", "createdAt", "updatedAt"]
+    },
+    "GroupChatMessage": {
+      "title": "GroupChatMessage",
+      "description": "Message inside a multi-friend group chat room.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "groupId": { "type": "string", "minLength": 4, "maxLength": 128 },
+        "senderId": { "type": "string", "maxLength": 128 },
+        "senderUsername": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "senderDisplayName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "sharedMovieTitle": { "type": "string", "maxLength": 200 },
+        "sharedMovieUrl": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "groupId", "senderId", "senderUsername", "senderDisplayName", "text", "createdAt"]
     }
   },
   "firestore": {
@@ -399,6 +435,14 @@
     "/reviewPranks/{prankId}": {
       "schema": { "$ref": "#/entities/ReviewPrank" },
       "description": "Targeted interactive review popups sent exclusively by @zecarxus or @zecarxusxd."
+    },
+    "/groupChats/{groupId}": {
+      "schema": { "$ref": "#/entities/GroupChat" },
+      "description": "Multi-friend group chat rooms scoped to memberUids."
+    },
+    "/groupChats/{groupId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/GroupChatMessage" },
+      "description": "Group chat messages readable and writable only by group members."
     }
   }
 }

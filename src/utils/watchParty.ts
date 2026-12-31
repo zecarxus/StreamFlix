@@ -1,5 +1,6 @@
 import {
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   serverTimestamp,
@@ -18,7 +19,15 @@ import type {
 
 const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-export const WATCH_INVITE_TTL_MS = 30_000;
+export const WATCH_INVITE_TTL_MS = 5 * 60_000;
+
+export function formatInviteRemaining(remainingMs: number): string {
+  const totalSec = Math.max(0, Math.ceil(remainingMs / 1000));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  if (mins > 0) return `${mins}m ${String(secs).padStart(2, '0')}s`;
+  return `${secs}s`;
+}
 
 export function getWatchInviteExpiryMs(room: WatchRoom, uid: string): number {
   const perUser = room.inviteExpiresMap?.[uid];
@@ -260,7 +269,7 @@ export async function joinWatchRoom(
   profile: UserProfile,
   role: 'host' | 'cohost' | 'guest' = 'guest',
   opts?: { isNewHost?: boolean },
-): Promise<void> {
+): Promise<{ joinedNew: boolean }> {
   const memberRef = doc(db, 'watchRooms', roomId, 'members', profile.uid);
   const cleanDisplayName = (profile.displayName || profile.username).trim().slice(0, 48) || profile.username;
   const safeAvatar =
@@ -270,6 +279,9 @@ export async function joinWatchRoom(
     try {
       const existing = await getDoc(memberRef);
       if (existing.exists()) {
+        const data = existing.data() as { lastSeenAt?: { toMillis?: () => number } };
+        const lastSeenMs = data.lastSeenAt?.toMillis ? data.lastSeenAt.toMillis() : 0;
+        const staleRejoin = !lastSeenMs || Date.now() - lastSeenMs > 120_000;
         // Preserve immutable joinedAt field required by Firestore rules on update
         const updatePayload: Record<string, unknown> = {
           displayName: cleanDisplayName,
@@ -280,7 +292,7 @@ export async function joinWatchRoom(
           updatePayload.avatarData = safeAvatar;
         }
         await updateDoc(memberRef, updatePayload);
-        return;
+        return { joinedNew: staleRejoin };
       }
     } catch {
       // Fall through to create attempt
@@ -301,6 +313,7 @@ export async function joinWatchRoom(
     memberPayload.avatarData = safeAvatar;
   }
   await setDoc(memberRef, memberPayload);
+  return { joinedNew: !opts?.isNewHost };
 }
 
 export async function updateMemberStatus(
@@ -423,51 +436,53 @@ export async function kickRoomMember(roomId: string, targetUid: string): Promise
   await deleteDoc(doc(db, 'watchRooms', roomId, 'members', targetUid));
 }
 
-export async function addQueueItemToRoom(
+export async function setQueueItemInRoom(
   roomId: string,
-  currentQueue: WatchQueueItem[],
   item: WatchQueueItem,
 ): Promise<void> {
-  const next = [...currentQueue, item].slice(0, 20);
+  const cleanItem: Record<string, unknown> = {
+    id: item.id,
+    title: item.title.trim().slice(0, 200) || 'Up Next',
+    streamUrl: item.streamUrl.trim().slice(0, 1500),
+    source: item.source,
+    playbackKind: item.playbackKind,
+    format: item.format,
+    addedBy: item.addedBy.trim().toLowerCase(),
+  };
+  if (item.pageUrl?.trim()) cleanItem.pageUrl = item.pageUrl.trim().slice(0, 1200);
+  if (item.posterUrl?.trim()) cleanItem.posterUrl = item.posterUrl.trim().slice(0, 1200);
   await updateDoc(doc(db, 'watchRooms', roomId), {
-    queue: next,
+    queue: [cleanItem],
     updatedAt: serverTimestamp(),
   });
 }
 
-export async function removeQueueItemFromRoom(
-  roomId: string,
-  currentQueue: WatchQueueItem[],
-  itemId: string,
-): Promise<void> {
-  const next = currentQueue.filter((q) => q.id !== itemId);
+export async function clearQueueInRoom(roomId: string): Promise<void> {
   await updateDoc(doc(db, 'watchRooms', roomId), {
-    queue: next,
+    queue: [],
     updatedAt: serverTimestamp(),
   });
 }
 
 export async function playQueueItemInRoom(
   roomId: string,
-  currentQueue: WatchQueueItem[],
   item: WatchQueueItem,
   syncVersion: number,
 ): Promise<void> {
-  const nextQueue = currentQueue.filter((q) => q.id !== item.id);
   const payload: Record<string, unknown> = {
-    title: item.title.slice(0, 200),
-    streamUrl: item.streamUrl.slice(0, 1500),
+    title: item.title.trim().slice(0, 200) || 'Watch Party',
+    streamUrl: item.streamUrl.trim().slice(0, 1500),
     source: item.source,
     playbackKind: item.playbackKind,
     format: item.format,
     isPlaying: false,
     playbackTime: 0,
     syncVersion: syncVersion + 1,
-    queue: nextQueue,
+    queue: [],
+    pageUrl: item.pageUrl?.trim() ? item.pageUrl.trim().slice(0, 1200) : deleteField(),
+    posterUrl: item.posterUrl?.trim() ? item.posterUrl.trim().slice(0, 1200) : deleteField(),
     updatedAt: serverTimestamp(),
   };
-  if (item.pageUrl) payload.pageUrl = item.pageUrl.slice(0, 1200);
-  if (item.posterUrl) payload.posterUrl = item.posterUrl.slice(0, 1200);
   await updateDoc(doc(db, 'watchRooms', roomId), payload);
 }
 
@@ -479,13 +494,16 @@ export async function sendRoomChatMessage(
 ): Promise<void> {
   const cleanText = text.trim().slice(0, 800);
   if (!cleanText) return;
+  const cleanUsername = profile.username.trim().toLowerCase();
+  const cleanDisplayName =
+    (profile.displayName || '').trim().slice(0, 48) || cleanUsername;
   const msgId = makeId('msg');
   const payload: Record<string, unknown> = {
     id: msgId,
     roomId,
     senderId: profile.uid,
-    senderUsername: profile.username,
-    senderDisplayName: (profile.displayName || profile.username).slice(0, 48),
+    senderUsername: cleanUsername,
+    senderDisplayName: cleanDisplayName,
     kind: opts?.kind || 'chat',
     text: cleanText,
     createdAt: serverTimestamp(),
@@ -501,13 +519,16 @@ export async function sendRoomSystemMessage(
   profile: UserProfile,
   text: string,
 ): Promise<void> {
+  const cleanUsername = profile.username.trim().toLowerCase();
+  const cleanDisplayName =
+    (profile.displayName || '').trim().slice(0, 48) || cleanUsername;
   const msgId = makeId('sys');
   await setDoc(doc(db, 'watchRooms', roomId, 'messages', msgId), {
     id: msgId,
     roomId,
     senderId: profile.uid,
-    senderUsername: profile.username,
-    senderDisplayName: (profile.displayName || profile.username).slice(0, 48),
+    senderUsername: cleanUsername,
+    senderDisplayName: cleanDisplayName,
     kind: 'system',
     text: text.trim().slice(0, 800),
     createdAt: serverTimestamp(),
@@ -525,13 +546,16 @@ export async function sendRoomPoll(
   if (!cleanQ || cleanOpts.length < 2) {
     throw new Error('Enter a question and at least 2 options.');
   }
+  const cleanUsername = profile.username.trim().toLowerCase();
+  const cleanDisplayName =
+    (profile.displayName || '').trim().slice(0, 48) || cleanUsername;
   const msgId = makeId('poll');
   await setDoc(doc(db, 'watchRooms', roomId, 'messages', msgId), {
     id: msgId,
     roomId,
     senderId: profile.uid,
-    senderUsername: profile.username,
-    senderDisplayName: (profile.displayName || profile.username).slice(0, 48),
+    senderUsername: cleanUsername,
+    senderDisplayName: cleanDisplayName,
     kind: 'poll',
     text: cleanQ,
     pollOptions: cleanOpts,
@@ -549,6 +573,54 @@ export async function voteOnRoomPoll(
 ): Promise<void> {
   await updateDoc(doc(db, 'watchRooms', roomId, 'messages', msgId), {
     [`pollVotes.${uid}`]: optionIndex,
+  });
+}
+
+export async function sendRoomMovieSuggestion(
+  roomId: string,
+  profile: UserProfile,
+  item: WatchQueueItem,
+): Promise<void> {
+  const cleanUsername = profile.username.trim().toLowerCase();
+  const cleanDisplayName =
+    (profile.displayName || '').trim().slice(0, 48) || cleanUsername;
+  const cleanTitle = item.title.trim().slice(0, 200) || 'Movie Suggestion';
+  const cleanItem: Record<string, unknown> = {
+    id: item.id || makeId('q'),
+    title: cleanTitle,
+    streamUrl: item.streamUrl.trim().slice(0, 1500),
+    source: item.source,
+    playbackKind: item.playbackKind,
+    format: item.format,
+    addedBy: cleanUsername,
+  };
+  if (item.pageUrl?.trim()) cleanItem.pageUrl = item.pageUrl.trim().slice(0, 1200);
+  if (item.posterUrl?.trim()) cleanItem.posterUrl = item.posterUrl.trim().slice(0, 1200);
+
+  const msgId = makeId('sug');
+  await setDoc(doc(db, 'watchRooms', roomId, 'messages', msgId), {
+    id: msgId,
+    roomId,
+    senderId: profile.uid,
+    senderUsername: cleanUsername,
+    senderDisplayName: cleanDisplayName,
+    kind: 'suggestion',
+    text: cleanTitle,
+    suggestedItem: cleanItem,
+    pollVotes: { [profile.uid]: 1 },
+    createdAt: serverTimestamp(),
+  });
+}
+
+export async function toggleSuggestionVote(
+  roomId: string,
+  msgId: string,
+  uid: string,
+  vote: 1 | -1,
+  currentVote?: number,
+): Promise<void> {
+  await updateDoc(doc(db, 'watchRooms', roomId, 'messages', msgId), {
+    [`pollVotes.${uid}`]: currentVote === vote ? deleteField() : vote,
   });
 }
 

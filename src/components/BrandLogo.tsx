@@ -19,13 +19,13 @@ export function BrandLogo({ size = 34, className = '' }: BrandLogoProps) {
     >
       <defs>
         <linearGradient id="sv-logo-ribbon" x1="20" y1="14" x2="96" y2="118" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="var(--sv-accent-hover, #FFFFFF)" />
-          <stop offset="52%" stopColor="var(--sv-accent, #D4D4D4)" />
-          <stop offset="100%" stopColor="#737373" />
+          <stop offset="0%" stopColor="#F01924" />
+          <stop offset="50%" stopColor="#D10812" />
+          <stop offset="100%" stopColor="#78040A" />
         </linearGradient>
         <linearGradient id="sv-logo-highlight" x1="26" y1="18" x2="80" y2="62" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.9" />
-          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          <stop offset="0%" stopColor="#FF9CA2" stopOpacity="0.45" />
+          <stop offset="100%" stopColor="#E50914" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path

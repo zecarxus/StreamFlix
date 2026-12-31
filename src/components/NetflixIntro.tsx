@@ -334,9 +334,9 @@ export function NetflixIntro({ onComplete }: NetflixIntroProps) {
                   y2="116"
                   gradientUnits="userSpaceOnUse"
                 >
-                  <stop offset="0%" stopColor="#ffffff" />
-                  <stop offset="48%" stopColor="#d4d4d4" />
-                  <stop offset="100%" stopColor="#525252" />
+                  <stop offset="0%" stopColor="#f01924" />
+                  <stop offset="50%" stopColor="#d10812" />
+                  <stop offset="100%" stopColor="#78040a" />
                 </linearGradient>
                 <linearGradient
                   id="svIntroSHighlight"
@@ -346,16 +346,16 @@ export function NetflixIntro({ onComplete }: NetflixIntroProps) {
                   y2="118"
                   gradientUnits="userSpaceOnUse"
                 >
-                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.85" />
-                  <stop offset="45%" stopColor="#d4d4d4" stopOpacity="0.22" />
-                  <stop offset="100%" stopColor="#ffffff" stopOpacity="0.32" />
+                  <stop offset="0%" stopColor="#ff9ca2" stopOpacity="0.45" />
+                  <stop offset="45%" stopColor="#e50914" stopOpacity="0.16" />
+                  <stop offset="100%" stopColor="#ff4d58" stopOpacity="0.22" />
                 </linearGradient>
               </defs>
 
               <path
                 d={S_RIBBON_PATH}
                 transform="translate(2.5 3.5)"
-                stroke="#262626"
+                stroke="#2a0407"
                 strokeWidth="24"
                 strokeLinecap="butt"
                 strokeLinejoin="round"

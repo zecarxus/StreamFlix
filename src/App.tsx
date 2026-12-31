@@ -24,6 +24,7 @@ import {
   Link2,
   Loader2,
   MessageSquare,
+  Play,
   Search,
   Settings,
   Trophy,
@@ -126,7 +127,14 @@ import {
 } from './utils/nativeBridge';
 import { checkForAppUpdate, type AppUpdateInfo } from './utils/appUpdate';
 import { isRelayOwnerProfile } from './utils/relayCodes';
-import { getWatchInviteExpiryMs, isWatchInviteActive } from './utils/watchParty';
+import {
+  WATCH_INVITE_TTL_MS,
+  formatInviteRemaining,
+  getWatchInviteExpiryMs,
+  isValidWatchRoomCode,
+  isWatchInviteActive,
+  normalizeRoomCode,
+} from './utils/watchParty';
 import {
   APP_SESSION_ID,
   countCorrectPredictions,
@@ -497,7 +505,16 @@ export function App() {
   const [activeWatchPartyRoomId, setActiveWatchPartyRoomId] = useState<string | null>(null);
   const [initialWatchPartyRoom, setInitialWatchPartyRoom] = useState<WatchRoom | null>(null);
   const [invitedWatchRooms, setInvitedWatchRooms] = useState<WatchRoom[]>([]);
+  const [dismissedInviteKeys, setDismissedInviteKeys] = useState<string[]>([]);
   const [inviteNowMs, setInviteNowMs] = useState(() => Date.now());
+  const pendingPartyCodeRef = useRef<string | null>(
+    typeof window !== 'undefined'
+      ? (() => {
+          const code = normalizeRoomCode(new URLSearchParams(window.location.search).get('party') || '');
+          return isValidWatchRoomCode(code) ? code : null;
+        })()
+      : null,
+  );
   const [relayPass, setRelayPass] = useState<{ active: boolean; boundUrl: string | null }>({
     active: false,
     boundUrl: null,
@@ -1177,7 +1194,7 @@ export function App() {
 
           const hostLabel = room.hostDisplayName || `@${room.hostUsername}`;
           const title = `Watch Party · ${room.title}`;
-          const body = `${hostLabel} invited you to watch together — tap to join (30s).`;
+          const body = `${hostLabel} invited you to watch together — tap to join (5m).`;
           pushNotification({
             id: `party_${room.id}_${expiryMs}`,
             kind: 'party',
@@ -1204,11 +1221,41 @@ export function App() {
     return () => unsub();
   }, [authReady, firebaseUser, profile, pushNotification]);
 
+  // Auto-open shared ?party=CODE invite link once auth is ready
+  useEffect(() => {
+    const pendingCode = pendingPartyCodeRef.current;
+    if (!authReady || !pendingCode) return;
+    if (!firebaseUser || !profile || needsUsernameSetup) {
+      setAuthModalOpen(true);
+      return;
+    }
+    pendingPartyCodeRef.current = null;
+    setActiveWatchPartyRoomId(pendingCode);
+    try {
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.delete('party');
+      window.history.replaceState({}, '', `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`);
+    } catch {
+      // Ignore history errors
+    }
+  }, [authReady, firebaseUser, profile, needsUsernameSetup]);
+
   const activeInvitedWatchRooms = useMemo(() => {
     const uid = firebaseUser?.uid || profile?.uid || '';
     if (!uid) return [];
     return invitedWatchRooms.filter((room) => isWatchInviteActive(room, uid, inviteNowMs));
   }, [invitedWatchRooms, firebaseUser?.uid, profile?.uid, inviteNowMs]);
+
+  const floatingInviteRoom = useMemo(() => {
+    if (activeWatchPartyRoomId || !firebaseUser?.uid) return null;
+    for (const room of activeInvitedWatchRooms) {
+      const key = `${room.id}:${getWatchInviteExpiryMs(room, firebaseUser.uid)}`;
+      if (!dismissedInviteKeys.includes(key)) {
+        return { room, key };
+      }
+    }
+    return null;
+  }, [activeWatchPartyRoomId, activeInvitedWatchRooms, dismissedInviteKeys, firebaseUser?.uid]);
 
   useEffect(() => {
     if (invitedWatchRooms.length === 0) return;
@@ -3494,6 +3541,62 @@ export function App() {
         onOpen={handleOpenNotification}
         onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))}
       />
+
+      {/* Persistent One-Tap Watch Party Invite Card */}
+      {floatingInviteRoom && firebaseUser && (() => {
+        const { room, key } = floatingInviteRoom;
+        const expiryMs = getWatchInviteExpiryMs(room, firebaseUser.uid);
+        const remainingMs = Math.max(0, expiryMs - inviteNowMs);
+        const pct = Math.max(0, Math.min(100, (remainingMs / WATCH_INVITE_TTL_MS) * 100));
+        return (
+          <div
+            role="status"
+            aria-live="polite"
+            className="sv-sheet-up fixed right-3 bottom-20 z-40 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-2xl border border-[var(--sv-accent)]/55 bg-[var(--sv-surface)]/95 shadow-2xl backdrop-blur-md md:right-5 md:bottom-5"
+          >
+            <div className="flex items-center gap-3 p-3.5">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--sv-muted)]">
+                  <span>Watch Party Invite</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono font-semibold text-[var(--sv-accent)] tabular-nums">
+                    {formatInviteRemaining(remainingMs)}
+                  </span>
+                </div>
+                <div className="mt-0.5 truncate text-xs font-bold text-[var(--sv-text)]">
+                  {room.hostDisplayName || `@${room.hostUsername}`} invited you
+                </div>
+                <div className="truncate text-[11px] text-[var(--sv-muted)]">{room.title}</div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setInitialWatchPartyRoom(room);
+                  setActiveWatchPartyRoomId(room.id);
+                }}
+                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[var(--sv-accent)] px-3.5 text-xs font-bold text-[var(--sv-accent-fg)] transition hover:bg-[var(--sv-accent-hover)] active:scale-[0.97]"
+              >
+                <Play className="h-3.5 w-3.5 fill-current" />
+                <span>Join</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setDismissedInviteKeys((prev) => [...prev, key])}
+                aria-label="Dismiss Watch Party invite"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[var(--sv-muted)] transition hover:bg-white/10 hover:text-[var(--sv-text)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="h-1 w-full bg-[var(--sv-border)]/70">
+              <div
+                className="h-full bg-[var(--sv-accent)] transition-[width] duration-300"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Offline Status Banner */}
       <OfflineIndicator />

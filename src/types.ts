@@ -214,6 +214,36 @@ export interface ChatMessageItem {
   createdAtMs: number;
 }
 
+export interface GroupChatMemberMeta {
+  username: string;
+  displayName: string;
+}
+
+export interface GroupChatItem {
+  id: string;
+  name: string;
+  ownerId: string;
+  ownerUsername: string;
+  memberUids: string[];
+  memberProfiles: Record<string, GroupChatMemberMeta>;
+  lastMessageText?: string;
+  lastMessageSender?: string;
+  createdAtMs?: number;
+  updatedAtMs?: number;
+}
+
+export interface GroupChatMessageItem {
+  id: string;
+  groupId: string;
+  senderId: string;
+  senderUsername: string;
+  senderDisplayName: string;
+  text: string;
+  sharedMovieTitle?: string;
+  sharedMovieUrl?: string;
+  createdAtMs: number;
+}
+
 export interface SharedWatchActivity {
   id: string;
   ownerId: string;
@@ -320,11 +350,12 @@ export interface WatchRoomMessage {
   senderId: string;
   senderUsername: string;
   senderDisplayName: string;
-  kind: 'chat' | 'timestamp' | 'poll' | 'system';
+  kind: 'chat' | 'timestamp' | 'poll' | 'system' | 'suggestion';
   text: string;
   timestampSec?: number;
   pollOptions?: string[];
   pollVotes?: Record<string, number>;
+  suggestedItem?: WatchQueueItem;
   createdAtMs: number;
 }
 

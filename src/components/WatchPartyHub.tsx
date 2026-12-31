@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { UserProfile, WatchRoom } from '../types';
 import {
   WATCH_INVITE_TTL_MS,
+  formatInviteRemaining,
   getWatchInviteExpiryMs,
   isValidWatchRoomCode,
   normalizeRoomCode,
@@ -103,7 +104,7 @@ export function WatchPartyHub({
             </div>
             <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold tracking-wider text-[var(--sv-muted)] uppercase">
               <Timer className="h-3 w-3 text-[var(--sv-accent)]" />
-              <span>Valid 30s</span>
+              <span>Valid 5m</span>
             </span>
           </div>
 
@@ -114,7 +115,7 @@ export function WatchPartyHub({
                 Sign in to receive Watch Party invites
               </p>
               <p className="mt-1 max-w-xs text-xs text-[var(--sv-muted)]">
-                Friends can invite you directly, and you can jump in before the 30-second timer runs out.
+                Friends can invite you directly, and you can jump in before the 5-minute timer runs out.
               </p>
               <button
                 type="button"
@@ -131,7 +132,7 @@ export function WatchPartyHub({
                 No active invites right now
               </p>
               <p className="mt-1 max-w-xs text-xs text-[var(--sv-muted)]">
-                Invites stay active for 30 seconds. Missed one? Ask your friend to re-invite or enter their 6-letter code.
+                Invites stay active for 5 minutes. Ask your friend to resend or enter their 6-letter code.
               </p>
             </div>
           ) : (
@@ -151,7 +152,7 @@ export function WatchPartyHub({
                     <div className="flex items-center justify-between gap-3 p-4">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="inline-flex h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-400" />
+                          <Radio className="h-3.5 w-3.5 shrink-0 text-[var(--sv-accent)]" />
                           <span className="truncate font-display text-sm font-bold text-[var(--sv-text)]">
                             {room.title}
                           </span>
@@ -170,10 +171,10 @@ export function WatchPartyHub({
                           <span aria-hidden="true">·</span>
                           <span
                             className={`font-mono font-bold tabular-nums ${
-                              remainingSec <= 10 ? 'text-rose-400' : 'text-[var(--sv-accent)]'
+                              remainingSec <= 30 ? 'text-rose-400' : 'text-[var(--sv-accent)]'
                             }`}
                           >
-                            {remainingSec}s left
+                            {formatInviteRemaining(remainingMs)} left
                           </span>
                         </div>
                       </div>
@@ -190,7 +191,7 @@ export function WatchPartyHub({
                     <div className="h-1 w-full bg-[var(--sv-border)]/70">
                       <div
                         className={`h-full transition-[width] duration-300 ${
-                          remainingSec <= 10 ? 'bg-rose-500' : 'bg-[var(--sv-accent)]'
+                          remainingSec <= 30 ? 'bg-rose-500' : 'bg-[var(--sv-accent)]'
                         }`}
                         style={{ width: `${pct}%` }}
                       />

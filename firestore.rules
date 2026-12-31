@@ -660,6 +660,21 @@ service cloud.firestore {
         && canAccessWatchRoom(get(rPath).data);
     }
 
+    function isValidWatchQueueItem(item) {
+      return item is map
+        && item.keys().hasAll(['id', 'title', 'streamUrl', 'source', 'playbackKind', 'format', 'addedBy'])
+        && item.keys().hasOnly(['id', 'title', 'streamUrl', 'pageUrl', 'posterUrl', 'source', 'playbackKind', 'format', 'addedBy'])
+        && isValidId(item.id)
+        && item.title is string && item.title.size() >= 1 && item.title.size() <= 200
+        && item.streamUrl is string && item.streamUrl.size() >= 1 && item.streamUrl.size() <= 1500
+        && (!('pageUrl' in item) || (item.pageUrl is string && item.pageUrl.size() <= 1200))
+        && (!('posterUrl' in item) || (item.posterUrl is string && item.posterUrl.size() <= 1200))
+        && item.source in ['horizon', 'sodium', 'rust', 'extractor']
+        && item.playbackKind in ['video', 'embed']
+        && item.format in ['hls', 'mp4', 'webm', 'embed']
+        && isValidUsername(item.addedBy);
+    }
+
     function isValidWatchRoom(data, roomId) {
       return data.keys().hasAll([
           'id', 'hostId', 'hostUsername', 'hostDisplayName', 'title', 'streamUrl',
@@ -698,7 +713,8 @@ service cloud.firestore {
         && (!('inviteExpiresAt' in data) || (data.inviteExpiresAt is number && data.inviteExpiresAt >= 0))
         && (!('inviteExpiresMap' in data) || (data.inviteExpiresMap is map && data.inviteExpiresMap.size() <= 50))
         && data.coHostUids is list && data.coHostUids.size() <= 10
-        && data.queue is list && data.queue.size() <= 20
+        && data.queue is list && data.queue.size() <= 1
+        && (data.queue.size() == 0 || isValidWatchQueueItem(data.queue[0]))
         && (!('readyCheckActive' in data) || data.readyCheckActive is bool)
         && (!('countdownAt' in data) || (data.countdownAt is number && data.countdownAt >= 0))
         && data.createdAt is timestamp
@@ -723,7 +739,7 @@ service cloud.firestore {
 
     function isValidWatchMessage(data, roomId, msgId) {
       return data.keys().hasAll(['id', 'roomId', 'senderId', 'senderUsername', 'senderDisplayName', 'kind', 'text', 'createdAt'])
-        && data.keys().hasOnly(['id', 'roomId', 'senderId', 'senderUsername', 'senderDisplayName', 'kind', 'text', 'timestampSec', 'pollOptions', 'pollVotes', 'createdAt'])
+        && data.keys().hasOnly(['id', 'roomId', 'senderId', 'senderUsername', 'senderDisplayName', 'kind', 'text', 'timestampSec', 'pollOptions', 'pollVotes', 'suggestedItem', 'createdAt'])
         && isValidId(data.id)
         && data.id == msgId
         && isValidRoomCode(data.roomId)
@@ -732,11 +748,13 @@ service cloud.firestore {
         && data.senderId == request.auth.uid
         && isValidUsername(data.senderUsername)
         && data.senderDisplayName is string && data.senderDisplayName.size() >= 1 && data.senderDisplayName.size() <= 48
-        && data.kind in ['chat', 'timestamp', 'poll', 'system']
+        && data.kind in ['chat', 'timestamp', 'poll', 'system', 'suggestion']
         && data.text is string && data.text.size() >= 1 && data.text.size() <= 800
         && (!('timestampSec' in data) || (data.timestampSec is number && data.timestampSec >= 0 && data.timestampSec <= 86400))
         && (!('pollOptions' in data) || (data.pollOptions is list && data.pollOptions.size() >= 2 && data.pollOptions.size() <= 4))
         && (!('pollVotes' in data) || data.pollVotes is map)
+        && (!('suggestedItem' in data) || isValidWatchQueueItem(data.suggestedItem))
+        && (data.kind != 'suggestion' || ('suggestedItem' in data))
         && data.createdAt is timestamp;
     }
 
@@ -774,8 +792,9 @@ service cloud.firestore {
             ])
           )
           || (
-            existing().controlMode == 'everyone'
+            existing().status == 'active'
             && canAccessWatchRoom(existing())
+            && existing().controlMode == 'everyone'
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'isPlaying', 'playbackTime', 'playbackRate', 'syncVersion', 'updatedAt'
             ])
@@ -822,7 +841,7 @@ service cloud.firestore {
         allow update: if isValidRoomCode(roomId)
           && isValidId(msgId)
           && canViewWatchRoomDoc(roomId)
-          && existing().kind == 'poll'
+          && existing().kind in ['poll', 'suggestion']
           && incoming().diff(existing()).affectedKeys().hasOnly(['pollVotes'])
           && incoming().pollVotes is map;
         allow delete: if isSignedIn()
@@ -893,6 +912,133 @@ service cloud.firestore {
       allow delete: if isSignedIn()
         && isValidId(prankId)
         && (existing().senderId == request.auth.uid || existing().recipientUid == request.auth.uid);
+    }
+
+    function isValidGroupId(gid) {
+      return gid is string && gid.size() >= 4 && gid.size() <= 128 && gid.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isGroupMemberDoc(groupId) {
+      let gPath = /databases/$(database)/documents/groupChats/$(groupId);
+      return isSignedIn()
+        && exists(gPath)
+        && request.auth.uid in get(gPath).data.memberUids;
+    }
+
+    function isGroupOwnerDoc(groupId) {
+      let gPath = /databases/$(database)/documents/groupChats/$(groupId);
+      return isSignedIn()
+        && exists(gPath)
+        && get(gPath).data.ownerId == request.auth.uid;
+    }
+
+    function isValidGroupChat(data, groupId) {
+      return data.keys().hasAll([
+          'id', 'name', 'ownerId', 'ownerUsername', 'memberUids', 'memberProfiles', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'ownerId', 'ownerUsername', 'memberUids', 'memberProfiles',
+          'lastMessageText', 'lastMessageSender', 'createdAt', 'updatedAt'
+        ])
+        && isValidGroupId(data.id)
+        && data.id == groupId
+        && isValidId(data.ownerId)
+        && isValidUsername(data.ownerUsername)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 48
+        && data.memberUids is list
+        && data.memberUids.size() >= 1
+        && data.memberUids.size() <= 25
+        && data.memberUids[0] is string
+        && data.ownerId in data.memberUids
+        && data.memberProfiles is map
+        && data.memberProfiles.size() >= 1
+        && data.memberProfiles.size() <= 25
+        && (!('lastMessageText' in data) || (data.lastMessageText is string && data.lastMessageText.size() <= 200))
+        && (!('lastMessageSender' in data) || isValidUsername(data.lastMessageSender))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGroupMessage(data, groupId, messageId) {
+      return data.keys().hasAll([
+          'id', 'groupId', 'senderId', 'senderUsername', 'senderDisplayName', 'text', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'groupId', 'senderId', 'senderUsername', 'senderDisplayName',
+          'text', 'sharedMovieTitle', 'sharedMovieUrl', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && data.id == messageId
+        && isValidGroupId(data.groupId)
+        && data.groupId == groupId
+        && isValidId(data.senderId)
+        && data.senderId == request.auth.uid
+        && isValidUsername(data.senderUsername)
+        && data.senderDisplayName is string && data.senderDisplayName.size() >= 1 && data.senderDisplayName.size() <= 48
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 1000
+        && (!('sharedMovieTitle' in data) || (data.sharedMovieTitle is string && data.sharedMovieTitle.size() <= 200))
+        && (!('sharedMovieUrl' in data) || (data.sharedMovieUrl is string && data.sharedMovieUrl.size() <= 1000))
+        && data.createdAt is timestamp;
+    }
+
+    match /groupChats/{groupId} {
+      allow get: if isSignedIn() && isValidGroupId(groupId) && request.auth.uid in existing().memberUids;
+      allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+      allow create: if isSignedIn()
+        && isValidGroupId(groupId)
+        && isValidGroupChat(incoming(), groupId)
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidGroupId(groupId)
+        && isValidGroupChat(incoming(), groupId)
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().ownerUsername == existing().ownerUsername
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            existing().ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'memberUids', 'memberProfiles', 'updatedAt'
+            ])
+          )
+          || (
+            request.auth.uid in existing().memberUids
+            && request.auth.uid != existing().ownerId
+            && !(request.auth.uid in incoming().memberUids)
+            && incoming().memberUids.size() == existing().memberUids.size() - 1
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'memberUids', 'memberProfiles', 'updatedAt'
+            ])
+          )
+          || (
+            request.auth.uid in existing().memberUids
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'lastMessageText', 'lastMessageSender', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isSignedIn() && isValidGroupId(groupId) && existing().ownerId == request.auth.uid;
+
+      match /messages/{messageId} {
+        allow get: if isValidGroupId(groupId) && isValidId(messageId) && isGroupMemberDoc(groupId);
+        allow list: if isValidGroupId(groupId)
+          && resource.data.groupId == groupId
+          && isGroupMemberDoc(groupId);
+        allow create: if isValidGroupId(groupId)
+          && isValidId(messageId)
+          && isGroupMemberDoc(groupId)
+          && isValidGroupMessage(incoming(), groupId, messageId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidGroupId(groupId)
+          && isValidId(messageId)
+          && isGroupMemberDoc(groupId)
+          && (existing().senderId == request.auth.uid || isGroupOwnerDoc(groupId));
+      }
     }
   }
 }
