@@ -24,7 +24,7 @@ jobs:
   build-apk:
     runs-on: ubuntu-latest
     env:
-      CAPACITOR_SERVER_URL: ${{ vars.CAPACITOR_SERVER_URL || 'https://stream-flix-alpha-roan.vercel.app' }}
+      CAPACITOR_SERVER_URL: ${{ vars.CAPACITOR_SERVER_URL || 'https://stream-flix-kqns.vercel.app' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4

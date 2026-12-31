@@ -13,10 +13,10 @@
 		}
 	},
 	"server": {
-		"url": "https://stream-flix-alpha-roan.vercel.app",
+		"url": "https://stream-flix-kqns.vercel.app",
 		"cleartext": false,
 		"allowNavigation": [
-			"stream-flix-alpha-roan.vercel.app"
+			"stream-flix-kqns.vercel.app"
 		]
 	}
 }
