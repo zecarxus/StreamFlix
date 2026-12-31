@@ -227,14 +227,10 @@ export async function tryFetchStaticCatalog(params: {
   const hasFilter = Boolean(params.query || params.tag || params.lang || params.genre);
   if (hasFilter) return null;
 
+  // Always fetch the live Featured homepage from /api/catalog so spotlight banners
+  // never get stuck on stale CDN/edge-cached snapshots.
   if (params.category === 'all' && params.page === 1) {
-    const home = await fetchStaticJson<CatalogResponse & { generatedAt?: string }>(
-      `${params.source}-all-p1.json`,
-      CATALOG_MAX_AGE_MS,
-      5 * 60_000,
-    );
-    if (!home || !Array.isArray(home.items) || home.items.length === 0) return null;
-    return home;
+    return null;
   }
 
   if (params.category === 'latest' && params.page >= 1 && params.page <= 4) {
