@@ -166,7 +166,13 @@ export function WatchPartyView({
   const [copiedCode, setCopiedCode] = useState(false);
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [sidebarGlassMode, setSidebarGlassMode] = useState<'window' | 'tinted'>('window');
+  const [showChatPopups, setShowChatPopups] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('sv_wp_show_chat_popups_v1') === '1';
+    } catch {
+      return false;
+    }
+  });
   const [sideTab, setSideTab] = useState<SideTab>('chat');
   const [unreadChatCount, setUnreadChatCount] = useState(0);
   const [incomingToast, setIncomingToast] = useState<{ sender: string; text: string } | null>(null);
@@ -1584,8 +1590,8 @@ export function WatchPartyView({
         </div>
       )}
 
-      {/* Incoming Message Toast (shown when chat sidebar is closed or on another tab) */}
-      {incomingToast && (!sidebarOpen || sideTab !== 'chat') && (
+      {/* Incoming Message Toast (hidden by default so it doesn't cover the movie; toggled by the eye button next to Queue) */}
+      {showChatPopups && incomingToast && (!sidebarOpen || sideTab !== 'chat') && (
         <button
           type="button"
           onClick={(e) => {
@@ -1774,9 +1780,7 @@ export function WatchPartyView({
         }}
         style={{
           background:
-            sidebarGlassMode === 'window'
-              ? 'linear-gradient(to left, rgba(6, 8, 14, 0.62) 0%, rgba(6, 8, 14, 0.34) 60%, rgba(6, 8, 14, 0.04) 100%)'
-              : 'linear-gradient(to left, rgba(6, 8, 14, 0.86) 0%, rgba(6, 8, 14, 0.68) 65%, rgba(6, 8, 14, 0.28) 100%)',
+            'linear-gradient(to left, rgba(6, 8, 14, 0.62) 0%, rgba(6, 8, 14, 0.34) 60%, rgba(6, 8, 14, 0.04) 100%)',
           ...(drawerViewportStyle
             ? {
                 top: `${drawerViewportStyle.top}px`,
@@ -1805,7 +1809,7 @@ export function WatchPartyView({
         )}
 
         <div
-          className={`flex items-center gap-1 border-b border-white/10 bg-gradient-to-b from-black/45 to-transparent ${
+          className={`flex items-center gap-1 border-b border-white/10 bg-gradient-to-b from-black/85 via-black/60 to-black/25 ${
             isKeyboardCompact ? 'p-1.5' : 'p-2'
           }`}
         >
@@ -1865,18 +1869,31 @@ export function WatchPartyView({
           <button
             type="button"
             onClick={() => {
-              setSidebarGlassMode((m) => (m === 'window' ? 'tinted' : 'window'));
+              setShowChatPopups((prev) => {
+                const next = !prev;
+                try {
+                  window.localStorage.setItem('sv_wp_show_chat_popups_v1', next ? '1' : '0');
+                } catch {
+                  // Ignore storage errors
+                }
+                if (!next) setIncomingToast(null);
+                return next;
+              });
               bumpDrawerCooldown();
             }}
             title={
-              sidebarGlassMode === 'window'
-                ? 'Switch to darker tint for bright scenes'
-                : 'Switch to clear transparent window'
+              showChatPopups
+                ? 'Hide chat pop-ups over movie'
+                : 'Show chat pop-ups over movie'
             }
-            aria-label="Toggle chat window transparency"
+            aria-label={
+              showChatPopups
+                ? 'Hide chat pop-ups over movie'
+                : 'Show chat pop-ups over movie'
+            }
             className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-black/25 text-zinc-200 transition hover:bg-white/15 hover:text-white"
           >
-            {sidebarGlassMode === 'window' ? (
+            {showChatPopups ? (
               <Eye className="h-3.5 w-3.5" />
             ) : (
               <EyeOff className="h-3.5 w-3.5" />
