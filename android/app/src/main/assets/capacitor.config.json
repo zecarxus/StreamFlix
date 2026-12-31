@@ -1,6 +1,6 @@
 {
 	"appId": "com.zecarxus.streamvault",
-	"appName": "StreamVault",
+	"appName": "StreamFlix",
 	"webDir": "dist",
 	"android": {
 		"allowMixedContent": true,

@@ -38,7 +38,7 @@ export function PWAInstallGuideModal({
           <div className="flex items-center gap-3">
             <img
               src="/pwa-192x192.png"
-              alt="SFlix App Icon"
+              alt="StreamFlix App Icon"
               className="h-10 w-10 rounded-lg border border-[var(--sv-border)] object-cover"
             />
             <div>
@@ -46,7 +46,7 @@ export function PWAInstallGuideModal({
                 id="pwa-install-guide-title"
                 className="font-display text-base font-semibold text-[var(--sv-text)]"
               >
-                Install SFlix on {isIOS ? 'iPhone / iPad' : 'Android'}
+                Install StreamFlix on {isIOS ? 'iPhone / iPad' : 'Android'}
               </h2>
               <p className="text-xs text-[var(--sv-muted)]">
                 Runs full-screen with custom app icon
@@ -129,7 +129,7 @@ export function PWAInstallButton({ onOpenGuide }: { onOpenGuide?: () => void }) 
         else onOpenGuide?.();
       }}
       className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--sv-border)] bg-[var(--sv-surface)] px-2.5 py-2 text-xs font-medium text-[var(--sv-text)] transition hover:border-[var(--sv-accent)] sm:px-3"
-      title="Install SFlix as an Android or mobile app"
+      title="Install StreamFlix as an Android or mobile app"
     >
       {isInstallable ? (
         <Download className="h-3.5 w-3.5 text-[var(--sv-accent)]" />

@@ -89,7 +89,7 @@ public class NotificationReceiver extends BroadcastReceiver {
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, resolvedChannel)
                 .setSmallIcon(R.drawable.ic_stat_streamvault)
                 .setColor(0xFF18181B)
-                .setSubText("SFlix")
+                .setSubText("StreamFlix")
                 .setContentTitle(title != null ? title : "StreamFlix")
                 .setContentText(body != null ? body : "")
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(body != null ? body : ""))

@@ -29,7 +29,7 @@ export default defineConfig(() => {
         manifest: {
           id: '/',
           name: 'StreamFlix — Ad-Free Media & TV Cast',
-          short_name: 'SFlix',
+          short_name: 'StreamFlix',
           description:
             'Paste any link to extract videos and related images cleanly without ads, and cast straight to your TV or phone.',
           theme_color: '#090909',

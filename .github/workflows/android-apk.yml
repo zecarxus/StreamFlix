@@ -1,4 +1,4 @@
-name: Build StreamVault Android APK
+name: Build StreamFlix Android APK
 
 on:
   workflow_dispatch:
@@ -163,7 +163,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: StreamVault-Android-APK
+          name: StreamFlix-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
@@ -176,10 +176,10 @@ jobs:
         run: |
           set -euo pipefail
           TAG="${GITHUB_REF_NAME}"
-          APK_OUT="StreamVault-${TAG}.apk"
+          APK_OUT="StreamFlix-${TAG}.apk"
           cp android/app/build/outputs/apk/debug/app-debug.apk "$APK_OUT"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK_OUT" --clobber
           else
-            gh release create "$TAG" "$APK_OUT" --title "StreamVault ${TAG}" --generate-notes
+            gh release create "$TAG" "$APK_OUT" --title "StreamFlix ${TAG}" --generate-notes
           fi
