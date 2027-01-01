@@ -725,20 +725,8 @@ export function WatchPartyView({
               m.kind !== 'system' &&
               m.senderId !== profile.uid,
           );
-          const freshPlaybackSystem = list.filter(
-            (m) =>
-              !seenMsgIdsRef.current.has(m.id) &&
-              m.kind === 'system' &&
-              /(paused at|resumed at|Waiting for )/i.test(m.text),
-          );
           const anyNewMsg = list.some((m) => !seenMsgIdsRef.current.has(m.id) && m.kind !== 'system');
           for (const m of list) seenMsgIdsRef.current.add(m.id);
-          if (freshPlaybackSystem.length > 0) {
-            const latestSys = freshPlaybackSystem[freshPlaybackSystem.length - 1];
-            setJoinToast(latestSys.text);
-            if (joinToastTimerRef.current !== null) window.clearTimeout(joinToastTimerRef.current);
-            joinToastTimerRef.current = window.setTimeout(() => setJoinToast(null), 2600);
-          }
           if (anyNewMsg && sidebarOpenRef.current) {
             bumpDrawerCooldown();
           }
@@ -1810,6 +1798,25 @@ export function WatchPartyView({
         </div>
       )}
 
+      {/* Standalone Glowing Chat Indicator (lights up only the Chat button in fullscreen when the bar is hidden) */}
+      {!sidebarOpen && unreadChatCount > 0 && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            openChatDrawer();
+          }}
+          aria-label={`Open chat (${unreadChatCount} unread)`}
+          className="sv-unread-ping fixed top-4 right-4 z-[10003] inline-flex items-center gap-1.5 rounded-xl border border-rose-300/80 bg-rose-600/95 px-3 py-1.5 text-[11px] font-semibold text-white shadow-xl transition hover:bg-rose-500 active:scale-[0.97]"
+        >
+          <MessageSquare className="h-3.5 w-3.5 shrink-0" />
+          <span>Chat</span>
+          <span className="inline-flex min-w-[16px] items-center justify-center rounded-full bg-white px-1 font-mono text-[10px] leading-4 font-bold text-rose-600 tabular-nums">
+            {unreadChatCount > 99 ? '99+' : unreadChatCount}
+          </span>
+        </button>
+      )}
+
       {/* Incoming Message Toast (hidden by default so it doesn't cover the movie; toggled by the eye button next to Queue) */}
       {showChatPopups && incomingToast && (!sidebarOpen || sideTab !== 'chat') && (
         <button
@@ -1834,17 +1841,6 @@ export function WatchPartyView({
             <span className="block truncate text-xs font-medium">{incomingToast.text}</span>
           </span>
         </button>
-      )}
-
-      {/* Group Buffer Wait Pill (visible to everyone when 1 member buffers) */}
-      {bufferWaitLabel && (
-        <div
-          role="status"
-          className="sv-toast-in pointer-events-none fixed top-16 left-1/2 z-[10002] inline-flex max-w-[280px] -translate-x-1/2 items-center gap-2 rounded-full border border-amber-400/50 bg-black/85 px-3.5 py-1.5 text-xs font-medium text-amber-200 shadow-xl backdrop-blur-md"
-        >
-          <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-amber-400" />
-          <span className="truncate">Waiting for {bufferWaitLabel}…</span>
-        </div>
       )}
 
       {/* Jump to Host Catch-up Pill */}
