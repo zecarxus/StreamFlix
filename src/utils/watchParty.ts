@@ -3,6 +3,7 @@ import {
   deleteField,
   doc,
   getDoc,
+  increment,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -348,7 +349,7 @@ export async function updateRoomPlayback(
     isPlaying: boolean;
     playbackTime: number;
     playbackRate?: number;
-    syncVersion: number;
+    syncVersion?: number;
   },
 ): Promise<void> {
   const safeTime =
@@ -363,7 +364,7 @@ export async function updateRoomPlayback(
     isPlaying: patch.isPlaying,
     playbackTime: Math.round(safeTime * 10) / 10,
     playbackRate: safeRate,
-    syncVersion: patch.syncVersion,
+    syncVersion: increment(1),
     updatedAt: serverTimestamp(),
   });
 }

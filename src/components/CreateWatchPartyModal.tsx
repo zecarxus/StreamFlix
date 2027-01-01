@@ -35,7 +35,7 @@ export function CreateWatchPartyModal({
   onRoomCreated,
 }: CreateWatchPartyModalProps) {
   const [privacy, setPrivacy] = useState<'invite' | 'code'>('invite');
-  const [controlMode, setControlMode] = useState<'host' | 'everyone'>('host');
+  const [controlMode, setControlMode] = useState<'host' | 'everyone'>('everyone');
   const [selectedUids, setSelectedUids] = useState<string[]>([]);
   const [search, setSearch] = useState('');
   const [creating, setCreating] = useState(false);

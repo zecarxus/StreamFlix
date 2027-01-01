@@ -262,6 +262,15 @@ export function WatchPartyView({
   const edgeSwipeStartXRef = useRef<number | null>(null);
   const drawerSwipeStartRef = useRef<{ x: number; y: number; ignore: boolean } | null>(null);
   const lastStatusWriteRef = useRef(0);
+  const lastMemberStateRef = useRef<WatchRoomMember['state'] | null>(null);
+  const playbackDebounceRef = useRef<number | null>(null);
+  const pendingPlaybackRef = useRef<{ isPlaying: boolean; playbackTime: number } | null>(null);
+  const autoBufferTimerRef = useRef<number | null>(null);
+  const autoBufferResumeTimerRef = useRef<number | null>(null);
+  const autoBufferPausedRef = useRef(false);
+  const manualActionCooldownUntilRef = useRef(0);
+  const lastBroadcastPlayingRef = useRef<boolean | null>(null);
+  const [waitingForBufferName, setWaitingForBufferName] = useState<string | null>(null);
   const lastCountdownAtRef = useRef<number>(0);
   const countdownTimersRef = useRef<number[]>([]);
   const localTimeRef = useRef(0);
@@ -287,6 +296,9 @@ export function WatchPartyView({
   useEffect(() => {
     roomRef.current = room;
     isHostRef.current = Boolean(room && room.hostId === profile.uid);
+    if (room) {
+      lastBroadcastPlayingRef.current = room.isPlaying;
+    }
   }, [room, profile.uid]);
 
   useEffect(() => {
@@ -361,6 +373,11 @@ export function WatchPartyView({
       if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current);
       if (autoHideTimerRef.current !== null) window.clearTimeout(autoHideTimerRef.current);
       if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
+      if (playbackDebounceRef.current !== null) window.clearTimeout(playbackDebounceRef.current);
+      if (autoBufferTimerRef.current !== null) window.clearTimeout(autoBufferTimerRef.current);
+      if (autoBufferResumeTimerRef.current !== null) {
+        window.clearTimeout(autoBufferResumeTimerRef.current);
+      }
       countdownTimersRef.current.forEach((id) => window.clearTimeout(id));
       countdownTimersRef.current = [];
       onNowWatchingChange?.(null);
@@ -701,8 +718,20 @@ export function WatchPartyView({
               m.kind !== 'system' &&
               m.senderId !== profile.uid,
           );
+          const freshPlaybackSystem = list.filter(
+            (m) =>
+              !seenMsgIdsRef.current.has(m.id) &&
+              m.kind === 'system' &&
+              /(paused at|resumed at|Waiting for )/i.test(m.text),
+          );
           const anyNewMsg = list.some((m) => !seenMsgIdsRef.current.has(m.id) && m.kind !== 'system');
           for (const m of list) seenMsgIdsRef.current.add(m.id);
+          if (freshPlaybackSystem.length > 0) {
+            const latestSys = freshPlaybackSystem[freshPlaybackSystem.length - 1];
+            setJoinToast(latestSys.text);
+            if (joinToastTimerRef.current !== null) window.clearTimeout(joinToastTimerRef.current);
+            joinToastTimerRef.current = window.setTimeout(() => setJoinToast(null), 2600);
+          }
           if (anyNewMsg && sidebarOpenRef.current) {
             bumpDrawerCooldown();
           }
@@ -945,9 +974,103 @@ export function WatchPartyView({
     };
   }, [room?.id, room?.streamUrl, room?.pageUrl, room?.title, room?.format, room?.posterUrl, room?.playbackKind]);
 
-  const driftSec = room && room.playbackKind === 'video' ? Math.abs(localTime - room.playbackTime) : 0;
+  // Derive live host timestamp from member heartbeat (not frozen room.playbackTime)
+  const hostMemberLive = room ? members.find((m) => m.uid === room.hostId) : undefined;
+  const hostLastSeenMs =
+    hostMemberLive &&
+    hostMemberLive.lastSeenAt &&
+    typeof (hostMemberLive.lastSeenAt as { toMillis?: () => number }).toMillis === 'function'
+      ? (hostMemberLive.lastSeenAt as { toMillis: () => number }).toMillis()
+      : 0;
+  const hostRecentlyActive = hostLastSeenMs > 0 && Date.now() - hostLastSeenMs < 25_000;
+  const hostLiveTime =
+    hostMemberLive && hostRecentlyActive && Number.isFinite(hostMemberLive.currentTime)
+      ? hostMemberLive.currentTime
+      : room?.playbackTime ?? 0;
+
+  // Detect any active (non-stale) member currently buffering so everyone stays locked together
+  const activeBufferingMember = useMemo(() => {
+    if (!room || room.playbackKind !== 'video') return null;
+    const now = Date.now();
+    return (
+      members.find((m) => {
+        if (m.state !== 'buffering') return false;
+        const ts =
+          m.lastSeenAt && typeof (m.lastSeenAt as { toMillis?: () => number }).toMillis === 'function'
+            ? (m.lastSeenAt as { toMillis: () => number }).toMillis()
+            : now;
+        return now - ts < 25_000;
+      }) || null
+    );
+  }, [room, members]);
+
+  const bufferWaitLabel =
+    waitingForBufferName ||
+    (activeBufferingMember ? activeBufferingMember.displayName || activeBufferingMember.username : null);
+
+  // Host coordinates "1 buffers → all buffer" so only one device writes pause/resume
+  useEffect(() => {
+    if (!room || room.playbackKind !== 'video' || !isHost) return;
+
+    if (activeBufferingMember && room.isPlaying && !autoBufferPausedRef.current) {
+      if (Date.now() < manualActionCooldownUntilRef.current) return;
+      if (autoBufferTimerRef.current !== null) return;
+      const targetName = activeBufferingMember.displayName || activeBufferingMember.username;
+      const targetTime = Math.min(
+        localTimeRef.current || room.playbackTime,
+        Number.isFinite(activeBufferingMember.currentTime)
+          ? activeBufferingMember.currentTime
+          : room.playbackTime,
+      );
+      autoBufferTimerRef.current = window.setTimeout(() => {
+        autoBufferTimerRef.current = null;
+        autoBufferPausedRef.current = true;
+        setWaitingForBufferName(targetName);
+        lastBroadcastPlayingRef.current = false;
+        void updateRoomPlayback(room.id, {
+          isPlaying: false,
+          playbackTime: targetTime,
+          playbackRate: defaultPlaybackRate,
+        }).catch(() => {});
+        void sendRoomSystemMessage(
+          room.id,
+          profile,
+          `Waiting for ${targetName} to buffer at ${formatPartyTimestamp(targetTime)}`,
+        );
+
+        if (autoBufferResumeTimerRef.current !== null) {
+          window.clearTimeout(autoBufferResumeTimerRef.current);
+        }
+        // Hold paused briefly so the lagging device fills its buffer, then resume all together
+        autoBufferResumeTimerRef.current = window.setTimeout(() => {
+          autoBufferResumeTimerRef.current = null;
+          if (!autoBufferPausedRef.current) return;
+          autoBufferPausedRef.current = false;
+          setWaitingForBufferName(null);
+          lastBroadcastPlayingRef.current = true;
+          void updateRoomPlayback(room.id, {
+            isPlaying: true,
+            playbackTime: targetTime,
+            playbackRate: defaultPlaybackRate,
+          }).catch(() => {});
+        }, 3200);
+      }, 450);
+    } else if (!activeBufferingMember && autoBufferTimerRef.current !== null) {
+      window.clearTimeout(autoBufferTimerRef.current);
+      autoBufferTimerRef.current = null;
+    }
+  }, [room, isHost, activeBufferingMember, defaultPlaybackRate, profile]);
+
+  const driftSec =
+    room && room.playbackKind === 'video' ? Math.abs(localTime - hostLiveTime) : 0;
   const showJumpToHost = Boolean(
-    room && room.playbackKind === 'video' && !isHost && driftSec > 4,
+    room &&
+      room.playbackKind === 'video' &&
+      !isHost &&
+      room.isPlaying &&
+      !bufferWaitLabel &&
+      hostRecentlyActive &&
+      driftSec > 6,
   );
 
   const handleCopyCode = async () => {
@@ -967,21 +1090,65 @@ export function WatchPartyView({
       setLocalTime(evt.currentTime);
 
       const now = Date.now();
-      if (evt.force || now - lastStatusWriteRef.current > 4000) {
+      const stateChanged = lastMemberStateRef.current !== evt.state;
+      // Push state transitions (especially buffering / watching / paused) immediately
+      if (evt.force || stateChanged || now - lastStatusWriteRef.current > 3500) {
+        lastMemberStateRef.current = evt.state;
         lastStatusWriteRef.current = now;
         void updateMemberStatus(room.id, profile.uid, evt.state, evt.currentTime).catch(() => {});
       }
 
       if (evt.force && canControlPlayback && room.playbackKind === 'video') {
-        void updateRoomPlayback(room.id, {
+        // Manual play/pause/seek cancels any pending auto-buffer resume
+        manualActionCooldownUntilRef.current = now + 1500;
+        if (autoBufferTimerRef.current !== null) {
+          window.clearTimeout(autoBufferTimerRef.current);
+          autoBufferTimerRef.current = null;
+        }
+        if (autoBufferResumeTimerRef.current !== null) {
+          window.clearTimeout(autoBufferResumeTimerRef.current);
+          autoBufferResumeTimerRef.current = null;
+        }
+        autoBufferPausedRef.current = false;
+        setWaitingForBufferName(null);
+
+        // Coalesce spam-taps over 220ms into one clean atomic Firestore update
+        pendingPlaybackRef.current = {
           isPlaying: evt.isPlaying,
           playbackTime: evt.currentTime,
-          playbackRate: defaultPlaybackRate,
-          syncVersion: room.syncVersion + 1,
-        }).catch(() => {});
+        };
+        if (playbackDebounceRef.current !== null) {
+          window.clearTimeout(playbackDebounceRef.current);
+        }
+        playbackDebounceRef.current = window.setTimeout(() => {
+          playbackDebounceRef.current = null;
+          const next = pendingPlaybackRef.current;
+          pendingPlaybackRef.current = null;
+          if (!next) return;
+          const prevPlaying =
+            lastBroadcastPlayingRef.current !== null
+              ? lastBroadcastPlayingRef.current
+              : room.isPlaying;
+          lastBroadcastPlayingRef.current = next.isPlaying;
+          void updateRoomPlayback(room.id, {
+            isPlaying: next.isPlaying,
+            playbackTime: next.playbackTime,
+            playbackRate: defaultPlaybackRate,
+          }).catch(() => {});
+          // Post a quiet system line in Chat (no unread badge) only when play/pause actually flips
+          if (prevPlaying !== next.isPlaying) {
+            const actorName = (profile.displayName || profile.username).trim() || profile.username;
+            const action = next.isPlaying ? 'resumed' : 'paused';
+            void sendRoomSystemMessage(
+              room.id,
+              profile,
+              `${actorName} ${action} at ${formatPartyTimestamp(next.playbackTime)}`,
+            );
+          }
+        }, 220);
       }
     },
-    [room, profile.uid, canControlPlayback, defaultPlaybackRate],
+    [room, profile, canControlPlayback, defaultPlaybackRate],
   );
 
   const handleSendChat = async (e: FormEvent) => {
@@ -1616,6 +1783,17 @@ export function WatchPartyView({
         </button>
       )}
 
+      {/* Group Buffer Wait Pill (visible to everyone when 1 member buffers) */}
+      {bufferWaitLabel && (
+        <div
+          role="status"
+          className="sv-toast-in pointer-events-none fixed top-16 left-1/2 z-[10002] inline-flex max-w-[280px] -translate-x-1/2 items-center gap-2 rounded-full border border-amber-400/50 bg-black/85 px-3.5 py-1.5 text-xs font-medium text-amber-200 shadow-xl backdrop-blur-md"
+        >
+          <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-amber-400" />
+          <span className="truncate">Waiting for {bufferWaitLabel}…</span>
+        </div>
+      )}
+
       {/* Jump to Host Catch-up Pill */}
       {showJumpToHost && (
         <button
@@ -1623,16 +1801,14 @@ export function WatchPartyView({
           onClick={(e) => {
             e.stopPropagation();
             setSeekCommand({
-              time: hostMember?.currentTime ?? room.playbackTime,
+              time: hostLiveTime,
               nonce: Date.now(),
             });
           }}
           className="fixed top-16 left-4 z-[10000] inline-flex items-center gap-1.5 rounded-full border border-[var(--sv-accent)] bg-black/80 px-3 py-1.5 text-xs font-semibold text-white shadow-lg transition hover:scale-105"
         >
           <Crown className="h-3.5 w-3.5 text-[var(--sv-accent)]" />
-          <span>
-            Jump to Host ({formatPartyTimestamp(hostMember?.currentTime ?? room.playbackTime)})
-          </span>
+          <span>Jump to Host ({formatPartyTimestamp(hostLiveTime)})</span>
         </button>
       )}
 
