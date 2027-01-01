@@ -168,7 +168,7 @@ export function WatchPartyView({
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [showChatPopups, setShowChatPopups] = useState<boolean>(() => {
     try {
-      return window.localStorage.getItem('sv_wp_show_chat_popups_v1') === '1';
+      return window.localStorage.getItem('sv_wp_show_chat_popups_v2') === '1';
     } catch {
       return false;
     }
@@ -270,6 +270,10 @@ export function WatchPartyView({
   const autoBufferPausedRef = useRef(false);
   const manualActionCooldownUntilRef = useRef(0);
   const lastBroadcastPlayingRef = useRef<boolean | null>(null);
+  const didLateJoinSyncRef = useRef<string | null>(null);
+  const hostSampleRef = useRef<{ time: number; receivedAt: number }>({ time: 0, receivedAt: 0 });
+  const driftConfirmTimerRef = useRef<number | null>(null);
+  const [jumpToHostReady, setJumpToHostReady] = useState(false);
   const [waitingForBufferName, setWaitingForBufferName] = useState<string | null>(null);
   const lastCountdownAtRef = useRef<number>(0);
   const countdownTimersRef = useRef<number[]>([]);
@@ -377,6 +381,9 @@ export function WatchPartyView({
       if (autoBufferTimerRef.current !== null) window.clearTimeout(autoBufferTimerRef.current);
       if (autoBufferResumeTimerRef.current !== null) {
         window.clearTimeout(autoBufferResumeTimerRef.current);
+      }
+      if (driftConfirmTimerRef.current !== null) {
+        window.clearTimeout(driftConfirmTimerRef.current);
       }
       countdownTimersRef.current.forEach((id) => window.clearTimeout(id));
       countdownTimersRef.current = [];
@@ -974,19 +981,45 @@ export function WatchPartyView({
     };
   }, [room?.id, room?.streamUrl, room?.pageUrl, room?.title, room?.format, room?.posterUrl, room?.playbackKind]);
 
-  // Derive live host timestamp from member heartbeat (not frozen room.playbackTime)
+  // Derive live host timestamp from member heartbeat using local receipt time (immune to device clock skew)
   const hostMemberLive = room ? members.find((m) => m.uid === room.hostId) : undefined;
-  const hostLastSeenMs =
-    hostMemberLive &&
-    hostMemberLive.lastSeenAt &&
-    typeof (hostMemberLive.lastSeenAt as { toMillis?: () => number }).toMillis === 'function'
-      ? (hostMemberLive.lastSeenAt as { toMillis: () => number }).toMillis()
-      : 0;
-  const hostRecentlyActive = hostLastSeenMs > 0 && Date.now() - hostLastSeenMs < 25_000;
-  const hostLiveTime =
-    hostMemberLive && hostRecentlyActive && Number.isFinite(hostMemberLive.currentTime)
+  const hostHeartbeatTime =
+    hostMemberLive && Number.isFinite(hostMemberLive.currentTime)
       ? hostMemberLive.currentTime
       : room?.playbackTime ?? 0;
+
+  useEffect(() => {
+    if (!room || !hostMemberLive) return;
+    if (hostSampleRef.current.time !== hostHeartbeatTime) {
+      hostSampleRef.current = { time: hostHeartbeatTime, receivedAt: Date.now() };
+    }
+  }, [room?.id, hostMemberLive, hostHeartbeatTime]);
+
+  const hostRecentlyActive =
+    Boolean(hostMemberLive) &&
+    hostSampleRef.current.receivedAt > 0 &&
+    Date.now() - hostSampleRef.current.receivedAt < 30_000;
+  const hostElapsedSec =
+    room?.isPlaying && hostRecentlyActive
+      ? Math.min(6, Math.max(0, (Date.now() - hostSampleRef.current.receivedAt) / 1000))
+      : 0;
+  const hostLiveTime =
+    hostMemberLive && Number.isFinite(hostMemberLive.currentTime)
+      ? hostHeartbeatTime + hostElapsedSec
+      : room?.playbackTime ?? 0;
+
+  // Auto-jump a late-joining guest directly to the host's live time once on entry
+  useEffect(() => {
+    if (!room || room.playbackKind !== 'video' || isHost) return;
+    if (didLateJoinSyncRef.current === room.id) return;
+    if (!hostMemberLive || hostLiveTime < 4) return;
+    if (localTime > 0.2 && localTime < 3 && Math.abs(hostLiveTime - localTime) > 4) {
+      didLateJoinSyncRef.current = room.id;
+      setSeekCommand({ time: hostLiveTime, nonce: Date.now() });
+    } else if (localTime >= 3 && Math.abs(hostLiveTime - localTime) <= 6) {
+      didLateJoinSyncRef.current = room.id;
+    }
+  }, [room, isHost, hostMemberLive, hostLiveTime, localTime]);
 
   // Detect any active (non-stale) member currently buffering so everyone stays locked together
   const activeBufferingMember = useMemo(() => {
@@ -1061,17 +1094,37 @@ export function WatchPartyView({
     }
   }, [room, isHost, activeBufferingMember, defaultPlaybackRate, profile]);
 
-  const driftSec =
+  const rawDriftSec =
     room && room.playbackKind === 'video' ? Math.abs(localTime - hostLiveTime) : 0;
-  const showJumpToHost = Boolean(
+  const needsJumpNow = Boolean(
     room &&
       room.playbackKind === 'video' &&
       !isHost &&
       room.isPlaying &&
       !bufferWaitLabel &&
       hostRecentlyActive &&
-      driftSec > 6,
+      localTime >= 1 &&
+      rawDriftSec > 8,
   );
+
+  // Require 3 full seconds of sustained >8s drift before showing Jump to Host (prevents random flashes when tapping Chat)
+  useEffect(() => {
+    if (needsJumpNow) {
+      if (jumpToHostReady || driftConfirmTimerRef.current !== null) return;
+      driftConfirmTimerRef.current = window.setTimeout(() => {
+        driftConfirmTimerRef.current = null;
+        setJumpToHostReady(true);
+      }, 3000);
+    } else {
+      if (driftConfirmTimerRef.current !== null) {
+        window.clearTimeout(driftConfirmTimerRef.current);
+        driftConfirmTimerRef.current = null;
+      }
+      if (jumpToHostReady) setJumpToHostReady(false);
+    }
+  }, [needsJumpNow, jumpToHostReady]);
+
+  const showJumpToHost = needsJumpNow && jumpToHostReady;
 
   const handleCopyCode = async () => {
     if (!room) return;
@@ -2048,7 +2101,7 @@ export function WatchPartyView({
               setShowChatPopups((prev) => {
                 const next = !prev;
                 try {
-                  window.localStorage.setItem('sv_wp_show_chat_popups_v1', next ? '1' : '0');
+                  window.localStorage.setItem('sv_wp_show_chat_popups_v2', next ? '1' : '0');
                 } catch {
                   // Ignore storage errors
                 }
