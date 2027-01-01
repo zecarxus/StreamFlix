@@ -272,9 +272,35 @@ export function WatchPartyView({
   const lastBroadcastPlayingRef = useRef<boolean | null>(null);
   const didLateJoinSyncRef = useRef<string | null>(null);
   const hostSampleRef = useRef<{ time: number; receivedAt: number }>({ time: 0, receivedAt: 0 });
+  const serverOffsetMsRef = useRef<number | null>(null);
+  const [serverOffsetMs, setServerOffsetMs] = useState<number | null>(null);
+  const pendingClockWriteRef = useRef<{ sentAt: number; ackAt: number | null } | null>(null);
+  const roomAnchorRef = useRef<{
+    playbackTime: number;
+    isPlaying: boolean;
+    playbackRate: number;
+    updatedAtMs: number;
+    localReceivedAt: number;
+    hasServerTime: boolean;
+    syncVersion: number;
+  }>({
+    playbackTime: initialRoom?.playbackTime ?? 0,
+    isPlaying: initialRoom?.isPlaying ?? false,
+    playbackRate: initialRoom?.playbackRate ?? 1,
+    updatedAtMs: 0,
+    localReceivedAt: Date.now(),
+    hasServerTime: false,
+    syncVersion: initialRoom?.syncVersion ?? 0,
+  });
+  const [roomAnchorState, setRoomAnchorState] = useState({
+    updatedAtMs: 0,
+    localReceivedAt: Date.now(),
+    hasServerTime: false,
+  });
   const driftConfirmTimerRef = useRef<number | null>(null);
   const [jumpToHostReady, setJumpToHostReady] = useState(false);
-  const [waitingForBufferName, setWaitingForBufferName] = useState<string | null>(null);
+  const [groupBufferActive, setGroupBufferActive] = useState(false);
+  const [partyBarChatVisible, setPartyBarChatVisible] = useState(true);
   const lastCountdownAtRef = useRef<number>(0);
   const countdownTimersRef = useRef<number[]>([]);
   const localTimeRef = useRef(0);
@@ -525,7 +551,50 @@ export function WatchPartyView({
           setRoom(null);
           return;
         }
-        const data = snap.data() as WatchRoom;
+        const data = snap.data() as WatchRoom & {
+          updatedAt?: { toMillis?: () => number; seconds?: number };
+        };
+        const rawUpdated = data.updatedAt;
+        const serverUpdatedAtMs =
+          rawUpdated && typeof rawUpdated.toMillis === 'function'
+            ? rawUpdated.toMillis()
+            : rawUpdated && typeof rawUpdated.seconds === 'number'
+              ? rawUpdated.seconds * 1000
+              : 0;
+        const now = Date.now();
+        const isConfirmed = !snap.metadata.hasPendingWrites && serverUpdatedAtMs > 0;
+        const prevAnchor = roomAnchorRef.current;
+        if (isConfirmed && data.syncVersion >= prevAnchor.syncVersion) {
+          roomAnchorRef.current = {
+            playbackTime: data.playbackTime,
+            isPlaying: data.isPlaying,
+            playbackRate: data.playbackRate || 1,
+            updatedAtMs: serverUpdatedAtMs,
+            localReceivedAt: now,
+            hasServerTime: true,
+            syncVersion: data.syncVersion,
+          };
+          setRoomAnchorState({
+            updatedAtMs: serverUpdatedAtMs,
+            localReceivedAt: now,
+            hasServerTime: true,
+          });
+        } else if (data.syncVersion > prevAnchor.syncVersion) {
+          roomAnchorRef.current = {
+            playbackTime: data.playbackTime,
+            isPlaying: data.isPlaying,
+            playbackRate: data.playbackRate || 1,
+            updatedAtMs: prevAnchor.updatedAtMs,
+            localReceivedAt: now,
+            hasServerTime: false,
+            syncVersion: data.syncVersion,
+          };
+          setRoomAnchorState({
+            updatedAtMs: prevAnchor.updatedAtMs,
+            localReceivedAt: now,
+            hasServerTime: false,
+          });
+        }
         setRoom(data);
         setRoomError(null);
       },
@@ -614,6 +683,36 @@ export function WatchPartyView({
             setJoinToast(joinLabel);
             if (joinToastTimerRef.current !== null) window.clearTimeout(joinToastTimerRef.current);
             joinToastTimerRef.current = window.setTimeout(() => setJoinToast(null), 3400);
+          }
+        }
+        if (!snap.metadata.hasPendingWrites && pendingClockWriteRef.current) {
+          const selfDoc = list.find((m) => m.uid === profile.uid);
+          const rawSeen = selfDoc?.lastSeenAt as
+            | { toMillis?: () => number; seconds?: number }
+            | undefined;
+          const serverMs =
+            rawSeen && typeof rawSeen.toMillis === 'function'
+              ? rawSeen.toMillis()
+              : rawSeen && typeof rawSeen.seconds === 'number'
+                ? rawSeen.seconds * 1000
+                : 0;
+          const pending = pendingClockWriteRef.current;
+          if (serverMs > 0) {
+            const endAt = pending.ackAt ?? Date.now();
+            const rtt = endAt - pending.sentAt;
+            pendingClockWriteRef.current = null;
+            if (rtt >= 0 && rtt < 2500) {
+              const sampleOffset = serverMs - (pending.sentAt + rtt / 2);
+              const prevOffset = serverOffsetMsRef.current;
+              const nextOffset =
+                prevOffset === null
+                  ? Math.round(sampleOffset)
+                  : Math.round(prevOffset * 0.6 + sampleOffset * 0.4);
+              serverOffsetMsRef.current = nextOffset;
+              if (prevOffset === null || Math.abs(nextOffset - prevOffset) > 25) {
+                setServerOffsetMs(nextOffset);
+              }
+            }
           }
         }
         setMembers(list);
@@ -1020,67 +1119,72 @@ export function WatchPartyView({
           m.lastSeenAt && typeof (m.lastSeenAt as { toMillis?: () => number }).toMillis === 'function'
             ? (m.lastSeenAt as { toMillis: () => number }).toMillis()
             : now;
-        return now - ts < 25_000;
+        return now - ts < 15_000;
       }) || null
     );
   }, [room, members]);
 
-  const bufferWaitLabel =
-    waitingForBufferName ||
-    (activeBufferingMember ? activeBufferingMember.displayName || activeBufferingMember.username : null);
+  const isGroupBuffering = Boolean(
+    room &&
+      room.playbackKind === 'video' &&
+      (groupBufferActive || activeBufferingMember),
+  );
 
-  // Host coordinates "1 buffers → all buffer" so only one device writes pause/resume
+  const getAuthoritativeRoomTime = useCallback(() => {
+    const anchor = roomAnchorRef.current;
+    const baseTime = Number.isFinite(anchor.playbackTime) ? Math.max(0, anchor.playbackTime) : 0;
+    if (!anchor.isPlaying) return baseTime;
+    const rate = Math.max(0.5, Math.min(2.5, anchor.playbackRate || 1));
+    const offset = serverOffsetMsRef.current;
+    const elapsedSec =
+      anchor.hasServerTime && anchor.updatedAtMs > 0 && offset !== null
+        ? Math.max(0, (Date.now() + offset - anchor.updatedAtMs) / 1000)
+        : Math.max(0, (Date.now() - anchor.localReceivedAt) / 1000);
+    return baseTime + Math.min(elapsedSec, 3600) * rate;
+  }, []);
+
+  // Host coordinates "1 buffers → all buffer" silently (never reveals who caused it or pulls time backward)
   useEffect(() => {
     if (!room || room.playbackKind !== 'video' || !isHost) return;
 
     if (activeBufferingMember && room.isPlaying && !autoBufferPausedRef.current) {
       if (Date.now() < manualActionCooldownUntilRef.current) return;
       if (autoBufferTimerRef.current !== null) return;
-      const targetName = activeBufferingMember.displayName || activeBufferingMember.username;
-      const targetTime = Math.min(
-        localTimeRef.current || room.playbackTime,
-        Number.isFinite(activeBufferingMember.currentTime)
-          ? activeBufferingMember.currentTime
-          : room.playbackTime,
-      );
+      const roomRate = Math.max(0.5, Math.min(2.5, room.playbackRate || 1));
       autoBufferTimerRef.current = window.setTimeout(() => {
         autoBufferTimerRef.current = null;
         autoBufferPausedRef.current = true;
-        setWaitingForBufferName(targetName);
+        setGroupBufferActive(true);
+        const holdTime = Math.max(getAuthoritativeRoomTime(), localTimeRef.current || 0);
         lastBroadcastPlayingRef.current = false;
         void updateRoomPlayback(room.id, {
           isPlaying: false,
-          playbackTime: targetTime,
-          playbackRate: defaultPlaybackRate,
+          playbackTime: holdTime,
+          playbackRate: roomRate,
         }).catch(() => {});
-        void sendRoomSystemMessage(
-          room.id,
-          profile,
-          `Waiting for ${targetName} to buffer at ${formatPartyTimestamp(targetTime)}`,
-        );
 
         if (autoBufferResumeTimerRef.current !== null) {
           window.clearTimeout(autoBufferResumeTimerRef.current);
         }
-        // Hold paused briefly so the lagging device fills its buffer, then resume all together
+        // Hold paused briefly so the lagging device fills its buffer, then resume all together at the same frame
         autoBufferResumeTimerRef.current = window.setTimeout(() => {
           autoBufferResumeTimerRef.current = null;
           if (!autoBufferPausedRef.current) return;
           autoBufferPausedRef.current = false;
-          setWaitingForBufferName(null);
+          setGroupBufferActive(false);
           lastBroadcastPlayingRef.current = true;
           void updateRoomPlayback(room.id, {
             isPlaying: true,
-            playbackTime: targetTime,
-            playbackRate: defaultPlaybackRate,
+            playbackTime: holdTime,
+            playbackRate: roomRate,
           }).catch(() => {});
-        }, 3200);
-      }, 450);
+        }, 2600);
+      }, 400);
     } else if (!activeBufferingMember && autoBufferTimerRef.current !== null) {
       window.clearTimeout(autoBufferTimerRef.current);
       autoBufferTimerRef.current = null;
     }
-  }, [room, isHost, activeBufferingMember, defaultPlaybackRate, profile]);
+  }, [room, isHost, activeBufferingMember, getAuthoritativeRoomTime]);
 
   const rawDriftSec =
     room && room.playbackKind === 'video' ? Math.abs(localTime - hostLiveTime) : 0;
@@ -1089,7 +1193,7 @@ export function WatchPartyView({
       room.playbackKind === 'video' &&
       !isHost &&
       room.isPlaying &&
-      !bufferWaitLabel &&
+      !isGroupBuffering &&
       hostRecentlyActive &&
       localTime >= 1 &&
       rawDriftSec > 8,
@@ -1126,22 +1230,40 @@ export function WatchPartyView({
   };
 
   const handlePartyEvent = useCallback(
-    (evt: { isPlaying: boolean; currentTime: number; state: WatchRoomMember['state']; force?: boolean }) => {
+    (evt: {
+      isPlaying: boolean;
+      currentTime: number;
+      state: WatchRoomMember['state'];
+      force?: boolean;
+      reason?: 'play' | 'pause' | 'seek' | 'heartbeat' | 'waiting';
+    }) => {
       if (!room) return;
       setLocalTime(evt.currentTime);
 
       const now = Date.now();
       const stateChanged = lastMemberStateRef.current !== evt.state;
-      // Push state transitions (especially buffering / watching / paused) immediately
-      if (evt.force || stateChanged || now - lastStatusWriteRef.current > 3500) {
+      // Push state transitions immediately and calibrate Firestore server-clock offset
+      if (evt.force || stateChanged || now - lastStatusWriteRef.current > 3000) {
         lastMemberStateRef.current = evt.state;
         lastStatusWriteRef.current = now;
-        void updateMemberStatus(room.id, profile.uid, evt.state, evt.currentTime).catch(() => {});
+        const sentAt = Date.now();
+        pendingClockWriteRef.current = { sentAt, ackAt: null };
+        void updateMemberStatus(room.id, profile.uid, evt.state, evt.currentTime)
+          .then(() => {
+            if (pendingClockWriteRef.current && pendingClockWriteRef.current.sentAt === sentAt) {
+              pendingClockWriteRef.current.ackAt = Date.now();
+            }
+          })
+          .catch(() => {
+            if (pendingClockWriteRef.current && pendingClockWriteRef.current.sentAt === sentAt) {
+              pendingClockWriteRef.current = null;
+            }
+          });
       }
 
       if (evt.force && canControlPlayback && room.playbackKind === 'video') {
         // Manual play/pause/seek cancels any pending auto-buffer resume
-        manualActionCooldownUntilRef.current = now + 1500;
+        manualActionCooldownUntilRef.current = now + 1400;
         if (autoBufferTimerRef.current !== null) {
           window.clearTimeout(autoBufferTimerRef.current);
           autoBufferTimerRef.current = null;
@@ -1151,12 +1273,27 @@ export function WatchPartyView({
           autoBufferResumeTimerRef.current = null;
         }
         autoBufferPausedRef.current = false;
-        setWaitingForBufferName(null);
+        setGroupBufferActive(false);
 
-        // Coalesce spam-taps over 220ms into one clean atomic Firestore update
+        // On play/pause (not deliberate seek), never let a lagging member drag everyone backward
+        let broadcastTime = evt.currentTime;
+        if (evt.reason === 'play' || evt.reason === 'pause') {
+          const authTime = getAuthoritativeRoomTime();
+          if (
+            roomAnchorRef.current.hasServerTime &&
+            evt.currentTime < authTime &&
+            authTime - evt.currentTime < 20
+          ) {
+            broadcastTime = authTime;
+          }
+        }
+
+        const roomRate = Math.max(0.5, Math.min(2.5, room.playbackRate || 1));
+
+        // Coalesce spam-taps over 120ms into one crisp atomic Firestore update
         pendingPlaybackRef.current = {
           isPlaying: evt.isPlaying,
-          playbackTime: evt.currentTime,
+          playbackTime: broadcastTime,
         };
         if (playbackDebounceRef.current !== null) {
           window.clearTimeout(playbackDebounceRef.current);
@@ -1174,7 +1311,7 @@ export function WatchPartyView({
           void updateRoomPlayback(room.id, {
             isPlaying: next.isPlaying,
             playbackTime: next.playbackTime,
-            playbackRate: defaultPlaybackRate,
+            playbackRate: roomRate,
           }).catch(() => {});
           // Post a quiet system line in Chat (no unread badge) only when play/pause actually flips
           if (prevPlaying !== next.isPlaying) {
@@ -1186,10 +1323,10 @@ export function WatchPartyView({
               `${actorName} ${action} at ${formatPartyTimestamp(next.playbackTime)}`,
             );
           }
-        }, 220);
+        }, 120);
       }
     },
-    [room, profile, canControlPlayback, defaultPlaybackRate],
+    [room, profile, canControlPlayback, getAuthoritativeRoomTime],
   );
 
   const handleSendChat = async (e: FormEvent) => {
@@ -1798,8 +1935,8 @@ export function WatchPartyView({
         </div>
       )}
 
-      {/* Standalone Glowing Chat Indicator (lights up only the Chat button in fullscreen when the bar is hidden) */}
-      {!sidebarOpen && unreadChatCount > 0 && (
+      {/* Standalone Glowing Chat Indicator (only shows in fullscreen when the player bar is completely hidden) */}
+      {!sidebarOpen && unreadChatCount > 0 && !partyBarChatVisible && (
         <button
           type="button"
           onClick={(e) => {
@@ -1807,7 +1944,7 @@ export function WatchPartyView({
             openChatDrawer();
           }}
           aria-label={`Open chat (${unreadChatCount} unread)`}
-          className="sv-unread-ping fixed top-4 right-4 z-[10003] inline-flex items-center gap-1.5 rounded-xl border border-rose-300/80 bg-rose-600/95 px-3 py-1.5 text-[11px] font-semibold text-white shadow-xl transition hover:bg-rose-500 active:scale-[0.97]"
+          className="sv-unread-ping fixed top-[max(0.75rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-[10003] inline-flex h-10 items-center gap-1.5 rounded-xl border border-rose-300/80 bg-rose-600/95 px-3.5 text-xs font-semibold text-white shadow-xl transition hover:bg-rose-500 active:scale-[0.97]"
         >
           <MessageSquare className="h-3.5 w-3.5 shrink-0" />
           <span>Chat</span>
@@ -2672,7 +2809,7 @@ export function WatchPartyView({
                         )}
                       </div>
                       <div className="font-mono text-[10px] text-zinc-400 capitalize">
-                        {m.state}
+                        {m.state === 'buffering' ? 'watching' : m.state}
                         {room.playbackKind === 'video'
                           ? ` · ${formatPartyTimestamp(m.currentTime)}`
                           : ''}
@@ -3600,13 +3737,20 @@ export function WatchPartyView({
                 partySync={{
                   isPlaying: room.isPlaying,
                   playbackTime: room.playbackTime,
+                  playbackRate: room.playbackRate || 1,
                   syncVersion: room.syncVersion,
+                  updatedAtMs: roomAnchorState.updatedAtMs,
+                  localReceivedAt: roomAnchorState.localReceivedAt,
+                  serverOffsetMs,
+                  hasServerTime: roomAnchorState.hasServerTime,
                   canControl: canControlPlayback,
                 }}
                 partySeekCommand={seekCommand}
                 onPartyEvent={handlePartyEvent}
                 onOpenPartyChat={openChatDrawer}
                 partyUnreadCount={unreadChatCount}
+                onPartyBarChatVisibleChange={setPartyBarChatVisible}
+                partyBuffering={isGroupBuffering}
               />
             ) : (
               <div className="space-y-2">
@@ -3616,6 +3760,7 @@ export function WatchPartyView({
                   isLive
                   onOpenPartyChat={openChatDrawer}
                   partyUnreadCount={unreadChatCount}
+                  onPartyBarChatVisibleChange={setPartyBarChatVisible}
                 />
                 <div className="rounded-xl border border-[var(--sv-border)] bg-[var(--sv-surface)] px-3.5 py-2 text-[11px] text-[var(--sv-muted)]">
                   Live sports embed: everyone watches the same channel together with live chat,

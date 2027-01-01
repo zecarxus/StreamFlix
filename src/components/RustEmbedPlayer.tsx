@@ -12,6 +12,7 @@ interface RustEmbedPlayerProps {
   isLive?: boolean;
   onOpenPartyChat?: () => void;
   partyUnreadCount?: number;
+  onPartyBarChatVisibleChange?: (visible: boolean) => void;
 }
 
 /**
@@ -28,6 +29,7 @@ export function RustEmbedPlayer({
   isLive = false,
   onOpenPartyChat,
   partyUnreadCount = 0,
+  onPartyBarChatVisibleChange,
 }: RustEmbedPlayerProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const hideTimerRef = useRef<number | null>(null);
@@ -75,6 +77,18 @@ export function RustEmbedPlayer({
     scheduleHideBar();
     return clearHideTimer;
   }, [isFullscreen, clearHideTimer, scheduleHideBar]);
+
+  useEffect(() => {
+    if (!onPartyBarChatVisibleChange) return;
+    onPartyBarChatVisibleChange(!isFullscreen || barVisible);
+  }, [isFullscreen, barVisible, onPartyBarChatVisibleChange]);
+
+  useEffect(() => {
+    if (!onPartyBarChatVisibleChange) return;
+    return () => {
+      onPartyBarChatVisibleChange(true);
+    };
+  }, [onPartyBarChatVisibleChange]);
 
   // Hide the sticky app header and lock scroll while fullscreen (matches VideoTheater)
   useEffect(() => {
@@ -301,7 +315,7 @@ export function RustEmbedPlayer({
                   aria-label="Open party chat"
                   className={`inline-flex h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold backdrop-blur-sm transition ${
                     partyUnreadCount > 0
-                      ? 'border-rose-300 bg-rose-500/90 text-white hover:bg-rose-500'
+                      ? 'sv-unread-ping border-rose-300 bg-rose-500/90 text-white hover:bg-rose-500'
                       : 'border-white/25 bg-black/70 text-white hover:border-[#A855F7] hover:bg-black/90'
                   }`}
                 >

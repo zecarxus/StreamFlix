@@ -44,13 +44,20 @@ interface VideoTheaterProps {
   onOpenWatchParty?: () => void;
   onOpenPartyChat?: () => void;
   partyUnreadCount?: number;
+  onPartyBarChatVisibleChange?: (visible: boolean) => void;
+  partyBuffering?: boolean;
   onMinimizeToMini?: (currentTime: number) => void;
   initialTime?: number;
   onProgressUpdate?: (currentTime: number, duration: number) => void;
   partySync?: {
     isPlaying: boolean;
     playbackTime: number;
+    playbackRate?: number;
     syncVersion: number;
+    updatedAtMs?: number;
+    localReceivedAt?: number;
+    serverOffsetMs?: number | null;
+    hasServerTime?: boolean;
     canControl: boolean;
   };
   partySeekCommand?: { time: number; nonce: number } | null;
@@ -59,6 +66,7 @@ interface VideoTheaterProps {
     currentTime: number;
     state: 'ready' | 'watching' | 'paused' | 'buffering';
     force?: boolean;
+    reason?: 'play' | 'pause' | 'seek' | 'heartbeat' | 'waiting';
   }) => void;
 }
 
@@ -100,6 +108,8 @@ export function VideoTheater({
   onOpenWatchParty,
   onOpenPartyChat,
   partyUnreadCount = 0,
+  onPartyBarChatVisibleChange,
+  partyBuffering = false,
   onMinimizeToMini,
   initialTime = 0,
   onProgressUpdate,
@@ -158,6 +168,15 @@ export function VideoTheater({
   const [nativeRelayUrl, setNativeRelayUrl] = useState<string | null>(null);
   const [nativeRelayFailed, setNativeRelayFailed] = useState(false);
   const isRemoteSyncRef = useRef(false);
+  const remoteSyncTimerRef = useRef<number | null>(null);
+  const remoteSyncGuardUntilRef = useRef(0);
+  const lastRemoteSeekTargetRef = useRef<number | null>(null);
+  const lastRemoteSeekAtRef = useRef(0);
+  const lastDriftSeekAtRef = useRef(0);
+  const partySyncRef = useRef(partySync);
+  partySyncRef.current = partySync;
+  const partyBufferingRef = useRef(partyBuffering);
+  partyBufferingRef.current = partyBuffering;
   const lastAppliedSyncVersionRef = useRef<number>(0);
   const appliedInitialTimeRef = useRef(false);
   const lastProgressReportRef = useRef(0);
@@ -212,7 +231,54 @@ export function VideoTheater({
     return () => window.clearInterval(timer);
   }, [theaterGlow, isPlaying, isStageFullscreen]);
 
-  // Apply remote Watch Party playback commands without echoing them back
+  const getPartyTargetTime = useCallback(
+    (sync: NonNullable<VideoTheaterProps['partySync']>) => {
+      const baseTime = Number.isFinite(sync.playbackTime) ? Math.max(0, sync.playbackTime) : 0;
+      if (!sync.isPlaying) return baseTime;
+      const rate =
+        typeof sync.playbackRate === 'number' && Number.isFinite(sync.playbackRate)
+          ? Math.max(0.5, Math.min(2.5, sync.playbackRate))
+          : 1;
+      let elapsedSec = 0;
+      if (
+        sync.hasServerTime &&
+        typeof sync.updatedAtMs === 'number' &&
+        sync.updatedAtMs > 0 &&
+        typeof sync.serverOffsetMs === 'number'
+      ) {
+        elapsedSec = Math.max(0, (Date.now() + sync.serverOffsetMs - sync.updatedAtMs) / 1000);
+      } else if (typeof sync.localReceivedAt === 'number' && sync.localReceivedAt > 0) {
+        elapsedSec = Math.max(0, (Date.now() - sync.localReceivedAt) / 1000);
+      }
+      return baseTime + Math.min(elapsedSec, 3600) * rate;
+    },
+    [],
+  );
+
+  const armRemoteSyncGuard = useCallback((ms = 950) => {
+    isRemoteSyncRef.current = true;
+    remoteSyncGuardUntilRef.current = Date.now() + ms;
+    if (remoteSyncTimerRef.current !== null) {
+      window.clearTimeout(remoteSyncTimerRef.current);
+    }
+    remoteSyncTimerRef.current = window.setTimeout(() => {
+      remoteSyncTimerRef.current = null;
+      if (Date.now() >= remoteSyncGuardUntilRef.current) {
+        isRemoteSyncRef.current = false;
+      }
+    }, ms);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (remoteSyncTimerRef.current !== null) {
+        window.clearTimeout(remoteSyncTimerRef.current);
+      }
+    },
+    [],
+  );
+
+  // Apply remote Watch Party playback commands with exact server-clock projection
   useEffect(() => {
     if (!partySync) return;
     if (partySync.syncVersion === lastAppliedSyncVersionRef.current) return;
@@ -220,34 +286,118 @@ export function VideoTheater({
     const el = videoRef.current;
     if (!el) return;
 
-    isRemoteSyncRef.current = true;
-    const drift = Math.abs(el.currentTime - partySync.playbackTime);
-    if (Number.isFinite(partySync.playbackTime) && drift > 2.2) {
-      el.currentTime = Math.max(0, partySync.playbackTime);
-      setCurrentTime(el.currentTime);
+    const baseRate =
+      typeof partySync.playbackRate === 'number' && Number.isFinite(partySync.playbackRate)
+        ? Math.max(0.5, Math.min(2.5, partySync.playbackRate))
+        : 1;
+    const targetTime = getPartyTargetTime(partySync);
+
+    armRemoteSyncGuard(950);
+    if (!partySync.isPlaying) {
+      if (!el.paused) el.pause();
+      if (Number.isFinite(partySync.playbackTime) && Math.abs(el.currentTime - partySync.playbackTime) > 0.18) {
+        const clamped = Math.max(0, partySync.playbackTime);
+        el.currentTime = clamped;
+        setCurrentTime(clamped);
+        lastRemoteSeekTargetRef.current = clamped;
+        lastRemoteSeekAtRef.current = Date.now();
+      }
+      if (Math.abs(el.playbackRate - baseRate) > 0.01) {
+        el.playbackRate = baseRate;
+      }
+    } else {
+      if (Number.isFinite(targetTime) && Math.abs(el.currentTime - targetTime) > 0.25) {
+        const clamped = Math.max(0, targetTime + 0.08);
+        el.currentTime = clamped;
+        setCurrentTime(clamped);
+        lastRemoteSeekTargetRef.current = clamped;
+        lastRemoteSeekAtRef.current = Date.now();
+        lastDriftSeekAtRef.current = Date.now();
+      }
+      if (Math.abs(el.playbackRate - baseRate) > 0.01) {
+        el.playbackRate = baseRate;
+      }
+      if (el.paused) {
+        el.play().catch(() => {});
+      }
     }
-    if (partySync.isPlaying && el.paused) {
-      el.play().catch(() => {});
-    } else if (!partySync.isPlaying && !el.paused) {
-      el.pause();
-    }
-    window.setTimeout(() => {
-      isRemoteSyncRef.current = false;
-    }, 350);
-  }, [partySync?.syncVersion, partySync?.isPlaying, partySync?.playbackTime]);
+  }, [
+    partySync?.syncVersion,
+    partySync?.isPlaying,
+    partySync?.playbackTime,
+    partySync?.playbackRate,
+    getPartyTargetTime,
+    armRemoteSyncGuard,
+  ]);
+
+  // Continuous sub-500ms drift lock while playing (silent speed nudge + hard-seek safety net)
+  useEffect(() => {
+    if (!partySync?.isPlaying) return;
+    const timer = window.setInterval(() => {
+      const sync = partySyncRef.current;
+      const el = videoRef.current;
+      if (!sync || !sync.isPlaying || !el) return;
+      if (partyBufferingRef.current) return;
+      if (el.paused || el.seeking || el.readyState < 3) return;
+      if (Date.now() < remoteSyncGuardUntilRef.current) return;
+
+      const baseRate =
+        typeof sync.playbackRate === 'number' && Number.isFinite(sync.playbackRate)
+          ? Math.max(0.5, Math.min(2.5, sync.playbackRate))
+          : 1;
+      const targetTime = getPartyTargetTime(sync);
+      if (!Number.isFinite(targetTime)) return;
+      const drift = el.currentTime - targetTime; // + ahead, - behind
+      const absDrift = Math.abs(drift);
+
+      if (absDrift <= 0.15) {
+        if (Math.abs(el.playbackRate - baseRate) > 0.01) {
+          el.playbackRate = baseRate;
+        }
+        return;
+      }
+
+      if (absDrift <= 0.5) {
+        const nudge = Math.min(0.1, Math.max(0.04, absDrift * 0.24));
+        const nextRate = drift > 0 ? baseRate * (1 - nudge) : baseRate * (1 + nudge);
+        if (Math.abs(el.playbackRate - nextRate) > 0.008) {
+          el.playbackRate = nextRate;
+        }
+        return;
+      }
+
+      // Over 500ms out of sync: precision hard-seek back into lockstep (with cooldown)
+      const now = Date.now();
+      if (now - lastDriftSeekAtRef.current > 1800) {
+        lastDriftSeekAtRef.current = now;
+        const clamped = Math.max(0, targetTime + 0.08);
+        armRemoteSyncGuard(950);
+        lastRemoteSeekTargetRef.current = clamped;
+        lastRemoteSeekAtRef.current = now;
+        el.playbackRate = baseRate;
+        try {
+          el.currentTime = clamped;
+          setCurrentTime(clamped);
+        } catch {
+          // Ignore seek errors on live/unseekable streams
+        }
+      }
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [partySync?.isPlaying, getPartyTargetTime, armRemoteSyncGuard]);
 
   // One-shot Jump-to-Host or clickable chat timestamp seek
   useEffect(() => {
     if (!partySeekCommand) return;
     const el = videoRef.current;
     if (!el) return;
-    isRemoteSyncRef.current = true;
-    el.currentTime = Math.max(0, partySeekCommand.time);
-    setCurrentTime(el.currentTime);
-    window.setTimeout(() => {
-      isRemoteSyncRef.current = false;
-    }, 300);
-  }, [partySeekCommand?.nonce]);
+    const clamped = Math.max(0, partySeekCommand.time);
+    armRemoteSyncGuard(950);
+    lastRemoteSeekTargetRef.current = clamped;
+    lastRemoteSeekAtRef.current = Date.now();
+    el.currentTime = clamped;
+    setCurrentTime(clamped);
+  }, [partySeekCommand?.nonce, armRemoteSyncGuard]);
 
   const isUsingNativeDirect = nativeRelaySupported && !useRelay && !autoFallbackUsed;
   const activeSourceUrl =
@@ -288,6 +438,18 @@ export function VideoTheater({
     }, 4000);
     return clearHideTimer;
   }, [isStageFullscreen, isPlaying, clearHideTimer]);
+
+  useEffect(() => {
+    if (!onPartyBarChatVisibleChange) return;
+    onPartyBarChatVisibleChange(!isStageFullscreen || controlsVisible);
+  }, [isStageFullscreen, controlsVisible, onPartyBarChatVisibleChange]);
+
+  useEffect(() => {
+    if (!onPartyBarChatVisibleChange) return;
+    return () => {
+      onPartyBarChatVisibleChange(true);
+    };
+  }, [onPartyBarChatVisibleChange]);
 
   useEffect(() => {
     if (!isStageFullscreen) return;
@@ -1264,7 +1426,7 @@ export function VideoTheater({
               onClick={onOpenPartyChat}
               className={`relative inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold whitespace-nowrap transition active:scale-[0.97] ${
                 partyUnreadCount > 0
-                  ? 'border-rose-400 bg-rose-500 text-white hover:bg-rose-400'
+                  ? 'sv-unread-ping border-rose-400 bg-rose-500 text-white hover:bg-rose-400'
                   : 'border-[var(--sv-border)] bg-[var(--sv-bg)] text-[var(--sv-text)] hover:border-[var(--sv-accent)] hover:text-[var(--sv-accent)]'
               }`}
               title="Open party chat"
@@ -1326,12 +1488,14 @@ export function VideoTheater({
           preload="metadata"
           onPlay={(e) => {
             setIsPlaying(true);
+            const guarded = isRemoteSyncRef.current || Date.now() < remoteSyncGuardUntilRef.current;
             if (onPartyEvent) {
               onPartyEvent({
                 isPlaying: true,
                 currentTime: e.currentTarget.currentTime,
                 state: 'watching',
-                force: !isRemoteSyncRef.current,
+                force: !guarded,
+                reason: 'play',
               });
             }
           }}
@@ -1344,6 +1508,7 @@ export function VideoTheater({
                 isPlaying: true,
                 currentTime: e.currentTarget.currentTime,
                 state: 'watching',
+                reason: 'heartbeat',
               });
             }
           }}
@@ -1367,6 +1532,7 @@ export function VideoTheater({
                 isPlaying: !e.currentTarget.paused,
                 currentTime: e.currentTarget.currentTime,
                 state: 'buffering',
+                reason: 'waiting',
               });
             }
           }}
@@ -1376,22 +1542,30 @@ export function VideoTheater({
           onPause={(e) => {
             setIsPlaying(false);
             setIsBuffering(false);
+            const guarded = isRemoteSyncRef.current || Date.now() < remoteSyncGuardUntilRef.current;
             if (onPartyEvent) {
               onPartyEvent({
                 isPlaying: false,
                 currentTime: e.currentTarget.currentTime,
                 state: 'paused',
-                force: !isRemoteSyncRef.current,
+                force: !guarded,
+                reason: 'pause',
               });
             }
           }}
           onSeeked={(e) => {
-            if (onPartyEvent && !isRemoteSyncRef.current) {
+            const guarded = isRemoteSyncRef.current || Date.now() < remoteSyncGuardUntilRef.current;
+            const matchesRecentRemoteSeek =
+              lastRemoteSeekTargetRef.current !== null &&
+              Math.abs(e.currentTarget.currentTime - lastRemoteSeekTargetRef.current) < 0.7 &&
+              Date.now() - lastRemoteSeekAtRef.current < 2600;
+            if (onPartyEvent && !guarded && !matchesRecentRemoteSeek) {
               onPartyEvent({
                 isPlaying: !e.currentTarget.paused,
                 currentTime: e.currentTarget.currentTime,
                 state: e.currentTarget.paused ? 'paused' : 'watching',
                 force: true,
+                reason: 'seek',
               });
             }
           }}
@@ -1419,13 +1593,16 @@ export function VideoTheater({
                 isPlaying: !e.currentTarget.paused,
                 currentTime: t,
                 state: e.currentTarget.paused ? 'paused' : 'watching',
+                reason: 'heartbeat',
               });
             }
           }}
           onLoadedMetadata={(e) => {
             const d = e.currentTarget.duration || 0;
             setDuration(d);
-            e.currentTarget.playbackRate = safeDefaultRate;
+            e.currentTarget.playbackRate = partySyncRef.current
+              ? Math.max(0.5, Math.min(2.5, partySyncRef.current.playbackRate || 1))
+              : safeDefaultRate;
             if (!appliedInitialTimeRef.current && initialTime > 1 && (!d || initialTime < d - 2)) {
               appliedInitialTimeRef.current = true;
               try {
@@ -1465,8 +1642,8 @@ export function VideoTheater({
           </div>
         )}
 
-        {/* Subtle Buffering Spinner */}
-        {isBuffering && !loadError && (
+        {/* Subtle Neutral Buffering Spinner (never names who is buffering) */}
+        {(isBuffering || partyBuffering) && !loadError && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
             <div className="inline-flex items-center gap-2 rounded-full bg-black/70 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-xs">
               <Loader2 className="h-4 w-4 animate-spin text-[var(--sv-accent)]" />
@@ -1496,7 +1673,7 @@ export function VideoTheater({
                     }}
                     className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition ${
                       partyUnreadCount > 0
-                        ? 'border-rose-300 bg-rose-500/90 text-white hover:bg-rose-500'
+                        ? 'sv-unread-ping border-rose-300 bg-rose-500/90 text-white hover:bg-rose-500'
                         : 'border-white/25 bg-black/70 text-white hover:border-[var(--sv-accent)]'
                     }`}
                   >
@@ -1524,7 +1701,7 @@ export function VideoTheater({
             </div>
 
             {/* Center Cinema Play / Pause Button */}
-            {!isBuffering && !loadError && (
+            {!(isBuffering || partyBuffering) && !loadError && (
               <div
                 className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center transition-all duration-200 ${
                   controlsVisible ? 'scale-100 opacity-100' : 'scale-95 opacity-0'

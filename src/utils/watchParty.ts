@@ -326,7 +326,7 @@ export async function updateMemberStatus(
   const safeTime = Number.isFinite(currentTime) && currentTime >= 0 ? Math.min(86400, currentTime) : 0;
   await updateDoc(doc(db, 'watchRooms', roomId, 'members', uid), {
     state,
-    currentTime: Math.round(safeTime * 10) / 10,
+    currentTime: Math.round(safeTime * 100) / 100,
     lastSeenAt: serverTimestamp(),
   });
 }
@@ -362,7 +362,7 @@ export async function updateRoomPlayback(
       : 1;
   await updateDoc(doc(db, 'watchRooms', roomId), {
     isPlaying: patch.isPlaying,
-    playbackTime: Math.round(safeTime * 10) / 10,
+    playbackTime: Math.round(safeTime * 100) / 100,
     playbackRate: safeRate,
     syncVersion: increment(1),
     updatedAt: serverTimestamp(),
